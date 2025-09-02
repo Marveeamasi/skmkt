@@ -1,0 +1,526 @@
+'use client';
+import { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import { Need, Category, Toast, NetworkInformation, NavigatorNetwork, currencyCodes } from '@/types';
+import { IoReturnUpBack } from 'react-icons/io5';
+import { BiMessageSquareEdit } from 'react-icons/bi';
+import moment from 'moment';
+import Link from 'next/link';
+import Dropdown from '@/components/DropDown';
+import { useUser } from '@/context/UserContext';
+import { useSupabaseQuery } from '@/hooks/useSupabaseQuery';
+import { supabase } from '@/lib/supabase';
+import { FaPlus, FaRegUserCircle } from 'react-icons/fa';
+import { PiTrashSimpleBold } from 'react-icons/pi';
+import ToastNote from '@/components/ToastNote';
+import Confirm from '@/components/Confirm';
+import LogoutBtn from '@/components/LogoutBtn';
+import { CiViewTimeline } from "react-icons/ci";
+import Image from 'next/image';
+import { emailToName, truncateText } from '@/utils/charFormatter';
+import { NotificationIcon } from '@/components/NotificationIcon';
+
+export default function CustomerNeedsPage() {
+  const router = useRouter();
+  const { user } = useUser();
+
+  const [newNeed, setNewNeed] = useState<Partial<Need>>({
+    customerid: user?.id,
+    tags: [],
+  });
+  const [allNeeds, setAllNeeds] = useState<Need[]>([]);
+  const [isEditing, setIsEditing] = useState<boolean>(false);
+  const [category, setCategory] = useState<Category | null>(null);
+  const [currency, setCurrency] = useState<string | null>(null);
+  const [toast, setToast] = useState<Toast | null>(null);
+  const [isConfirm, setIsConfirm] = useState<boolean>(false);
+  const [needToDelete, setNeedToDelete] = useState<string | null>(null);
+  const [isLoadingDelete, setIsLoadingDelete] = useState<boolean>(false);
+  const [isLoadingSubmit, setIsLoadingSubmit] = useState<boolean>(false);
+  const [page, setPage] = useState<number>(0);
+  const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
+  const [hasMore, setHasMore] = useState<boolean>(true);
+  const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
+  const [isPoorNetwork, setIsPoorNetwork] = useState<boolean>(false);
+
+  const prevNetworkStatus = useRef<'online' | 'poor' | 'offline'>(
+    navigator.onLine ? 'online' : 'offline'
+  );
+  const ITEMS_PER_PAGE = 20;
+  const categoryOptions = Object.values(Category);
+
+  useEffect(()=> {
+    !isEditing && setNewNeed({ customerid: user!.id, tags: [] });
+  },[isEditing])
+
+  const {
+    data: userNeeds,
+    mutate,
+    error,
+  } = useSupabaseQuery<Need[]>(
+    user ? `needs-${user.id}-${page}` : '',
+    async () => {
+      const { data, error } = await supabase
+        .from('needs')
+        .select('*')
+        .eq('customerid', user?.id)
+        .order('createdat', { ascending: false })
+        .range(page * ITEMS_PER_PAGE, (page * ITEMS_PER_PAGE) + ITEMS_PER_PAGE - 1);
+      if (error) throw error;
+      localStorage.setItem(`needs_cache_${user?.id}_${page}`, JSON.stringify(data || []));
+      setHasMore((data?.length ?? 0) === ITEMS_PER_PAGE);
+      return data || [];
+    },
+    {
+      enabled: !!user && isOnline,
+      subscription: {
+        table: 'needs',
+        event: '*',
+        filter: `customerid=eq.${user?.id}`,
+      },
+      dedupingInterval: 30000,
+    }
+  );
+
+  useEffect(() => {
+    if (!user) {
+      setToast({ message: "Login to manage and write your needs", type: "info" })
+    }
+  }, [])
+
+  useEffect(() => {
+    if (userNeeds) {
+      setAllNeeds((prev) => {
+        const prevIds = new Set(prev.map((n) => n.id));
+        const newOnes = userNeeds.filter((n) => !prevIds.has(n.id));
+        return [...prev, ...newOnes];
+      });
+    }
+  }, [userNeeds]);
+
+  useEffect(() => {
+    if (isLoadingMore && userNeeds) {
+      setIsLoadingMore(false);
+    }
+  }, [userNeeds, isLoadingMore]);
+
+  useEffect(() => {
+    if (category !== null) {
+      setNewNeed((prev) => ({ ...prev, category }));
+    }
+    if (currency !== null) {
+      setNewNeed((prev) => ({ ...prev, currency }));
+    }
+  }, [category, currency]);
+
+  useEffect(() => {
+    if (error && user) {
+      try {
+        const cachedNeeds = localStorage.getItem(`needs_cache_${user.id}_${page}`);
+        if (cachedNeeds) {
+          mutate(JSON.parse(cachedNeeds));
+          if (!isOnline) {
+            setToast({ message: 'Using cached data due to offline status.', type: 'info' });
+          }
+        } else {
+          setToast({ message: 'Error loading needs and no cached data available.', type: 'error' });
+        }
+      } catch (e) {
+        console.error('Failed to parse cached needs:', e);
+        setToast({ message: 'Error loading cached data.', type: 'error' });
+      }
+    }
+  }, [error, isOnline, user, page, mutate]);
+
+  useEffect(() => {
+    const getConnection = (): NetworkInformation | null => {
+      const nav = navigator as NavigatorNetwork;
+      return nav.connection || nav.mozConnection || nav.webkitConnection || null;
+    };
+
+    const isPoor = (connection: NetworkInformation | null): boolean => {
+      if (!connection) return false;
+      return ['slow-2g', '2g'].includes(connection.effectiveType) || connection.downlink < 1;
+    };
+
+    const updateNetworkStatus = () => {
+      const online = navigator.onLine;
+      const connection = getConnection();
+      const poor = online && isPoor(connection);
+
+      setIsOnline(online);
+      setIsPoorNetwork(poor);
+
+      const currentStatus = !online ? 'offline' : poor ? 'poor' : 'online';
+
+      if (currentStatus !== prevNetworkStatus.current) {
+        if (currentStatus === 'offline') {
+          setToast({ message: 'You are currently offline, please check your internet connection.', type: 'info' });
+        } else if (currentStatus === 'poor') {
+          setToast({ message: 'Your network is poor right now.', type: 'info' });
+        } else if (currentStatus === 'online') {
+          setToast({ message: 'You are back online!', type: 'info' });
+        }
+        prevNetworkStatus.current = currentStatus;
+      }
+    };
+
+    updateNetworkStatus();
+    window.addEventListener('online', updateNetworkStatus);
+    window.addEventListener('offline', updateNetworkStatus);
+    const connection = getConnection();
+    if (connection) {
+      connection.addEventListener('change', updateNetworkStatus);
+    }
+
+    return () => {
+      window.removeEventListener('online', updateNetworkStatus);
+      window.removeEventListener('offline', updateNetworkStatus);
+      if (connection) {
+        connection.removeEventListener('change', updateNetworkStatus);
+      }
+    };
+  }, [setToast]);
+
+  const handleSubmitNeed = async (): Promise<void> => {
+    if (!user) {
+      router.push('/login?customer');
+      return;
+    }
+    if (
+      !newNeed.title ||
+      !newNeed.description ||
+      !newNeed.category ||
+      !newNeed.price ||
+      !newNeed.location
+    ) {
+      setToast({ message: 'Please fill in all required fields.', type: 'error' });
+      return;
+    }
+
+    const newNeedObj: Omit<Need, 'id'> = {
+      customerid: user!.id,
+      title: newNeed.title,
+      description: newNeed.description,
+      category: newNeed.category,
+      price: Number(newNeed.price),
+      priceunit: newNeed.priceunit || 'per unit',
+      currency: newNeed.currency || 'NGN',
+      location: newNeed.location,
+      createdat: new Date().toISOString(),
+      updatedat: new Date().toISOString(),
+      tags: newNeed.tags || [],
+    };
+    setIsLoadingSubmit(true);
+    const { error } = await supabase.from('needs').insert(newNeedObj);
+    if (error) {
+      setIsLoadingSubmit(false);
+      console.error('Error inserting need:', error);
+      setToast({ message: 'Error occurred while saving need, please try again.', type: 'error' });
+      return;
+    }
+    setIsLoadingSubmit(false);
+    setToast({ message: 'Need created successfully.', type: 'success' });
+    setNewNeed({ customerid: user!.id, tags: [] });
+    setIsEditing(false);
+    setAllNeeds([]);
+    setPage(0);
+    mutate();
+  };
+
+  const deleteNeed = async (needId: string | null) => {
+    if (!user) {
+      router.push('/login?customer=nothing');
+      return;
+    }
+    if (!needId) return;
+    if (!isConfirm) {
+      setIsConfirm(true);
+      setNeedToDelete(needId);
+      return;
+    }
+
+    setIsLoadingDelete(true);
+    const { error: deleteError } = await supabase.from('needs').delete().eq('id', needId);
+    if (deleteError) {
+      console.error('Error deleting need:', deleteError);
+      setToast({ message: 'Error occurred while deleting need, please try again.', type: 'error' });
+      setIsLoadingDelete(false);
+      setIsConfirm(false);
+      setNeedToDelete(null);
+      return;
+    }
+
+    setToast({ message: 'Need deleted successfully.', type: 'success' });
+    setIsLoadingDelete(false);
+    setIsConfirm(false);
+    setNeedToDelete(null);
+    setAllNeeds([]);
+    setPage(0);
+    mutate();
+  };
+
+  const NeedSkeleton = () => (
+    <div className="bg-[var(--secondary)] rounded-md w-full animate-pulse h-12 p-2 px-3">
+      <div className='w-20 h-5 bg-[var(--light)] animate-pulse'></div>
+    </div>
+  );
+
+  const SeeMoreCard = ({ onClick, isLoading }: { onClick: () => void; isLoading: boolean }) => (
+    <div className="h-12 bg-[var(--primary)] text-[var(--white)] w-full p-3 flex items-center">
+      {isLoading ? (
+        <span>Loading...</span>
+      ) : (
+        <button
+          onClick={onClick}
+        >
+          See More
+        </button>
+      )}
+    </div>
+  );
+
+  const NeedsList = ({
+    needs,
+    isLoading,
+    loadMore,
+    hasMore,
+    isLoadingMore,
+  }: {
+    needs: Need[];
+    isLoading: boolean;
+    loadMore: () => void;
+    hasMore: boolean;
+    isLoadingMore: boolean;
+  }) => {
+    const lastItemRef = useRef<HTMLLIElement | null>(null);
+
+    useEffect(() => {
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting && hasMore && !isLoadingMore) {
+            loadMore();
+          }
+        },
+        { threshold: 0.1 }
+      );
+
+      const currentRef = lastItemRef.current;
+      if (currentRef) observer.observe(currentRef);
+      return () => {
+        if (currentRef) observer.unobserve(currentRef);
+        observer.disconnect();
+      };
+    }, [hasMore, isLoadingMore, loadMore]);
+
+    return (
+      <>
+        <ul
+          className="list-none p-0 max-h-[700px] overflow-y-auto flex flex-col gap-2"
+        >
+          {isLoading ? (
+            Array.from({ length: 1 }).map((_, i) => (
+              <NeedSkeleton key={i} />
+            ))
+          ) : needs?.length > 0 ? (
+            <>
+              {needs.map((need) => (
+                <li key={need.id}>
+                  <div className="bg-[var(--secondary)] rounded-md p-2 px-3 flex justify-between gap-2 items-center">
+                    <div>
+                      <div className="text-[10px] mb-1">
+                        <strong>{need.title}</strong> ({moment(need.createdat).fromNow()})
+                      </div>
+                      <p className="text-sm text-[var(--dark)]">{truncateText(need.description ?? '', 20)}</p>
+                    </div>
+                    <div className='flex items-center gap-2'>
+                      <Link
+                        href={`/need/${need.id}`}
+                        className="text-[var(--dark)] cursor-pointer w-fit px-3 h-8 rounded-full items-center flex justify-center gap-2 border border-[var(--dark)]"
+                      >
+                        <CiViewTimeline className="text-xl text-[var(--primary)]" />
+                        View
+                      </Link>
+                      <button
+                        onClick={(e) => {
+                          e.preventDefault();
+                          deleteNeed(need.id);
+                        }}
+                        className="text-[var(--accent)] w-8 h-8 cursor-pointer rounded-full items-center flex justify-center bg-[var(--white)]"
+                      >
+                        <PiTrashSimpleBold className="text-xl" />
+                      </button>
+                    </div>
+                  </div>
+                </li>
+              ))}
+              {hasMore && (
+                <li ref={lastItemRef} key="see-more">
+                  <SeeMoreCard onClick={loadMore} isLoading={isLoadingMore} />
+                </li>
+              )}
+            </>
+          ) : (
+            <p className="border border-[var(--light)] text-[var(--dark)] p-5">No needs created yet.</p>
+          )}
+        </ul>
+      </>
+    );
+  };
+
+  return (
+      <div className="min-h-screen w-full bg-[var(--white)]">
+        <ToastNote toast={toast} setToast={setToast} />
+        <div className='flex items-center justify-center max-w-7xl mx-auto px-5 py-2 max-sm:px-0'>
+          <div className='flex items-center justify-between rounded-4xl w-full px-3 py-2 gap-5 bg-[var(--secondary)]'>
+           <span className='dirt flex items-center gap-2 text-[var(--black)]'>SkwerMkt{isPoorNetwork && <span className='text-[10px] poppins text-[var(--accent)]'>(2G)</span>} </span>
+            <span className='flex items-center gap-2 md:gap-5'>
+              <p className='text-sm font-light flex items-center gap-1 text-[var(--dark)]'>{user?.email && <FaRegUserCircle className='text-lg text-[var(--primary)]' />} {truncateText(emailToName(user?.email ?? ''), 8)}</p>
+              <LogoutBtn setToast={setToast} redirect={'customer'} />
+            </span>
+          </div>
+        </div>
+        <div className="max-w-7xl mx-auto px-5 pt-10 pb-5  sticky top-0 z-10 bg-[var(--white)] text-lg flex items-center justify-between flex-wrap gap-2">
+          <div onClick={() => router.back()} className="flex items-center gap-2 cursor-pointer">
+            <IoReturnUpBack /> <span className="text-xs">Back</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <BiMessageSquareEdit className="text-xl" /> I need..
+          </div>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-5 pb-10 flex max-md:flex-col gap-5">
+          {/* Create New Need */}
+          <section className="rounded-lg border border-[var(--light)] w-full p-6 max-sm:px-5 mb-6 bg-[var(--white)]">
+            <h2 className="text-[var(--primary)] font-bold mb-5 mt-10">Create a New Need</h2>
+            <button
+              onClick={() => setIsEditing(!isEditing)}
+              className={`bg-[var(--light)] h-10 w-10 rounded-full flex justify-center text-[var(--primary)] items-center animate-pulse hover:animate-none cursor-pointer`}
+            >
+              {isEditing ? <PiTrashSimpleBold /> : <FaPlus />}
+            </button>
+
+            {isEditing && (
+              <div className="mt-5 p-3.5 rounded grid grid-cols-2 max-md:grid-cols-1 md:gap-5 text-sm">
+                <input
+                  type="text"
+                  value={newNeed.title || ''}
+                  onChange={(e) => setNewNeed((prev) => ({ ...prev, title: e.target.value }))}
+                  placeholder="Title"
+                  className="w-full p-2 mb-2 border-b border-[var(--primary)] outline-none"
+                />
+                <textarea
+                  value={newNeed.description || ''}
+                  onChange={(e) => setNewNeed((prev) => ({ ...prev, description: e.target.value }))}
+                  placeholder="Description"
+                  className="w-full p-2 mb-2 border-b py-0 border-[var(--primary)] outline-none min-h-[30px]"
+                />
+                <div className="flex items-center p-2 mb-2 border-b border-[var(--primary)] gap-2">
+                  <Dropdown
+                    label="Category"
+                    options={categoryOptions}
+                    onSelect={(val) => setCategory(val as Category)}
+                  />
+                  <input
+                    type="text"
+                    value={newNeed.category || ''}
+                    readOnly
+                    placeholder="Enter a category"
+                    className="flex-[1] h-full outline-none"
+                  />
+                </div>
+                <input
+                  type="number"
+                  value={newNeed.price || ''}
+                  onChange={(e) => setNewNeed((prev) => ({ ...prev, price: Number(e.target.value) }))}
+                  placeholder="Price"
+                  className="w-full p-2 mb-2 border-b border-[var(--primary)] outline-none"
+                />
+                <input
+                  type="text"
+                  value={newNeed.priceunit || ''}
+                  onChange={(e) => setNewNeed((prev) => ({ ...prev, priceunit: e.target.value }))}
+                  placeholder="Price Unit (e.g., per unit)"
+                  className="w-full p-2 mb-2 border-b border-[var(--primary)] outline-none"
+                />
+                <div className="flex items-center p-2 mb-2 border-b border-[var(--primary)] gap-2">
+                  <Dropdown
+                    label="Currency"
+                    options={currencyCodes}
+                    onSelect={(val) => setCurrency(val as string)}
+                  />
+                  <input
+                    type="text"
+                    value={newNeed.currency || ''}
+                    readOnly
+                    placeholder="Enter a currency"
+                    className="flex-[1] h-full outline-none"
+                  />
+                </div>
+                <input
+                  type="text"
+                  value={newNeed.tags?.join(', ') || ''}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setNewNeed((prev) => ({
+                      ...prev,
+                      tags: value.split(',').map((k) => k.trim()),
+                    }));
+                  }}
+                  placeholder="tags (comma-separated)"
+                  className="w-full p-2 mb-2 border-b border-[var(--primary)] outline-none"
+                />
+                <input
+                  type="text"
+                  value={newNeed.location || ''}
+                  onChange={(e) => setNewNeed((prev) => ({ ...prev, location: e.target.value }))}
+                  placeholder="Location"
+                  className="w-full p-2 mb-2 border-b border-[var(--primary)] outline-none"
+                />
+                <button
+                  onClick={handleSubmitNeed}
+                  className="bg-[var(--primary)] text-[var(--white)] flex items-center justify-center gap-2 p-3 rounded-xl h-12 cursor-pointer"
+                >
+                  Submit Need
+                  {isLoadingSubmit && <Image src={'/loader.svg'} alt='loading' width={30} height={30} />}
+                </button>
+              </div>
+            )}
+          </section>
+
+          {/* My Needs */}
+          <section className='bg-[var(--white)] sm:w-lg h-fit'>
+            <h2 className="text-[var(--black)] font-bold mb-5 mt-10">My Needs</h2>
+            {error && (
+              <ToastNote
+                toast={{ message: 'Error occurred while loading needs.', type: 'error' }}
+                setToast={setToast}
+              />
+            )}
+            <NeedsList
+              needs={allNeeds}
+              isLoading={!!user && !userNeeds && !error}
+              loadMore={() => {
+                setIsLoadingMore(true);
+                setPage((prev) => prev + 1);
+              }}
+              hasMore={hasMore}
+              isLoadingMore={isLoadingMore}
+            />
+          </section>
+          {user &&<NotificationIcon userId={user?.id ?? null} />
+                                            }
+        </div>
+        <Confirm
+          isOpen={isConfirm}
+          message="Are you sure you want to delete this need?"
+          onCancel={() => {
+            setIsConfirm(false);
+            setNeedToDelete(null);
+          }}
+          loading={isLoadingDelete}
+          onContinue={() => deleteNeed(needToDelete)}
+        />
+      </div>
+  );
+}

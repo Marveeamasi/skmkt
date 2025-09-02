@@ -1,0 +1,212 @@
+-- Enable UUID extension for generating unique IDs
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+-- Create users table, referencing Supabase auth.users
+CREATE TABLE users (
+  id UUID PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE,
+  title TEXT,
+  banner JSONB,
+  fonts JSONB,
+  colors JSONB,
+  about TEXT,
+  otp TEXT,
+  loyalists UUID[] DEFAULT '{}',
+  offers UUID[] DEFAULT '{}',
+  ispremium BOOLEAN DEFAULT false,
+  country TEXT,
+  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  updatedat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  hero JSONB,
+  footer JSONB
+);
+
+-- Create offers table for vendor offers
+CREATE TABLE offers (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  vendorid UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  description TEXT,
+  category TEXT,
+  price FLOAT,
+  priceunit TEXT,
+  currency TEXT,
+  location TEXT,
+  media JSONB[],
+  approvals UUID[] DEFAULT '{}',
+  disapprovals UUID[] DEFAULT '{}',
+  commentlength INTEGER DEFAULT 0,
+  ispremium BOOLEAN DEFAULT false,
+  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  updatedat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  tags TEXT[]
+);
+
+-- Create needs table for customer needs
+CREATE TABLE needs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  customerid UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  description TEXT,
+  category TEXT,
+  price FLOAT,
+  priceunit TEXT,
+  currency TEXT,
+  location TEXT,
+  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  updatedat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  tags TEXT[]
+);
+
+-- Create comments table for offer comments
+CREATE TABLE comments (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  offerid UUID NOT NULL REFERENCES offers(id) ON DELETE CASCADE,
+  userid UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  comment TEXT NOT NULL,
+  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create notifications table
+CREATE TABLE notifications (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  userid UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  type TEXT NOT NULL,
+  itemid UUID,
+  senderid UUID,
+  message TEXT NOT NULL,
+  isread BOOLEAN DEFAULT FALSE,
+  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create reports table
+CREATE TABLE reports (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  type TEXT NOT NULL,
+  itemid UUID NOT NULL,
+  reporterid UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  reason TEXT NOT NULL,
+  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create messages table
+CREATE TABLE messages (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  senderid UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  receiverid UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  type TEXT,
+  itemid UUID NOT NULL,
+  content TEXT NOT NULL,
+  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create logs table
+CREATE TABLE logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  error TEXT NOT NULL,
+  context JSONB,
+  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create rate_limits table
+CREATE TABLE rate_limits (
+  key TEXT PRIMARY KEY,
+  count INTEGER NOT NULL,
+  reset_time TIMESTAMP WITH TIME ZONE NOT NULL
+);
+
+-- Create stake_events table for staking events
+CREATE TABLE stake_events (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  start_time TIMESTAMP WITH TIME ZONE NOT NULL,
+  end_time TIMESTAMP WITH TIME ZONE NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('pending', 'running', 'completed')),
+  winners UUID[] DEFAULT '{}',
+  pool FLOAT DEFAULT 0,
+  app_revenue FLOAT DEFAULT 0,
+  remainder FLOAT DEFAULT 0,
+  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create stakes table for user stakes
+CREATE TABLE stakes (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  userid UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  offerid UUID NOT NULL REFERENCES offers(id) ON DELETE CASCADE,
+  eventid UUID NOT NULL REFERENCES stake_events(id) ON DELETE CASCADE,
+  stake_amount FLOAT NOT NULL,
+  item_price FLOAT NOT NULL,
+  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create participants table
+CREATE TABLE participants (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  userid TEXT NOT NULL,
+  stake NUMERIC NOT NULL,
+  itemprice NUMERIC NOT NULL,
+  itemid TEXT NOT NULL,
+  vendorid TEXT NOT NULL,
+  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create indexes for performance
+CREATE INDEX idx_users_email ON users(email);
+CREATE INDEX idx_offers_vendorid ON offers(vendorid);
+CREATE INDEX idx_offers_category ON offers(category);
+CREATE INDEX idx_offers_tags ON offers USING GIN(tags);
+CREATE INDEX idx_offers_location ON offers(location);
+CREATE INDEX idx_offers_price ON offers(price);
+CREATE INDEX idx_needs_customerid ON needs(customerid);
+CREATE INDEX idx_needs_category ON needs(category);
+CREATE INDEX idx_needs_tags ON needs USING GIN(tags);
+CREATE INDEX idx_needs_location ON needs(location);
+CREATE INDEX idx_needs_price ON needs(price);
+CREATE INDEX idx_comments_offerid ON comments(offerid);
+CREATE INDEX idx_comments_userid ON comments(userid);
+CREATE INDEX idx_notifications_userid ON notifications(userid);
+CREATE INDEX idx_notifications_createdat ON notifications(createdat);
+CREATE INDEX idx_reports_itemid ON reports(itemid);
+CREATE INDEX idx_reports_reporterid ON reports(reporterid);
+CREATE INDEX idx_reports_createdat ON reports(createdat);
+CREATE INDEX idx_messages_senderid ON messages(senderid);
+CREATE INDEX idx_messages_receiverid ON messages(receiverid);
+CREATE INDEX idx_messages_createdat ON messages(createdat);
+CREATE INDEX idx_logs_createdat ON logs(createdat);
+CREATE INDEX idx_stakes_userid ON stakes(userid);
+CREATE INDEX idx_stakes_offerid ON stakes(offerid);
+CREATE INDEX idx_stakes_eventid ON stakes(eventid);
+CREATE INDEX idx_stakes_createdat ON stakes(createdat);
+CREATE INDEX idx_stake_events_status ON stake_events(status);
+CREATE INDEX idx_stake_events_start_time ON stake_events(start_time);
+CREATE INDEX idx_participants_itemid ON participants(itemid);
+CREATE INDEX idx_participants_vendorid ON participants(vendorid);
+CREATE INDEX idx_participants_userid ON participants(userid);
+
+-- Create function to increment comment length
+CREATE OR REPLACE FUNCTION increment_comment_length(offer_id UUID)
+RETURNS VOID AS $$
+BEGIN
+  UPDATE offers
+  SET commentlength = commentlength + 1
+  WHERE id = offer_id;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Create function to decrement comment length
+CREATE OR REPLACE FUNCTION decrement_comment_length(offer_id UUID)
+RETURNS VOID AS $$
+BEGIN
+  UPDATE offers
+  SET commentlength = commentlength - 1
+  WHERE id = offer_id;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Create function to delete all participants
+CREATE OR REPLACE FUNCTION delete_all_participants()
+RETURNS VOID AS $$
+BEGIN
+  DELETE FROM participants;
+END;
+$$ LANGUAGE plpgsql;

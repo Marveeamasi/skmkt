@@ -1,0 +1,255 @@
+@import "tailwindcss";
+
+.bungee {
+  font-family: var(--font-bungee);
+}
+
+.caveat {
+  font-family: var(--font-caveat);
+}
+
+.comfortaa {
+  font-family: var(--font-comfortaa);
+}
+
+.comic {
+  font-family: var(--font-comic);
+}
+
+.edu {
+  font-family: var(--font-edu);
+}
+
+.inter {
+  font-family: var(--font-inter);
+}
+
+.lexend {
+  font-family: var(--font-lexend);
+}
+
+.londrina {
+  font-family: var(--font-londrina);
+}
+
+.lobster {
+  font-family: var(--font-lobster);
+}
+
+.luckiest {
+  font-family: var(--font-luckiest);
+}
+
+.manrope {
+  font-family: var(--font-manrope);
+}
+
+.manufacturing {
+  font-family: var(--font-manufacturing);
+}
+
+.montserrat {
+  font-family: var(--font-montserrat);
+}
+
+.newsreader {
+  font-family: var(--font-newsreader);
+}
+
+.opensans {
+  font-family: var(--font-opensans);
+}
+
+.merriweather {
+  font-family: var(--font-merriweather);
+}
+
+.oswald {
+  font-family: var(--font-oswald);
+}
+
+.outfit {
+  font-family: var(--font-outfit);
+}
+
+.oxygen {
+  font-family: var(--font-oxygen);
+}
+
+.pacifico {
+  font-family: var(--font-pacifico);
+}
+
+.playfair {
+  font-family: var(--font-playfair);
+}
+
+.permanent {
+  font-family: var(--font-permanent);
+}
+
+.poppins {
+  font-family: var(--font-poppins);
+}
+
+.quicksand {
+  font-family: var(--font-quicksand);
+}
+
+.roboto {
+  font-family: var(--font-roboto);
+}
+
+.bubbles {
+  font-family: var(--font-bubbles);
+}
+
+.doodle {
+  font-family: var(--font-doodle);
+}
+
+.dirt {
+  font-family: var(--font-dirt);
+}
+
+.share {
+  font-family: var(--font-share);
+}
+
+.source {
+  font-family: var(--font-source);
+}
+
+.square {
+  font-family: var(--font-square);
+}
+
+.twinkle {
+  font-family: var(--font-twinkle);
+}
+
+.urbanist {
+  font-family: var(--font-urbanist);
+}
+
+.work {
+  font-family: var(--font-work);
+}
+
+.zilla {
+  font-family: var(--font-zilla);
+}
+
+:root {
+  --accent: #e69d00;
+  --primary: #4F7942;
+  --dark: #4d4d4d;
+  --light: #00000020;
+  --black: #040703;
+  --white: #ffffff;
+  --secondary: #f5fff3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: #ffae00;
+    --primary: #4F7942;
+    --dark: #c0c0c0;
+    --light: #ffffff20;
+    --black: #ffffff;
+    --white: #040703;
+    --secondary: #090f06;
+  }
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: 0.75;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.3s ease-in;
+}
+
+html,
+body {
+  scroll-behavior: smooth;
+  width: 100%;
+  max-width: 1600px;
+  min-height: 100vh;
+  height: 100%;
+  font-family: manrope;
+  background: var(--white);
+  color: var(--black);
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+  cursor: pointer;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+  cursor: pointer;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--dark);
+  border-radius: 7%;
+  cursor: pointer;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--dark);
+}
+
+* {
+  /* user-select: none; */
+  box-sizing: border-box;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+button {
+  font-family: manrope;
+}
+
+button {
+  font-weight: bold;
+}
+
+/* For Chrome, Safari, Edge, Opera */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0; /* Important to remove default margin */
+}
+
+/* For Firefox */
+input[type="number"] {
+    -moz-appearance: textfield;
+}
+
+textarea{
+  field-sizing: content;
+}

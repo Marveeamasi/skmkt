@@ -1,0 +1,567 @@
+-- Enable UUID extension for generating UUIDs
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+-- Create users table, referencing Supabase auth.users
+CREATE TABLE users (
+  id UUID PRIMARY KEY, -- References auth.users.id
+  email TEXT NOT NULL UNIQUE,
+  title TEXT,
+  banner JSONB,
+  fonts JSONB,
+  colors JSONB,
+  about TEXT,
+  otp TEXT,
+  loyalists UUID[] DEFAULT '{}',
+  offers UUID[] DEFAULT '{}',
+  ispremium BOOLEAN DEFAULT false,
+  country TEXT,
+  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  updatedat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  hero JSONB,
+  footer JSONB
+);
+
+-- Create offers table for vendor offers
+CREATE TABLE offers (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  vendorid UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  description TEXT,
+  category TEXT,
+  price FLOAT,
+  priceunit TEXT,
+  currency TEXT,
+  location TEXT,
+  media JSONB[],
+  approvals UUID[] DEFAULT '{}',
+  commentlength INTEGER DEFAULT 0,
+  ispremium BOOLEAN DEFAULT false,
+  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  updatedat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  tags TEXT[]
+);
+
+-- Create needs table for customer needs
+CREATE TABLE needs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  customerid UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  description TEXT,
+  category TEXT,
+  price FLOAT,
+  priceunit TEXT,
+  currency TEXT,
+  location TEXT,
+  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  updatedat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  tags TEXT[]
+);
+
+-- Create comments table for offer comments
+CREATE TABLE comments (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  offerid UUID NOT NULL REFERENCES offers(id) ON DELETE CASCADE,
+  userid UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  comment TEXT NOT NULL,
+  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create user_interactions table (partitioned by createdat)
+CREATE TABLE user_interactions (
+  id UUID NOT NULL,
+  userid UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  interactiontype TEXT NOT NULL,
+  searchquery TEXT,
+  tags TEXT[],
+  category TEXT,
+  pricemin FLOAT,
+  pricemax FLOAT,
+  location TEXT,
+  patronizeduserid UUID REFERENCES users(id) ON DELETE SET NULL,
+  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id, createdat) -- Composite primary key including partition key
+) PARTITION BY RANGE (createdat);
+
+-- Create partitions for user_interactions (for July and August 2025)
+CREATE TABLE user_interactions_y2025m07 PARTITION OF user_interactions
+  FOR VALUES FROM ('2025-07-01') TO ('2025-08-01');
+CREATE TABLE user_interactions_y2025m08 PARTITION OF user_interactions
+  FOR VALUES FROM ('2025-08-01') TO ('2025-09-01');
+
+-- Create indexes for performance
+CREATE INDEX idx_users_email ON users(email);
+CREATE INDEX idx_offers_vendorid ON offers(vendorid);
+CREATE INDEX idx_offers_category ON offers(category);
+CREATE INDEX idx_offers_tags ON offers USING GIN(tags);
+CREATE INDEX idx_offers_location ON offers(location);
+CREATE INDEX idx_needs_customerid ON needs(customerid);
+CREATE INDEX idx_needs_category ON needs(category);
+CREATE INDEX idx_needs_tags ON needs USING GIN(tags);
+CREATE INDEX idx_needs_location ON needs(location);
+CREATE INDEX idx_comments_offerid ON comments(offerid);
+CREATE INDEX idx_comments_userid ON comments(userid);
+CREATE INDEX idx_user_interactions_userid ON user_interactions(userid);
+CREATE INDEX idx_user_interactions_patronizeduserid ON user_interactions(patronizeduserid);
+CREATE INDEX idx_user_interactions_createdat ON user_interactions(createdat);
+
+-- Create function to increment comment length
+CREATE OR REPLACE FUNCTION increment_comment_length(offer_id UUID)
+RETURNS VOID AS $$
+BEGIN
+  UPDATE offers
+  SET commentlength = commentlength + 1
+  WHERE id = offer_id;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Create function to decrement comment length
+CREATE OR REPLACE FUNCTION decrement_comment_length(offer_id UUID)
+RETURNS VOID AS $$
+BEGIN
+  UPDATE offers
+  SET commentlength = commentlength - 1
+  WHERE id = offer_id;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Create function to calculate offer relevance score
+CREATE OR REPLACE FUNCTION calculate_offer_relevance_score(
+  user_id UUID,
+  offer_id UUID,
+  search_query TEXT,
+  user_tags TEXT[],
+  user_category TEXT,
+  user_price_min FLOAT,
+  user_price_max FLOAT,
+  user_location TEXT
+)
+RETURNS FLOAT AS $$
+DECLARE
+  relevance_score FLOAT := 0;
+  offer_title TEXT;
+  offer_description TEXT;
+  offer_tags TEXT[];
+  offer_category TEXT;
+  offer_price FLOAT;
+  offer_location TEXT;
+BEGIN
+  SELECT title, description, tags, category, price, location
+  INTO offer_title, offer_description, offer_tags, offer_category, offer_price, offer_location
+  FROM offers
+  WHERE id = offer_id;
+
+  -- Search query match
+  IF search_query IS NOT NULL AND (offer_title ILIKE '%' || search_query || '%' OR offer_description ILIKE '%' || search_query || '%') THEN
+    relevance_score := relevance_score + 10;
+  END IF;
+
+  -- Tag overlap
+  IF user_tags IS NOT NULL AND offer_tags IS NOT NULL THEN
+    relevance_score := relevance_score + (
+      SELECT COUNT(*) * 2
+      FROM unnest(user_tags) AS ut
+      WHERE ut = ANY(offer_tags)
+    );
+  END IF;
+
+  -- Category match
+  IF user_category IS NOT NULL AND user_category = offer_category THEN
+    relevance_score := relevance_score + 5;
+  END IF;
+
+  -- Price range match
+  IF user_price_min IS NOT NULL AND user_price_max IS NOT NULL AND offer_price BETWEEN user_price_min AND user_price_max THEN
+    relevance_score := relevance_score + 3;
+  END IF;
+
+  -- Location match
+  IF user_location IS NOT NULL AND offer_location ILIKE '%' || user_location || '%' THEN
+    relevance_score := relevance_score + 3;
+  END IF;
+
+  RETURN relevance_score;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Create function to calculate need relevance score
+CREATE OR REPLACE FUNCTION calculate_need_relevance_score(
+  user_id UUID,
+  need_id UUID,
+  search_query TEXT,
+  user_tags TEXT[],
+  user_category TEXT,
+  user_price_min FLOAT,
+  user_price_max FLOAT,
+  user_location TEXT
+)
+RETURNS FLOAT AS $$
+DECLARE
+  relevance_score FLOAT := 0;
+  need_title TEXT;
+  need_description TEXT;
+  need_tags TEXT[];
+  need_category TEXT;
+  need_price FLOAT;
+  need_location TEXT;
+BEGIN
+  SELECT title, description, tags, category, price, location
+  INTO need_title, need_description, need_tags, need_category, need_price, need_location
+  FROM needs
+  WHERE id = need_id;
+
+  -- Search query match
+  IF search_query IS NOT NULL AND (need_title ILIKE '%' || search_query || '%' OR need_description ILIKE '%' || search_query || '%') THEN
+    relevance_score := relevance_score + 10;
+  END IF;
+
+  -- Tag overlap
+  IF user_tags IS NOT NULL AND need_tags IS NOT NULL THEN
+    relevance_score := relevance_score + (
+      SELECT COUNT(*) * 2
+      FROM unnest(user_tags) AS ut
+      WHERE ut = ANY(need_tags)
+    );
+  END IF;
+
+  -- Category match
+  IF user_category IS NOT NULL AND user_category = need_category THEN
+    relevance_score := relevance_score + 5;
+  END IF;
+
+  -- Price range match
+  IF user_price_min IS NOT NULL AND user_price_max IS NOT NULL AND need_price BETWEEN user_price_min AND user_price_max THEN
+    relevance_score := relevance_score + 3;
+  END IF;
+
+  -- Location match
+  IF user_location IS NOT NULL AND need_location ILIKE '%' || user_location || '%' THEN
+    relevance_score := relevance_score + 3;
+  END IF;
+
+  RETURN relevance_score;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TABLE notifications (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  userid UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  type TEXT NOT NULL,
+  itemid UUID,
+  senderid UUID,
+  message TEXT NOT NULL,
+  isread BOOLEAN DEFAULT FALSE,
+  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_notifications_userid ON notifications(userid);
+CREATE INDEX idx_notifications_createdat ON notifications(createdat);
+
+CREATE TABLE reports (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  type TEXT NOT NULL,
+  itemid UUID NOT NULL,
+  reporterid UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  reason TEXT NOT NULL,
+  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_reports_itemid ON reports(itemid);
+CREATE INDEX idx_reports_reporterid ON reports(reporterid);
+CREATE INDEX idx_reports_createdat ON reports(createdat);
+
+CREATE TABLE messages (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  senderid UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  receiverid UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  type TEXT,
+  itemid UUID NOT NULL,
+  content TEXT NOT NULL,
+  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_messages_senderid ON messages(senderid);
+CREATE INDEX idx_messages_receiverid ON messages(receiverid);
+CREATE INDEX idx_messages_createdat ON messages(createdat);
+
+CREATE TABLE logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  error TEXT NOT NULL,
+  context JSONB,
+  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_logs_createdat ON logs(createdat);
+
+CREATE TABLE rate_limits (
+  key TEXT PRIMARY KEY,
+  count INTEGER NOT NULL,
+  reset_time TIMESTAMP WITH TIME ZONE NOT NULL
+);
+
+-- Create stake_events table for staking events
+CREATE TABLE stake_events (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  start_time TIMESTAMP WITH TIME ZONE NOT NULL,
+  end_time TIMESTAMP WITH TIME ZONE NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('pending', 'running', 'completed')),
+  winners UUID[] DEFAULT '{}',
+  pool FLOAT DEFAULT 0,
+  app_revenue FLOAT DEFAULT 0,
+  remainder FLOAT DEFAULT 0,
+  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create stakes table for user stakes
+CREATE TABLE stakes (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  userid UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  offerid UUID NOT NULL REFERENCES offers(id) ON DELETE CASCADE,
+  eventid UUID NOT NULL REFERENCES stake_events(id) ON DELETE CASCADE,
+  stake_amount FLOAT NOT NULL,
+  item_price FLOAT NOT NULL,
+  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_stakes_userid ON stakes(userid);
+CREATE INDEX idx_stakes_offerid ON stakes(offerid);
+CREATE INDEX idx_stakes_eventid ON stakes(eventid);
+CREATE INDEX idx_stakes_createdat ON stakes(createdat);
+
+CREATE INDEX idx_stake_events_status ON stake_events(status);
+CREATE INDEX idx_stake_events_start_time ON stake_events(start_time);
+
+
+
+-- Drop existing functions if they exist
+DROP FUNCTION IF EXISTS public.calculate_offer_relevance_score;
+DROP FUNCTION IF EXISTS public.calculate_need_relevance_score;
+
+-- Create function to calculate relevance scores for all offers
+CREATE OR REPLACE FUNCTION public.calculate_offer_relevance_score(
+  user_id UUID,
+  search_query TEXT,
+  user_tags TEXT[],
+  user_category TEXT,
+  user_price_min FLOAT,
+  user_price_max FLOAT,
+  user_location TEXT
+)
+RETURNS TABLE (id UUID, relevance_score FLOAT) AS $$
+BEGIN
+  RETURN QUERY
+  SELECT 
+    o.id,
+    (
+      -- Search query match
+      CASE
+        WHEN search_query IS NOT NULL AND (o.title ILIKE '%' || search_query || '%' OR o.description ILIKE '%' || search_query || '%') THEN 10.0
+        ELSE 0.0
+      END +
+      -- Tag overlap
+      CASE
+        WHEN user_tags IS NOT NULL AND o.tags IS NOT NULL THEN
+          (SELECT COUNT(*) * 2.0 FROM unnest(user_tags) AS ut WHERE ut = ANY(o.tags))
+        ELSE 0.0
+      END +
+      -- Category match
+      CASE
+        WHEN user_category IS NOT NULL AND user_category = o.category THEN 5.0
+        ELSE 0.0
+      END +
+      -- Price range match
+      CASE
+        WHEN user_price_min IS NOT NULL AND user_price_max IS NOT NULL AND o.price BETWEEN user_price_min AND user_price_max THEN 3.0
+        ELSE 0.0
+      END +
+      -- Location match
+      CASE
+        WHEN user_location IS NOT NULL AND o.location ILIKE '%' || user_location || '%' THEN 3.0
+        ELSE 0.0
+      END
+    )::FLOAT AS relevance_score
+  FROM offers o
+  ORDER BY relevance_score DESC;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Create function to calculate relevance scores for all needs
+CREATE OR REPLACE FUNCTION public.calculate_need_relevance_score(
+  user_id UUID,
+  search_query TEXT,
+  user_tags TEXT[],
+  user_category TEXT,
+  user_price_min FLOAT,
+  user_price_max FLOAT,
+  user_location TEXT
+)
+RETURNS TABLE (id UUID, relevance_score FLOAT) AS $$
+BEGIN
+  RETURN QUERY
+  SELECT 
+    n.id,
+    (
+      -- Search query match
+      CASE
+        WHEN search_query IS NOT NULL AND (n.title ILIKE '%' || search_query || '%' OR n.description ILIKE '%' || search_query || '%') THEN 10.0
+        ELSE 0.0
+      END +
+      -- Tag overlap
+      CASE
+        WHEN user_tags IS NOT NULL AND n.tags IS NOT NULL THEN
+          (SELECT COUNT(*) * 2.0 FROM unnest(user_tags) AS ut WHERE ut = ANY(n.tags))
+        ELSE 0.0
+      END +
+      -- Category match
+      CASE
+        WHEN user_category IS NOT NULL AND user_category = n.category THEN 5.0
+        ELSE 0.0
+      END +
+      -- Price range match
+      CASE
+        WHEN user_price_min IS NOT NULL AND user_price_max IS NOT NULL AND n.price BETWEEN user_price_min AND user_price_max THEN 3.0
+        ELSE 0.0
+      END +
+      -- Location match
+      CASE
+        WHEN user_location IS NOT NULL AND n.location ILIKE '%' || user_location || '%' THEN 3.0
+        ELSE 0.0
+      END
+    )::FLOAT AS relevance_score
+  FROM needs n
+  ORDER BY relevance_score DESC;
+END;
+$$ LANGUAGE plpgsql;
+
+
+-- Enable UUID extension for generating unique IDs
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+-- Drop the existing participants table if it exists
+DROP TABLE IF EXISTS participants;
+
+-- Create the updated participants table
+CREATE TABLE participants (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),  -- Unique ID generated per insert
+  userid TEXT NOT NULL,                           -- User ID, allows duplicates
+  stake NUMERIC NOT NULL,                         -- Stake amount
+  itemprice NUMERIC NOT NULL,                     -- Item price from offer
+  itemid TEXT NOT NULL,                           -- Offer ID
+  vendorid TEXT NOT NULL,                         -- Vendor ID from offer
+  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP  -- Timestamp
+);
+
+-- Create indexes for faster queries
+CREATE INDEX idx_participants_itemid ON participants (itemid);
+CREATE INDEX idx_participants_vendorid ON participants (vendorid);
+CREATE INDEX idx_participants_userid ON participants (userid);
+
+-- Optional: Create or replace the RPC function for deleting all participants
+CREATE OR REPLACE FUNCTION delete_all_participants()
+RETURNS VOID AS $$
+BEGIN
+  DELETE FROM participants;
+END;
+$$ LANGUAGE plpgsql;
+
+ALTER TABLE offers
+ADD COLUMN disapprovals UUID[] DEFAULT '{}';
+
+```sql
+-- REMOVED: Dropped existing relevance score functions to replace them
+DROP FUNCTION IF EXISTS public.calculate_offer_relevance_score;
+DROP FUNCTION IF EXISTS public.calculate_need_relevance_score;
+
+-- MODIFIED: Updated calculate_offer_relevance_score to use a single user_price parameter
+CREATE OR REPLACE FUNCTION public.calculate_offer_relevance_score(
+  user_id UUID,
+  search_query TEXT,
+  user_tags TEXT[],
+  user_category TEXT,
+  user_price FLOAT, -- REPLACED: user_price_min and user_price_max with user_price
+  user_location TEXT
+)
+RETURNS TABLE (id UUID, relevance_score FLOAT) AS $$
+BEGIN
+  RETURN QUERY
+  SELECT 
+    o.id,
+    (
+      -- Search query match
+      CASE
+        WHEN search_query IS NOT NULL AND (o.title ILIKE '%' || search_query || '%' OR o.description ILIKE '%' || search_query || '%') THEN 10.0
+        ELSE 0.0
+      END +
+      -- Tag overlap
+      CASE
+        WHEN user_tags IS NOT NULL AND o.tags IS NOT NULL THEN
+          (SELECT COUNT(*) * 2.0 FROM unnest(user_tags) AS ut WHERE ut = ANY(o.tags))
+        ELSE 0.0
+      END +
+      -- Category match
+      CASE
+        WHEN user_category IS NOT NULL AND user_category = o.category THEN 5.0
+        ELSE 0.0
+      END +
+      -- Price match (exact)
+      CASE
+        WHEN user_price IS NOT NULL AND o.price = user_price THEN 3.0 -- REPLACED: Range check with exact match
+        ELSE 0.0
+      END +
+      -- Location match
+      CASE
+        WHEN user_location IS NOT NULL AND o.location ILIKE '%' || user_location || '%' THEN 3.0
+        ELSE 0.0
+      END
+    )::FLOAT AS relevance_score
+  FROM offers o
+  ORDER BY relevance_score DESC;
+END;
+$$ LANGUAGE plpgsql;
+
+-- MODIFIED: Updated calculate_need_relevance_score to use a single user_price parameter
+CREATE OR REPLACE FUNCTION public.calculate_need_relevance_score(
+  user_id UUID,
+  search_query TEXT,
+  user_tags TEXT[],
+  user_category TEXT,
+  user_price FLOAT, -- REPLACED: user_price_min and user_price_max with user_price
+  user_location TEXT
+)
+RETURNS TABLE (id UUID, relevance_score FLOAT) AS $$
+BEGIN
+  RETURN QUERY
+  SELECT 
+    n.id,
+    (
+      -- Search query match
+      CASE
+        WHEN search_query IS NOT NULL AND (n.title ILIKE '%' || search_query || '%' OR n.description ILIKE '%' || search_query || '%') THEN 10.0
+        ELSE 0.0
+      END +
+      -- Tag overlap
+      CASE
+        WHEN user_tags IS NOT NULL AND n.tags IS NOT NULL THEN
+          (SELECT COUNT(*) * 2.0 FROM unnest(user_tags) AS ut WHERE ut = ANY(n.tags))
+        ELSE 0.0
+      END +
+      -- Category match
+      CASE
+        WHEN user_category IS NOT NULL AND user_category = n.category THEN 5.0
+        ELSE 0.0
+      END +
+      -- Price match (exact)
+      CASE
+        WHEN user_price IS NOT NULL AND n.price = user_price THEN 3.0 -- REPLACED: Range check with exact match
+        ELSE 0.0
+      END +
+      -- Location match
+      CASE
+        WHEN user_location IS NOT NULL AND n.location ILIKE '%' || user_location || '%' THEN 3.0
+        ELSE 0.0
+      END
+    )::FLOAT AS relevance_score
+  FROM needs n
+  ORDER BY relevance_score DESC;
+END;
+$$ LANGUAGE plpgsql;
+```
