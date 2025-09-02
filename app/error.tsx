@@ -51,7 +51,7 @@ export default function Error({ error, reset }: ErrorProps) {
   // Select a random tip
   const randomTip = useMemo(() => {
     return offerTips[Math.floor(Math.random() * offerTips.length)];
-  }, [offerTips]);
+  }, []);
 
   return (
     <div className="flex flex-col items-center poppins justify-center min-h-screen max-w-7xl mx-auto dark:bg-[#000000ef] dark:bg-blend-darken px-4 bg-[url('/bg/errorbg.webp')] bg-cover bg-center">
