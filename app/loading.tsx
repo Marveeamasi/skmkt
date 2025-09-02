@@ -30,7 +30,7 @@ export default function Loader() {
   // Select a random reason
   const randomReason = useMemo(() => {
     return reasons[Math.floor(Math.random() * reasons.length)];
-  }, [reasons]);
+  }, []);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-[var(--secondary)] px-4">

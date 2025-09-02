@@ -11,18 +11,6 @@ interface ErrorProps {
   reset: () => void; // Function to retry rendering
 }
 
-export default function Error({ error, reset }: ErrorProps) {
-  const router = useRouter();
-
-  useEffect(() => {
-    // Log error to Supabase for monitoring
-    logError(error, {
-      component: 'ErrorPage',
-      digest: error.digest,
-      timestamp: new Date().toISOString(),
-    });
-  }, [error]);
-
   // Array of 20 high-value tips for creating irresistible offers on Sqwermkt
   const offerTips = [
     "Use 4 to 8 high quality images to showcase your offer’s best features, like a phone’s you want to sell out or hair style you can do, just anything at all.",
@@ -47,6 +35,18 @@ export default function Error({ error, reset }: ErrorProps) {
     "Rotate your offer’s images regularly to keep your brand page fresh and engaging.",
     "Offer a small freebie, like a discount code for first time buyers, to entice customer inquiries.",
   ];
+
+export default function Error({ error, reset }: ErrorProps) {
+  const router = useRouter();
+
+  useEffect(() => {
+    // Log error to Supabase for monitoring
+    logError(error, {
+      component: 'ErrorPage',
+      digest: error.digest,
+      timestamp: new Date().toISOString(),
+    });
+  }, [error]);
 
   // Select a random tip
   const randomTip = useMemo(() => {

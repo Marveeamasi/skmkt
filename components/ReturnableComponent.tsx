@@ -38,7 +38,7 @@ export default function ReturnableComponent() {
   // Select random reason only on client side
   useEffect(() => {
     setRandomReason(reasons[Math.floor(Math.random() * reasons.length)]);
-  }, [reasons]);
+  }, []);
 
   // Network status checker
   useEffect(() => {
