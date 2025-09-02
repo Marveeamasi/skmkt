@@ -66,7 +66,7 @@ export default function StakeModal({ offer, userId, onClose, setToast }: StakeMo
   };
 
   const handlePercentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let value = e.target.value.replace(/^0+/, '');
+    const value = e.target.value.replace(/^0+/, '');
     if (value === '') {
       setStakePercent('');
       setStakeAmount(0);

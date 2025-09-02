@@ -1,6 +1,6 @@
 'use client'; // Required for Client Component
 
-import { useMemo, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
@@ -37,7 +37,7 @@ export default function ReturnableComponent() {
   // Select random reason only on client side
   useEffect(() => {
     setRandomReason(reasons[Math.floor(Math.random() * reasons.length)]);
-  }, []);
+  }, [reasons]);
 
   // Network status checker
   useEffect(() => {
@@ -144,7 +144,7 @@ export default function ReturnableComponent() {
         </div>
         <div className="mt-6">
           <h3 className="text-lg font-medium text-[var(--black)] mb-2">
-            What's good
+            What&apos;s good
           </h3>
           <div className="p-3 bg-[var(--white)] border border-[var(--secondary)] rounded-lg">
             <p className="text-[var(--black)] text-sm" suppressHydrationWarning>

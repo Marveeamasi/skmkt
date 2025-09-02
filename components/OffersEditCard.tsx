@@ -50,7 +50,7 @@ export default function OffersEditCard({
       if (currency !== null) {
         setNewOffer((prev) => ({ ...prev, currency }));
       }
-    }, [category, currency]);
+    }, [category, currency, setNewOffer]);
 
   return (
     <div className="bg-[var(--white)] text-[var(--black)] p-8 rounded-xl border border-[#88888830] max-w-4xl mx-auto mb-8">
