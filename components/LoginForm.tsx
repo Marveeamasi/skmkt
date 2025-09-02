@@ -69,7 +69,7 @@ export default function LoginForm() {
 useEffect(()=> {
   console.log(user?? 'no user')
   console.log(redirectKey);
-},[])
+},[user, redirectKey])
 
   // Background image transition
   useEffect(() => {

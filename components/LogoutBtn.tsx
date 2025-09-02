@@ -27,6 +27,7 @@ export default function LogoutBtn({ setToast, redirect }: LogoutBtnProps) {
      setToast({ message: 'You have just logged out successfully', type: 'success' });
     } catch (error) {
      setToast({ message: 'Failed to log out. Please try again.', type: 'error' });
+     console.log(error);
     } finally {
       setIsLoading(false);
     }
