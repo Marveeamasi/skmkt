@@ -3,8 +3,7 @@
 import { useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { logError } from '../utils/logger';
-import { MdOutlineScubaDiving, MdOutlineWifiTetheringErrorRounded } from 'react-icons/md';
-import { PiWifiX } from 'react-icons/pi';
+import { MdOutlineScubaDiving } from 'react-icons/md';
 
 // Define TypeScript interface for props
 interface ErrorProps {
@@ -52,7 +51,7 @@ export default function Error({ error, reset }: ErrorProps) {
   // Select a random tip
   const randomTip = useMemo(() => {
     return offerTips[Math.floor(Math.random() * offerTips.length)];
-  }, []);
+  }, [offerTips]);
 
   return (
     <div className="flex flex-col items-center poppins justify-center min-h-screen max-w-7xl mx-auto dark:bg-[#000000ef] dark:bg-blend-darken px-4 bg-[url('/bg/errorbg.webp')] bg-cover bg-center">
@@ -86,7 +85,7 @@ export default function Error({ error, reset }: ErrorProps) {
         {/* Single Random Tip */}
         <div className="mt-6">
           <h3 className="text-lg font-semibold text-[var(--dark)] mb-2">
-            What's good
+            What&apos;s good
           </h3>
           <div className="p-3 border-2 border-[var(--secondary)] rounded-lg">
             <p className="text-[var(--primary)] text-sm">{randomTip}</p>

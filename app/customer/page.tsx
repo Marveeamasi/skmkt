@@ -53,7 +53,7 @@ export default function CustomerNeedsPage() {
     if(!isEditing){
       setNewNeed({ customerid: user!.id, tags: [] });
     }
-  },[isEditing, user?.id])
+  },[isEditing, user])
 
   const {
     data: userNeeds,

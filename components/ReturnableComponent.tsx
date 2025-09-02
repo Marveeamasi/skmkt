@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
-export default function ReturnableComponent() {
   const reasons = [
     "Reach customers beyond your local area by showcasing your shop online.",
     "Attract more buyers with a professional online presence for your products or services.",
@@ -27,6 +26,8 @@ export default function ReturnableComponent() {
     "Build a loyal following by regularly updating your online shop with new items.",
     "Empower your small business to compete with bigger brands through online exposure.",
   ];
+
+export default function ReturnableComponent() {
 
   const router = useRouter();
   const [networkStatus, setNetworkStatus] = useState<'checking' | 'good' | 'slow' | 'poor' | 'down'>('checking');

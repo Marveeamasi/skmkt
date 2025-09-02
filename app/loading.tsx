@@ -3,8 +3,6 @@
 import { useMemo } from 'react';
 import Image from 'next/image';
 
-export default function Loader() {
-  // Array of 20 high-value reasons encouraging small businesses to showcase online
   const reasons = [
     "Reach customers beyond your local area by showcasing your shop online.",
     "Attract more buyers with a professional online presence for your products or services.",
@@ -28,6 +26,7 @@ export default function Loader() {
     "Empower your small business to compete with bigger brands through online exposure.",
   ];
 
+export default function Loader() {
   // Select a random reason
   const randomReason = useMemo(() => {
     return reasons[Math.floor(Math.random() * reasons.length)];
