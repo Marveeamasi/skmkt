@@ -281,7 +281,7 @@ const Showcase = ({ isOnline, setToast }: { isOnline: boolean, setToast: (toast:
         .slice(0, 25);
       setPremiumItems(items);
     }
-  }, [usersData, offersData, usersError, offersError]);
+  }, [usersData, offersData, usersError, offersError, setToast]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -374,8 +374,9 @@ const OfferCard = ({ offer, userId, mutate, setToast }: { offer: Offer; userId: 
       setToast({ message: isApproved ? 'Approval removed!' : 'Offer approved!', type: 'success' });
     } catch (error) {
       setToast({ message: 'This approval failed, you can try again.', type: 'error' });
+      console.log(error);
     }
-  }, [offer, userId, isApproved, mutate, router]);
+  }, [offer, userId, isApproved, mutate, router, setToast]);
 
   return (
     <div className="bg-[var(--secondary)] text-[var(--black)] rounded-xl w-full overflow-hidden">
@@ -589,25 +590,27 @@ export default function Home() {
   const ITEMS_PER_PAGE = 39;
 
   // Handle SearchBar visibility
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setShowSearchIcon(!entry.isIntersecting);
-      },
-      { threshold: 0 }
-    );
+useEffect(() => {
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      setShowSearchIcon(!entry.isIntersecting);
+    },
+    { threshold: 0 }
+  );
 
-    if (searchBarRef.current) {
-      observer.observe(searchBarRef.current);
+  const el = searchBarRef.current; // snapshot ref value
+
+  if (el) {
+    observer.observe(el);
+  }
+
+  return () => {
+    if (el) {
+      observer.unobserve(el);
     }
-
-    return () => {
-      if (searchBarRef.current) {
-        observer.unobserve(searchBarRef.current);
-      }
-      observer.disconnect();
-    };
-  }, []);
+    observer.disconnect();
+  };
+}, []);
 
   const handleSearchIconClick = useCallback(() => {
     if (searchBarRef.current) {

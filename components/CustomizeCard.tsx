@@ -215,7 +215,7 @@ export default function CustomizeCard({
   // Store the initial vendor state when the component mounts
   useEffect(() => {
     setOriginalVendor(JSON.parse(JSON.stringify(vendor))); // Deep copy to avoid mutating
-  }, []);
+  }, [vendor]);
 
   // Function to detect changes
   const detectChanges = () => {
