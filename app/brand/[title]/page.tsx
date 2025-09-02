@@ -236,8 +236,10 @@ const [isProcessingVideo, setIsProcessingVideo] = useState<{index: number, value
       console.error(error);
     } else {
       setIsLoadingPatronize(false);
-      isPatron ? setToast({ message: 'You are no longer a loyalist of ' + normalizedTitle, type: 'success' }) : setToast({ message: 'You are now a loyalist of ' + normalizedTitle, type: 'success' });
-      mutateVendor();
+setToast({ 
+  message: `You are ${isPatron ? 'no longer' : 'now'} a loyalist of ${normalizedTitle}`, 
+  type: 'success' 
+});      mutateVendor();
     }
   };
 
@@ -332,7 +334,6 @@ const [isProcessingVideo, setIsProcessingVideo] = useState<{index: number, value
     if (connection) {
       connection.addEventListener('change', updateNetworkStatus);
     }
-    isPoorNetwork && console.log('you are on 2g network')
     return () => {
       window.removeEventListener('online', updateNetworkStatus);
       window.removeEventListener('offline', updateNetworkStatus);
@@ -341,6 +342,12 @@ const [isProcessingVideo, setIsProcessingVideo] = useState<{index: number, value
       }
     };
   }, [setToast]);
+
+  useEffect(() => {
+  if (isPoorNetwork) {
+    console.log('you are on 2g network');
+  }
+}, [isPoorNetwork]);
 
 
   const handleColorChange = (key: string, value: string) => {

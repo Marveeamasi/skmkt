@@ -50,8 +50,10 @@ export default function CustomerNeedsPage() {
   const categoryOptions = Object.values(Category);
 
   useEffect(()=> {
-    !isEditing && setNewNeed({ customerid: user!.id, tags: [] });
-  },[isEditing])
+    if(!isEditing){
+      setNewNeed({ customerid: user!.id, tags: [] });
+    }
+  },[isEditing, user?.id])
 
   const {
     data: userNeeds,
@@ -86,7 +88,7 @@ export default function CustomerNeedsPage() {
     if (!user) {
       setToast({ message: "Login to manage and write your needs", type: "info" })
     }
-  }, [])
+  }, [user])
 
   useEffect(() => {
     if (userNeeds) {

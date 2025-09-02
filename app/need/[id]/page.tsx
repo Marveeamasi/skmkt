@@ -57,7 +57,7 @@ export default function NeedsPage() {
   }, [category, currency]);
 
   // Fetch need from Supabase
-  const { data: needData, error: needError, mutate: mutateNeed } = useSupabaseQuery<Need>(
+  const { data: needData, error: needError } = useSupabaseQuery<Need>(
     `need:${id}`,
     async () => {
       const { data, error } = await supabase

@@ -73,7 +73,7 @@ export default function OfferPage() {
   }, [category, currency]);
 
   // Fetch offer from Supabase
-  const { data: offerData, error: offerError, mutate: mutateOffer } = useSupabaseQuery<Offer>(
+  const { data: offerData, error: offerError } = useSupabaseQuery<Offer>(
     `offer:${id}`,
     async () => {
       const { data, error } = await supabase
@@ -813,17 +813,21 @@ export default function OfferPage() {
     }
     }
 
-    const objectUrl = URL.createObjectURL(file);
+    const objectUrl = URL.createObjectURL(processedFile);
     setMediaPreviews((prev) => ({ ...prev, [index]: objectUrl }));
     setMediaFiles((prev) => ({
       ...prev,
       [index]: {
-        file,
+        file: processedFile,
         oldUrl: editedOffer?.media?.[index]?.url && !editedOffer.media[index].url.startsWith('/card-') ? editedOffer.media[index].url : null,
       },
     }));
     updateMedia(index, 'type', file.type.startsWith('video') ? 'video' : 'image');
     updateMedia(index, 'url', objectUrl);
+
+    if (isTrimmed) {
+    setToast({ message: 'Video trimmed to 15 seconds.', type: 'success' });
+  }
   };
 
   if (!offer) {

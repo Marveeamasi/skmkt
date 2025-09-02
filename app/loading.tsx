@@ -31,7 +31,7 @@ export default function Loader() {
   // Select a random reason
   const randomReason = useMemo(() => {
     return reasons[Math.floor(Math.random() * reasons.length)];
-  }, []);
+  }, [reasons]);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-[var(--secondary)] px-4">
@@ -58,7 +58,7 @@ export default function Loader() {
         {/* Encouraging Reason */}
         <div className="mt-6">
           <h3 className="text-lg font-medium text-[var(--black)] mb-2">
-            What's good
+            What&apos;s good
           </h3>
           <div className="p-3 bg-[var(--white)] border border-[var(--secondary)] rounded-lg">
             <p className="text-[var(--black)] text-sm">{randomReason}</p>
