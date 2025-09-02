@@ -50,7 +50,7 @@ export default function CustomerNeedsPage() {
   const categoryOptions = Object.values(Category);
 
   useEffect(()=> {
-    if(!isEditing){
+    if(!isEditing && user){
       setNewNeed({ customerid: user!.id, tags: [] });
     }
   },[isEditing, user])
@@ -492,7 +492,7 @@ export default function CustomerNeedsPage() {
 
           {/* My Needs */}
           <section className='bg-[var(--white)] sm:w-lg h-fit'>
-            <h2 className="text-[var(--black)] font-bold mb-5 mt-10">My Needs</h2>
+            <h2 className="text-[var(--black)] font-bold mb-3">My Needs</h2>
             {error && (
               <ToastNote
                 toast={{ message: 'Error occurred while loading needs.', type: 'error' }}
