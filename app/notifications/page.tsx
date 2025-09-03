@@ -252,15 +252,15 @@ export default function NotificationPage() {
     }
   }, [messagesData, messagesError, isOnline]);
 
-useEffect(() => {
-  // Wait briefly to ensure user context is initialized
-  const timer = setTimeout(() => {
-    if (!user) {
-      router.push('/login?notifications');
-    }
-  }, 500); // Small delay to allow user context to load
-  return () => clearTimeout(timer);
-}, [user, router]);
+  useEffect(() => {
+    // Wait briefly to ensure user context is initialized
+    const timer = setTimeout(() => {
+      if (!user) {
+        router.push('/login?notifications');
+      }
+    }, 500); // Small delay to allow user context to load
+    return () => clearTimeout(timer);
+  }, [user, router]);
 
   // Update notification read status when selected
   useEffect(() => {
@@ -427,222 +427,226 @@ useEffect(() => {
     }
   };
 
-  if (!notificationsData){ 
+  if (!notificationsData) {
     return (
-      <ReturnableComponent/>
+      <ReturnableComponent />
     )
   }
 
   return (
-      <div className="min-h-screen bg-[var(--white)]">
-        <ToastNote toast={toast} setToast={setToast} />
-         <div className='flex items-center justify-center max-w-7xl mx-auto px-5 max-sm:px-0 py-2'>
-                  <div className='flex items-center justify-between rounded-4xl w-full px-3 py-2 gap-5 bg-[var(--secondary)]'>
-<span className='dirt flex items-center gap-2 text-[var(--black)]'>SkwerMkt{isPoorNetwork && <span className='text-[10px] poppins text-[var(--accent)]'>(2G)</span>} </span>                    <span className='flex items-center gap-2 md:gap-5'>
-                      <p className='text-sm font-light flex items-center gap-1 text-[var(--dark)]'>{user?.email && <FaRegUserCircle className='text-lg text-[var(--primary)]' />} {truncateText(emailToName(user?.email ?? ''), 8)}</p>
-                      <LogoutBtn setToast={setToast} redirect={"notifications"} />
-                    </span>
+    <div className="min-h-screen bg-[var(--white)]">
+      <ToastNote toast={toast} setToast={setToast} />
+      <div className='flex items-center justify-center max-w-7xl mx-auto px-5 max-sm:px-0 py-2'>
+        <div className='flex items-center justify-between rounded-4xl w-full px-3 py-2 gap-5 bg-[var(--secondary)]'>
+          <span className='dirt flex items-center gap-2 text-[var(--black)]'>SkwerMkt{isPoorNetwork && <span className='text-[10px] poppins text-[var(--accent)]'>(2G)</span>} </span>                    <span className='flex items-center gap-2 md:gap-5'>
+            <p className='text-sm font-light flex items-center gap-1 text-[var(--dark)]'>{user?.email && <FaRegUserCircle className='text-lg text-[var(--primary)]' />} {truncateText(emailToName(user?.email ?? ''), 8)}</p>
+            <LogoutBtn setToast={setToast} redirect={"notifications"} />
+          </span>
+        </div>
+      </div>
+      {/* Sticky Header */}
+      <div className="max-w-7xl mx-auto px-5 pt-10 pb-5  sticky top-0 z-10 bg-[var(--white)] text-lg flex items-center justify-between flex-wrap gap-2">
+        <button
+          onClick={() => router.back()}
+          className="flex items-center gap-2 text-sm text-[var(--black)] hover:text-[var(--primary)] transition-colors"
+          aria-label="Go back"
+        >
+          <IoReturnUpBack size={20} />
+          <span>Back</span>
+        </button>
+        <div className="flex items-center gap-2 text-lg font-poppins">
+          <MdNotifications className="text-[var(--primary)]" />
+          <span className="text-[var(--black)]">Notifications</span>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-5 pb-10 flex max-md:flex-col gap-5">
+        {/* Notification List Section */}
+        <section className="md:max-w-[400px] w-full bg-[var(--white)] h-fit p-6 px-0">
+          <h2 className="text-lg border-b border-[var(--light)] font-semibold pb-2 font-poppins text-[var(--primary)]">
+            Notifications ({notificationsData.length})
+          </h2>
+          <ul className="list-none p-4 px-0 max-sm:max-h-[500px] max-h-[700px] w-full overflow-y-auto">
+            {notificationsData.map((notification) => (
+              <li
+                key={notification.id}
+                onClick={() => setSelectedNotification(notification)}
+                className={`p-4 mb-2 rounded-lg w-full cursor-pointer relative hover:bg-[var(--light)] transition-colors ${selectedNotification?.id === notification.id ? 'bg-[var(--light)]' : ''
+                  } ${notification.isread ? '' : 'bg-[var(--secondary)]'}`}
+              >
+                <div className="flex items-center justify-between w-full">
+                  <div className="flex items-center gap-2">
+                    <GoDotFill className={`text-[var(--primary)] ${notification.isread ? 'hidden' : ''}`} />
+                    <div>
+                      <p className="text-sm font-medium text-[var(--black)] truncate max-w-[200px]">
+                        {notification.message}
+                      </p>
+                      <p className="text-xs text-[var(--dark)]">
+                        {moment(notification.createdat).fromNow()}
+                      </p>
+                    </div>
                   </div>
+                  <IoIosRemoveCircleOutline
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      deleteNotification(notification.id);
+                    }}
+                    className="text-[var(--dark)] text-2xl absolute top-[-10px] left-0 hover:text-3xl transition-colors"
+                    aria-label="Delete notification"
+                  />
                 </div>
-        {/* Sticky Header */}
-          <div className="max-w-7xl mx-auto px-5 pt-10 pb-5  sticky top-0 z-10 bg-[var(--white)] text-lg flex items-center justify-between flex-wrap gap-2">
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Notification Message Section */}
+        <section
+          className={`${selectedNotification ? 'block' : 'hidden'
+            } md:block md:flex-1 bg-[var(--white)] rounded-lg border border-[var(--light)] p-6 fixed md:static inset-0 z-20 h-screen md:h-fit max-w-screen md:max-h-[600px] overflow-y-auto`}
+        >
+          <div className="md:hidden flex items-center justify-between mb-4">
             <button
-              onClick={() => router.back()}
+              onClick={() => setSelectedNotification(null)}
               className="flex items-center gap-2 text-sm text-[var(--black)] hover:text-[var(--primary)] transition-colors"
               aria-label="Go back"
             >
               <IoReturnUpBack size={20} />
-              <span>Back</span>
+              <span>Lists</span>
             </button>
-            <div className="flex items-center gap-2 text-lg font-poppins">
-              <MdNotifications className="text-[var(--primary)]" />
-              <span className="text-[var(--black)]">Notifications</span>
-            </div>
           </div>
-
-        {/* Main Content */}
-        <main className="max-w-7xl mx-auto px-5 pb-10 flex max-md:flex-col gap-5">
-          {/* Notification List Section */}
-          <section className="md:max-w-[400px] w-full bg-[var(--white)] h-fit p-6 px-0">
-            <h2 className="text-lg border-b border-[var(--light)] font-semibold pb-2 font-poppins text-[var(--primary)]">
-              Notifications ({notificationsData.length})
-            </h2>
-            <ul className="list-none p-4 px-0 max-sm:max-h-[500px] max-h-[700px] w-full overflow-y-auto">
-              {notificationsData.map((notification) => (
-                <li
-                  key={notification.id}
-                  onClick={() => setSelectedNotification(notification)}
-                  className={`p-4 mb-2 rounded-lg w-full cursor-pointer relative hover:bg-[var(--light)] transition-colors ${
-                    selectedNotification?.id === notification.id ? 'bg-[var(--light)]' : ''
-                  } ${notification.isread ? '' : 'bg-[var(--secondary)]'}`}
+          {selectedNotification ? (
+            selectedNotification.type === 'chat message' && itemDetails ? (
+              <>
+                <h2 className="text-lg font-semibold font-poppins text-[var(--primary)] mb-4">
+                  Messages from <a href={`mailto:${userEmails[String(selectedNotification.senderid)] || ''}`} className="text-[var(--primary)] hover:underline">{emailToName(userEmails[String(selectedNotification.senderid)] || 'Loading...')}</a>
+                </h2>
+                <div
+                  ref={chatContainerRef}
+                  className="max-h-[400px] overflow-y-auto p-4 bg-[var(--light)] rounded-lg"
                 >
-                  <div className="flex items-center justify-between w-full">
-                    <div className="flex items-center gap-2">
-                      <GoDotFill className={`text-[var(--primary)] ${notification.isread ? 'hidden' : ''}`} />
-                      <div>
-                        <p className="text-sm font-medium text-[var(--black)] truncate max-w-[200px]">
-                          {notification.message}
-                        </p>
-                        <p className="text-xs text-[var(--dark)]">
-                          {moment(notification.createdat).fromNow()}
-                        </p>
-                      </div>
-                    </div>
-                    <IoIosRemoveCircleOutline
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        deleteNotification(notification.id);
-                      }}
-                      className="text-[var(--dark)] text-2xl absolute top-[-10px] left-0 hover:text-3xl transition-colors"
-                      aria-label="Delete notification"
-                    />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          {/* Notification Message Section */}
-          <section
-            className={`${
-              selectedNotification ? 'block' : 'hidden'
-            } md:block md:flex-1 bg-[var(--white)] rounded-lg border border-[var(--light)] p-6 fixed md:static inset-0 z-20 h-screen md:h-fit max-w-screen md:max-h-[600px] overflow-y-auto`}
-          >
-            <div className="md:hidden flex items-center justify-between mb-4">
-              <button
-                onClick={() => setSelectedNotification(null)}
-                className="flex items-center gap-2 text-sm text-[var(--black)] hover:text-[var(--primary)] transition-colors"
-                aria-label="Go back"
-              >
-                <IoReturnUpBack size={20} />
-                <span>Lists</span>
-              </button>
-            </div>
-            {selectedNotification ? (
-              selectedNotification.type === 'chat message' && itemDetails ? (
-                <>
-                  <h2 className="text-lg font-semibold font-poppins text-[var(--primary)] mb-4">
-                    Messages from <a href={`mailto:${userEmails[String(selectedNotification.senderid)] || ''}`} className="text-[var(--primary)] hover:underline">{emailToName(userEmails[String(selectedNotification.senderid)] || 'Loading...')}</a>
-                  </h2>
-                  <div
-                    ref={chatContainerRef}
-                    className="max-h-[400px] overflow-y-auto p-4 bg-[var(--light)] rounded-lg"
-                  >
-                    {messagesList.length > 0 ? (
-                      messagesList.map((message) => (
-                        <div
-                          key={message.id}
-                          className={`flex ${
-                            message.senderid === currentUserId ? 'justify-end' : 'justify-start'
+                  {messagesList.length > 0 ? (
+                    messagesList.map((message) => (
+                      <div
+                        key={message.id}
+                        className={`flex ${message.senderid === currentUserId ? 'justify-end' : 'justify-start'
                           } mb-4 animate-fade-in`}
-                           onClick={() =>
-                        setClickedMessageId((prev) => (prev === message.id ? null : message.id))
-                      }
-                        >
-                          <div
-                            className={`max-w-[70%] p-3 rounded-2xl shadow-sm ${
-                              message.senderid === currentUserId
-                                ? 'bg-[var(--primary)] text-[var(--white)]'
-                                : 'bg-[var(--light-gray)] text-[var(--black)]'
+                        onClick={() =>
+                          setClickedMessageId((prev) => (prev === message.id ? null : message.id))
+                        }
+                      >
+                        <div
+                          className={`max-w-[70%] p-3 rounded-2xl shadow-sm ${message.senderid === currentUserId
+                              ? 'bg-[var(--primary)] text-[var(--white)]'
+                              : 'bg-[var(--light-gray)] text-[var(--black)]'
                             }`}
-                          >
-                            <p className="text-sm">{message.content}</p>
-                            <div className="flex justify-between items-center mt-1">
-                              <small className="text-xs opacity-70">
-                                {moment(message.createdat).fromNow()}
-                              </small>
-                              {message.senderid === currentUserId && clickedMessageId === message.id && (
-                                <button
-                                 onClick={(e) => {
-                                e.stopPropagation();
-                                deleteMessage(message.id);
-                                setClickedMessageId(null); // optional: close after delete
-                              }}
-                                  className="text-[10px] text-[var(--white)] bg-[var(--light)] hover:bg-[var(--accent)] px-2 py-1 rounded-full transition-colors"
-                                  aria-label="Delete message"
-                                >
-                                  Delete
-                                </button>
-                              )}
-                            </div>
+                        >
+                          <p className="text-sm">{message.content}</p>
+                          <div className="flex justify-between items-center mt-1">
+                            <small className="text-xs opacity-70">
+                              {moment(message.createdat).fromNow()}
+                            </small>
+                            {message.senderid === currentUserId && clickedMessageId === message.id && (
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  deleteMessage(message.id);
+                                  setClickedMessageId(null); // optional: close after delete
+                                }}
+                                className="text-[10px] text-[var(--white)] bg-[var(--light)] hover:bg-[var(--accent)] px-2 py-1 rounded-full transition-colors"
+                                aria-label="Delete message"
+                              >
+                                Delete
+                              </button>
+                            )}
                           </div>
                         </div>
-                      ))
-                    ) : (
-                      <div className="text-center py-8 text-[var(--black)]">
-                        <p>All chats have been deleted</p>
                       </div>
-                    )}
-                  </div>
-                  <div className="sticky bottom-0 bg-[var(--white)] pt-4">
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="text"
-                        value={newMessageContent}
-                        onChange={(e) => setNewMessageContent(e.target.value)}
-                        placeholder="Type a message..."
-                        className="flex-1 p-3 py-2 border w-full border-[var(--light)] bg-[var(--white)] rounded-full focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
-                        aria-label="Type a message"
-                      />
-                      <button
-                        onClick={() => addMessage()}
-                        disabled={!newMessageContent.trim()}
-                        className="bg-[var(--primary)] text-[var(--white)] px-4 py-2 rounded-full border border-[var(--light)] disabled:cursor-not-allowed transition-all"
-                        aria-label="Send message"
-                      >
-                        Send
-                      </button>
+                    ))
+                  ) : (
+                    <div className="text-center py-8 text-[var(--black)]">
+                      <p>All chats have been deleted</p>
                     </div>
+                  )}
+                </div>
+                <div className="sticky bottom-0 bg-[var(--white)] pt-4">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={newMessageContent}
+                      onChange={(e) => setNewMessageContent(e.target.value)}
+                      placeholder="Type a message..."
+                      className="flex-1 p-3 py-2 border w-full border-[var(--light)] bg-[var(--white)] rounded-full focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
+                      aria-label="Type a message"
+                    />
+                    <button
+                      onClick={() => addMessage()}
+                      disabled={!newMessageContent.trim()}
+                      className="bg-[var(--primary)] text-[var(--white)] px-4 py-2 rounded-full border border-[var(--light)] disabled:cursor-not-allowed transition-all"
+                      aria-label="Send message"
+                    >
+                      Send
+                    </button>
                   </div>
-                </>
-              ) : (
-                <>
-                  <h2 className="text-lg font-semibold font-poppins text-[var(--primary)] mb-4">
-                    Notification Details
-                  </h2>
-                  <div className="bg-[var(--light)] p-4 rounded-lg">
-                    <p className="text-sm font-medium text-[var(--black)]">
-                      <span className="font-semibold">From: </span>
-                      {selectedNotification.type === 'welcome' || selectedNotification.type === 'others' ? 'skwermkt' : userEmails[String(selectedNotification.senderid)]}
-                    </p>
-                    <p className="text-sm mt-2">
-                      {selectedNotification.type === 'others' ? (
-                        <Link href="/stakes" className="text-[var(--primary)] hover:underline">
-                          {selectedNotification.message}
-                        </Link>
-                      ) : (
-                        selectedNotification.message
-                      )}
-                    </p>
-                    <p className="text-xs text-[var(--secondary)] mt-2">
-                      {moment(selectedNotification.createdat).format('MMMM Do YYYY, h:mm:ss a')}
-                    </p>
-                  </div>
-                </>
-              )
+                </div>
+              </>
             ) : (
-              <div className="text-center py-8 text-[var(--black)]">
-                <p>Select a notification to view details</p>
-              </div>
-            )}
-          </section>
-        </main>
-        <Confirm
-          isOpen={isConfirm}
-          message={notificationToDelete && messagesList.some((m) => m.id === notificationToDelete) ? "Are you sure you want to delete this message?" : "Are you sure you want to delete this notification?"}
-          onCancel={() => {
-            setIsConfirm(false);
-            setNotificationToDelete(null);
-          }}
-          loading={isLoadingDelete}
-          onContinue={() => {
-            if (notificationToDelete && messagesList.some((m) => m.id === notificationToDelete)) {
-              deleteMessage(notificationToDelete);
-            } else {
-              deleteNotification(notificationToDelete!);
-            }
-          }}
-        />
-      </div>
+              <>
+                <h2 className="text-lg font-semibold font-poppins text-[var(--primary)] mb-4">
+                  Notification Details
+                </h2>
+                <div className="bg-[var(--light)] p-4 rounded-lg">
+                  <p className="text-sm font-medium text-[var(--black)]">
+                    <span className="font-semibold">From: </span>
+                    {selectedNotification.type === 'welcome' || selectedNotification.type === 'others' ? 'skwermkt' : userEmails[String(selectedNotification.senderid)]}
+                  </p>
+                  <p className="text-sm mt-2">
+                    {selectedNotification.type === 'others' ? (
+                      // href should be href={`/offer/${the-offer-id}`} or href={`/need/${the-need-id}`} depending where the notification was craeted from
+                      <Link
+                        href={
+                          selectedNotification.itemtype === 'offer'
+                            ? `/offer/${selectedNotification.itemid}`
+                            : `/need/${selectedNotification.itemid}`
+                        }
+                        className="text-[var(--primary)] hover:underline"
+                      >
+                        {selectedNotification.message}
+                      </Link>
+                    ) : (
+                      selectedNotification.message
+                    )}
+                  </p>
+                  <p className="text-xs text-[var(--secondary)] mt-2">
+                    {moment(selectedNotification.createdat).format('MMMM Do YYYY, h:mm:ss a')}
+                  </p>
+                </div>
+              </>
+            )
+          ) : (
+            <div className="text-center py-8 text-[var(--black)]">
+              <p>Select a notification to view details</p>
+            </div>
+          )}
+        </section>
+      </main>
+      <Confirm
+        isOpen={isConfirm}
+        message={notificationToDelete && messagesList.some((m) => m.id === notificationToDelete) ? "Are you sure you want to delete this message?" : "Are you sure you want to delete this notification?"}
+        onCancel={() => {
+          setIsConfirm(false);
+          setNotificationToDelete(null);
+        }}
+        loading={isLoadingDelete}
+        onContinue={() => {
+          if (notificationToDelete && messagesList.some((m) => m.id === notificationToDelete)) {
+            deleteMessage(notificationToDelete);
+          } else {
+            deleteNotification(notificationToDelete!);
+          }
+        }}
+      />
+    </div>
   );
 }

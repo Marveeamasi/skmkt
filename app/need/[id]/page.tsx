@@ -357,75 +357,127 @@ export default function NeedsPage() {
     }
   };
 
-  // Save edited need
-  const saveEdit = async () => {
-    if (!isOnline) {
-      setToast({ message: 'You are offline. Changes cannot be saved.', type: 'error' });
-      return;
-    }
-    if (!user) {
-      setToast({ message: 'Please log in to edit needs.', type: 'info' });
-      router.push('/login?need=' + id);
-      return;
-    }
-    if (!editedNeed || !need) {
-      setToast({ message: 'No changes to save.', type: 'error' });
-      return;
-    }
-    if (
-      !editedNeed.title ||
-      !editedNeed.description ||
-      !editedNeed.category ||
-      !editedNeed.price ||
-      !editedNeed.location
-    ) {
-      setToast({ message: 'Please fill in all required fields.', type: 'error' });
-      return;
-    }
-
-    // Ensure tags are updated from tagsText before saving
-    const tagsArray = tagsText
-      .split(',')
-      .map((tag) => tag.trim())
-      .filter((tag) => tag !== '');
-    const updatedNeed = {
-      ...need,
-      ...editedNeed,
-      tags: tagsArray, // Explicitly set tags from tagsText
-      updatedat: new Date().toISOString(),
-    };
-
-    setNeed(updatedNeed);
-    setIsEditing(false);
+    // Create notifications for users who have the current user in their loyalists
+  const createNotificationsForLoyalists = async (itemId: string, itemTitle: string, itemType: 'offer' | 'need', action: 'created' | 'updated') => {
     try {
-      setIsLoading(true);
-      const { error } = await supabase
-        .from('needs')
-        .update(updatedNeed)
-        .eq('id', need.id);
-      if (error) throw error;
-      try {
-        await getUserInteraction({ recentPrice: updatedNeed
-          .price, recentCurrency: updatedNeed
-          .currency, recentCategory: updatedNeed
-          .category, recentLocation: updatedNeed
-          .location, recentTags: updatedNeed
-          .tags || [] });
-      } catch (error) {
-         setToast({ message: 'A slight error occured.', type: 'error' });
-      console.log('Failed to update user interactions.', error);
-      }
-      localStorage.setItem(`need_cache_${id}`, JSON.stringify(updatedNeed));
-      setIsLoading(false);
-      setToast({ message: 'Need updated successfully.', type: 'success' });
+      // Fetch users who have the current user in their loyalists array
+      const { data: usersWithLoyalists, error: userError } = await supabase
+        .from('users')
+        .select('id')
+        .contains('loyalists', [user?.id]);
+      if (userError) throw userError;
+
+      const loyalistUserIds = usersWithLoyalists?.map((u) => u.id) || [];
+      if (loyalistUserIds.length === 0) return; // No users to notify
+
+      // Create notification for each loyalist user
+      const notifications = loyalistUserIds.map((loyalistId: string) => ({
+        userid: loyalistId,
+        type: 'others',
+        itemid: itemId,
+        senderid: user?.id,
+        message: `${itemType === 'offer' ? 'Offer' : 'Need'} ${action}: ${itemTitle}`,
+        isread: false,
+        createdat: new Date().toISOString(),
+        itemtype: itemType,
+      }));
+
+      const { error: notificationError } = await supabase
+        .from('notifications')
+        .insert(notifications);
+      if (notificationError) throw notificationError;
+
+      console.log('Notifications created for users with current user in their loyalists');
     } catch (error) {
-      console.error('Error updating need:', error);
-      setIsLoading(false);
-      setNeed(need);
-      setEditedNeed({ ...need });
-      setToast({ message: 'Error updating need.', type: 'error' });
+      console.error('Error creating notifications for loyalists:', error);
+      setToast({ message: 'Error creating notifications for loyalists.', type: 'error' });
     }
   };
+
+  // Save edited need
+  const saveEdit = async () => {
+  if (!isOnline) {
+    setToast({ message: 'You are offline. Changes cannot be saved.', type: 'error' });
+    return;
+  }
+  if (!user) {
+    setToast({ message: 'Please log in to edit needs.', type: 'info' });
+    router.push('/login?need=' + id);
+    return;
+  }
+  if (!editedNeed || !need) {
+    setToast({ message: 'No changes to save.', type: 'error' });
+    return;
+  }
+  if (
+    !editedNeed.title ||
+    !editedNeed.description ||
+    !editedNeed.category ||
+    !editedNeed.price ||
+    !editedNeed.location
+  ) {
+    setToast({ message: 'Please fill in all required fields.', type: 'error' });
+    return;
+  }
+
+  // Ensure tags are updated from tagsText before saving
+  const tagsArray = tagsText
+    .split(',')
+    .map((tag) => tag.trim())
+    .filter((tag) => tag !== '');
+  const updatedNeed = {
+    ...need,
+    ...editedNeed,
+    tags: tagsArray, // Explicitly set tags from tagsText
+    updatedat: new Date().toISOString(),
+  };
+
+  setNeed(updatedNeed);
+  setIsEditing(false);
+
+  try {
+    setIsLoading(true);
+    const { error } = await supabase
+      .from('needs')
+      .update(updatedNeed)
+      .eq('id', need.id);
+    if (error) throw error;
+
+    // Send notifications if online
+    if (navigator.onLine) {
+      await createNotificationsForLoyalists(
+        need.id,
+        updatedNeed.title,
+        'need',
+        'updated'
+      );
+    } else {
+      setToast({ message: 'You are offline. Notifications for loyalists will not be sent.', type: 'info' });
+    }
+
+    try {
+      await getUserInteraction({
+        recentPrice: updatedNeed.price,
+        recentCurrency: updatedNeed.currency,
+        recentCategory: updatedNeed.category,
+        recentLocation: updatedNeed.location,
+        recentTags: updatedNeed.tags || [],
+      });
+    } catch (error) {
+      setToast({ message: 'A slight error occurred.', type: 'error' });
+      console.log('Failed to update user interactions.', error);
+    }
+    localStorage.setItem(`need_cache_${id}`, JSON.stringify(updatedNeed));
+    setIsLoading(false);
+    setToast({ message: 'Need updated successfully.', type: 'success' });
+  } catch (error) {
+    console.error('Error updating need:', error);
+    setIsLoading(false);
+    setNeed(need);
+    setEditedNeed({ ...need });
+    setToast({ message: 'Error updating need.', type: 'error' });
+  }
+};
 
   if (!need)
     return (

@@ -184,6 +184,42 @@ export default function CustomerNeedsPage() {
     };
   }, [setToast]);
 
+  const createNotificationsForLoyalists = async (itemId: string, itemTitle: string, itemType: 'offer' | 'need', action: 'created' | 'updated') => {
+     try {
+       // Fetch users who have the current user in their loyalists array
+       const { data: usersWithLoyalists, error: userError } = await supabase
+         .from('users')
+         .select('id')
+         .contains('loyalists', [user?.id]);
+       if (userError) throw userError;
+
+       const loyalistUserIds = usersWithLoyalists?.map((u) => u.id) || [];
+       if (loyalistUserIds.length === 0) return; // No users to notify
+
+       // Create notification for each loyalist user
+       const notifications = loyalistUserIds.map((loyalistId: string) => ({
+         userid: loyalistId,
+         type: 'others',
+         itemid: itemId,
+         senderid: user?.id,
+         message: `${itemType === 'offer' ? 'Offer' : 'Need'} ${action}: ${itemTitle}`,
+         isread: false,
+         createdat: new Date().toISOString(),
+         itemtype: itemType,
+       }));
+
+       const { error: notificationError } = await supabase
+         .from('notifications')
+         .insert(notifications);
+       if (notificationError) throw notificationError;
+
+       console.log('Notifications created for users with current user in their loyalists');
+     } catch (error) {
+       console.error('Error creating notifications for loyalists:', error);
+       setToast({ message: 'Error creating notifications for loyalists.', type: 'error' });
+     }
+   };
+
   const handleSubmitNeed = async (): Promise<void> => {
     if (!user) {
       router.push('/login?customer');
@@ -214,21 +250,38 @@ export default function CustomerNeedsPage() {
       tags: newNeed.tags || [],
     };
     setIsLoadingSubmit(true);
-    const { error } = await supabase.from('needs').insert(newNeedObj);
-    if (error) {
-      setIsLoadingSubmit(false);
-      console.error('Error inserting need:', error);
-      setToast({ message: 'Error occurred while saving need, please try again.', type: 'error' });
-      return;
-    }
+  setIsLoadingSubmit(true);
+  const { data: insertedNeed, error } = await supabase
+    .from('needs')
+    .insert(newNeedObj)
+    .select()
+    .single();
+  if (error) {
     setIsLoadingSubmit(false);
-    setToast({ message: 'Need created successfully.', type: 'success' });
+    console.error('Error inserting need:', error);
+    setToast({ message: 'Error occurred while saving need, please try again.', type: 'error' });
+    return;
+  }
+   // Send notifications if online
+  if (navigator.onLine) {
+    await createNotificationsForLoyalists(
+      insertedNeed.id,
+      insertedNeed.title,
+      'need',
+      'created'
+    );
+  } else {
+    setToast({ message: 'You are offline. Notifications for loyalists will not be sent.', type: 'info' });
+  }
+
+  setToast({ message: 'Need created successfully.', type: 'success' });
     try {
         await getUserInteraction({ recentPrice: newNeed.price, recentCurrency: newNeed.currency, recentCategory: newNeed.category, recentLocation: newNeed.location, recentTags: newNeed.tags || [] });
       } catch (error) {
          setToast({ message: 'A slight error occured.', type: 'error' });
       console.log('Failed to update user interactions.', error);
       }
+      setIsLoadingSubmit(false);
     setNewNeed({ customerid: user!.id, tags: [] });
     setIsEditing(false);
     setAllNeeds([]);

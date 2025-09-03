@@ -61,7 +61,7 @@ export default function OfferPage() {
   const [category, setCategory] = useState<Category | null>(null);
   const [currency, setCurrency] = useState<string | null>(null);
   const categoryOptions = Object.values(Category);
-  const [isProcessingVideo, setIsProcessingVideo] = useState<{index: number, value: boolean}>({index: -1, value: false});
+  const [isProcessingVideo, setIsProcessingVideo] = useState<{ index: number, value: boolean }>({ index: -1, value: false });
 
   useEffect(() => {
     if (category !== null) {
@@ -341,85 +341,85 @@ export default function OfferPage() {
 
   // Handle approval
   const handleApproval = async () => {
-  if (!isOnline) {
-    setToast({ message: 'You are offline. Approvals cannot be updated.', type: 'error' });
-    return;
-  }
-  if (!user) {
-    setToast({ message: 'Please log in to approve offers.', type: 'info' });
-    router.push('/login?offer=' + id);
-    return;
-  }
-  if (!offer) return;
-  const hasApproved = offer.approvals?.includes(currentUserId) || false;
-  const hasDisapproved = offer.disapprovals?.includes(currentUserId) || false;
-  const updatedApprovals = hasApproved
-    ? offer.approvals?.filter((uid) => uid !== currentUserId) || []
-    : [...(offer.approvals || []), currentUserId];
-  const updatedDisapprovals = hasDisapproved
-    ? offer.disapprovals?.filter((uid) => uid !== currentUserId) || []
-    : offer.disapprovals || [];
-
-  setOffer((prev) => (prev ? { ...prev, approvals: updatedApprovals, disapprovals: updatedDisapprovals } : prev));
-
-  try {
-    const { error } = await supabase
-      .from('offers')
-      .update({ approvals: updatedApprovals, disapprovals: updatedDisapprovals })
-      .eq('id', offer.id);
-    if (error) throw error;
-    if (audioApproveRef.current && !hasApproved) {
-      audioApproveRef.current.currentTime = 0;
-      audioApproveRef.current.play().catch((e) => logError('Sound play error:', e));
+    if (!isOnline) {
+      setToast({ message: 'You are offline. Approvals cannot be updated.', type: 'error' });
+      return;
     }
-    setToast({ message: hasApproved ? 'Approval removed.' : 'Offer approved.', type: 'success' });
-  } catch (error) {
-    console.error('Error updating approvals:', error);
-    setOffer((prev) => (prev ? { ...prev, approvals: offer.approvals, disapprovals: offer.disapprovals } : prev));
-    setToast({ message: 'Error updating approval.', type: 'error' });
-  }
-};
+    if (!user) {
+      setToast({ message: 'Please log in to approve offers.', type: 'info' });
+      router.push('/login?offer=' + id);
+      return;
+    }
+    if (!offer) return;
+    const hasApproved = offer.approvals?.includes(currentUserId) || false;
+    const hasDisapproved = offer.disapprovals?.includes(currentUserId) || false;
+    const updatedApprovals = hasApproved
+      ? offer.approvals?.filter((uid) => uid !== currentUserId) || []
+      : [...(offer.approvals || []), currentUserId];
+    const updatedDisapprovals = hasDisapproved
+      ? offer.disapprovals?.filter((uid) => uid !== currentUserId) || []
+      : offer.disapprovals || [];
+
+    setOffer((prev) => (prev ? { ...prev, approvals: updatedApprovals, disapprovals: updatedDisapprovals } : prev));
+
+    try {
+      const { error } = await supabase
+        .from('offers')
+        .update({ approvals: updatedApprovals, disapprovals: updatedDisapprovals })
+        .eq('id', offer.id);
+      if (error) throw error;
+      if (audioApproveRef.current && !hasApproved) {
+        audioApproveRef.current.currentTime = 0;
+        audioApproveRef.current.play().catch((e) => logError('Sound play error:', e));
+      }
+      setToast({ message: hasApproved ? 'Approval removed.' : 'Offer approved.', type: 'success' });
+    } catch (error) {
+      console.error('Error updating approvals:', error);
+      setOffer((prev) => (prev ? { ...prev, approvals: offer.approvals, disapprovals: offer.disapprovals } : prev));
+      setToast({ message: 'Error updating approval.', type: 'error' });
+    }
+  };
 
   // Handle approval
   const handleDisapproval = async () => {
-  if (!isOnline) {
-    setToast({ message: 'You are offline. Disapprovals cannot be updated.', type: 'error' });
-    return;
-  }
-  if (!user) {
-    setToast({ message: 'Please log in to disapprove offers.', type: 'info' });
-    router.push('/login?offer=' + id);
-    return;
-  }
-  if (!offer) return;
-  const hasDisapproved = offer.disapprovals?.includes(currentUserId) || false;
-  const hasApproved = offer.approvals?.includes(currentUserId) || false;
-  const updatedDisapprovals = hasDisapproved
-    ? offer.disapprovals?.filter((uid) => uid !== currentUserId) || []
-    : [...(offer.disapprovals || []), currentUserId];
-  const updatedApprovals = hasApproved
-    ? offer.approvals?.filter((uid) => uid !== currentUserId) || []
-    : offer.approvals || [];
-
-  setOffer((prev) => (prev ? { ...prev, disapprovals: updatedDisapprovals, approvals: updatedApprovals } : prev));
-
-  try {
-    const { error } = await supabase
-      .from('offers')
-      .update({ disapprovals: updatedDisapprovals, approvals: updatedApprovals })
-      .eq('id', offer.id);
-    if (error) throw error;
-    if (audioDisapproveRef.current && !hasDisapproved) {
-      audioDisapproveRef.current.currentTime = 0;
-      audioDisapproveRef.current.play().catch((e) => logError('Sound play error:', e));
+    if (!isOnline) {
+      setToast({ message: 'You are offline. Disapprovals cannot be updated.', type: 'error' });
+      return;
     }
-    setToast({ message: hasDisapproved ? 'Disapproval removed.' : 'Offer disapproved.', type: 'success' });
-  } catch (error) {
-    console.error('Error updating disapprovals:', error);
-    setOffer((prev) => (prev ? { ...prev, disapprovals: offer.disapprovals, approvals: offer.approvals } : prev));
-    setToast({ message: 'Error updating disapproval.', type: 'error' });
-  }
-};
+    if (!user) {
+      setToast({ message: 'Please log in to disapprove offers.', type: 'info' });
+      router.push('/login?offer=' + id);
+      return;
+    }
+    if (!offer) return;
+    const hasDisapproved = offer.disapprovals?.includes(currentUserId) || false;
+    const hasApproved = offer.approvals?.includes(currentUserId) || false;
+    const updatedDisapprovals = hasDisapproved
+      ? offer.disapprovals?.filter((uid) => uid !== currentUserId) || []
+      : [...(offer.disapprovals || []), currentUserId];
+    const updatedApprovals = hasApproved
+      ? offer.approvals?.filter((uid) => uid !== currentUserId) || []
+      : offer.approvals || [];
+
+    setOffer((prev) => (prev ? { ...prev, disapprovals: updatedDisapprovals, approvals: updatedApprovals } : prev));
+
+    try {
+      const { error } = await supabase
+        .from('offers')
+        .update({ disapprovals: updatedDisapprovals, approvals: updatedApprovals })
+        .eq('id', offer.id);
+      if (error) throw error;
+      if (audioDisapproveRef.current && !hasDisapproved) {
+        audioDisapproveRef.current.currentTime = 0;
+        audioDisapproveRef.current.play().catch((e) => logError('Sound play error:', e));
+      }
+      setToast({ message: hasDisapproved ? 'Disapproval removed.' : 'Offer disapproved.', type: 'success' });
+    } catch (error) {
+      console.error('Error updating disapprovals:', error);
+      setOffer((prev) => (prev ? { ...prev, disapprovals: offer.disapprovals, approvals: offer.approvals } : prev));
+      setToast({ message: 'Error updating disapproval.', type: 'error' });
+    }
+  };
 
   // Add comment
   const addComment = async () => {
@@ -630,6 +630,43 @@ export default function OfferPage() {
     }
   };
 
+  const createNotificationsForLoyalists = async (itemId: string, itemTitle: string, itemType: 'offer' | 'need', action: 'created' | 'updated') => {
+    try {
+      // Fetch the current user's loyalists from the users table
+      const { data: userData, error: userError } = await supabase
+        .from('users')
+        .select('loyalists')
+        .eq('id', user?.id)
+        .single();
+      if (userError) throw userError;
+
+      const loyalists = userData?.loyalists || [];
+      if (loyalists.length === 0) return; // No loyalists to notify
+
+      // Create notification for each loyalist
+      const notifications = loyalists.map((loyalistId: string) => ({
+        userid: loyalistId,
+        type: 'others',
+        itemid: itemId,
+        senderid: user?.id,
+        message: `${itemType === 'offer' ? 'Offer' : 'Need'} ${action}: ${itemTitle}`,
+        isread: false,
+        createdat: new Date().toISOString(),
+        itemtype: itemType,
+      }));
+
+      const { error: notificationError } = await supabase
+        .from('notifications')
+        .insert(notifications);
+      if (notificationError) throw notificationError;
+
+      console.log('Notifications created for loyalists');
+    } catch (error) {
+      console.error('Error creating notifications for loyalists:', error);
+      setToast({ message: 'Error creating notifications for loyalists.', type: 'error' });
+    }
+  };
+
   const saveEdit = async () => {
     if (!isOnline) {
       setToast({ message: 'You are offline. Changes cannot be saved.', type: 'error' });
@@ -711,11 +748,18 @@ export default function OfferPage() {
         .update(updatedOffer)
         .eq('id', offer.id);
       if (error) throw error;
+      // Add notifications for loyalists
+      await createNotificationsForLoyalists(
+        offer.id,
+        updatedOffer.title,
+        'offer',
+        'updated'
+      );
       try {
         await getUserInteraction({ recentPrice: updatedOffer.price, recentCurrency: updatedOffer.currency, recentCategory: updatedOffer.category, recentLocation: updatedOffer.location, recentTags: updatedOffer.tags || [] });
       } catch (error) {
-         setToast({ message: 'A slight error occured.', type: 'error' });
-      console.log('Failed to update user interactions.', error);
+        setToast({ message: 'A slight error occured.', type: 'error' });
+        console.log('Failed to update user interactions.', error);
       }
       localStorage.setItem(`offer_cache_${id}`, JSON.stringify(updatedOffer));
       setToast({ message: 'Offer updated successfully.', type: 'success' });
@@ -790,7 +834,7 @@ export default function OfferPage() {
     }
 
     let processedFile = file;
-  let isTrimmed = false;
+    let isTrimmed = false;
 
     if (file.type.startsWith('video')) {
       setIsProcessingVideo({ index, value: true });
@@ -803,20 +847,20 @@ export default function OfferPage() {
         const duration = video.duration;
         URL.revokeObjectURL(video.src);
         // Process video (convert to WebM and trim if needed)
-             processedFile = await processVideo(file);
-             if (duration > 15) {
-               isTrimmed = true;
-             }
+        processedFile = await processVideo(file);
+        if (duration > 15) {
+          isTrimmed = true;
+        }
       } catch (error) {
-      setToast({
-        message: error instanceof Error ? `Error processing video: ${error.message}` : 'Error processing video.',
-        type: 'error',
-      });
-      setIsProcessingVideo({ index, value: false });
-      return;
+        setToast({
+          message: error instanceof Error ? `Error processing video: ${error.message}` : 'Error processing video.',
+          type: 'error',
+        });
+        setIsProcessingVideo({ index, value: false });
+        return;
       } finally {
-      setIsProcessingVideo({ index, value: false });
-    }
+        setIsProcessingVideo({ index, value: false });
+      }
     }
 
     const objectUrl = URL.createObjectURL(processedFile);
@@ -832,8 +876,8 @@ export default function OfferPage() {
     updateMedia(index, 'url', objectUrl);
 
     if (isTrimmed) {
-    setToast({ message: 'Video trimmed to 15 seconds.', type: 'success' });
-  }
+      setToast({ message: 'Video trimmed to 15 seconds.', type: 'success' });
+    }
   };
 
   if (!offer) {
@@ -938,25 +982,25 @@ export default function OfferPage() {
                       {mediaPreviews[index] ? (
                         media.type === 'video' ? (
                           <>
-                                     {
-                                      isProcessingVideo && isProcessingVideo.index===index && isProcessingVideo.value===true ?
-                                      <div className="w-full h-[150px] lg:h-[250px] relative flex justify-center items-center">
-                                       <Image src={'/loader.svg'} alt={'a moment..'} width={100} height={100} className='absolute z-2'/>
-                                    <Image src={'/blur.webp'} alt={`blur`} width={500} height={500} className="rounded-lg w-full object-cover h-full blur-xl" priority />
-                                       </div>
-                                      :
-                                   <video
-                            width="500"
-                            height="500"
-                            autoPlay
-                            className="w-full rounded object-cover h-[150px] lg:h-[250px]"
-                            style={{pointerEvents: 'none'}}
-                          >
-                            <source src={mediaPreviews[index]} type="video/mp4" />
-                            Your browser does not support the video tag.
-                          </video>
-                                      }
-                                      </>
+                            {
+                              isProcessingVideo && isProcessingVideo.index === index && isProcessingVideo.value === true ?
+                                <div className="w-full h-[150px] lg:h-[250px] relative flex justify-center items-center">
+                                  <Image src={'/loader.svg'} alt={'a moment..'} width={100} height={100} className='absolute z-2' />
+                                  <Image src={'/blur.webp'} alt={`blur`} width={500} height={500} className="rounded-lg w-full object-cover h-full blur-xl" priority />
+                                </div>
+                                :
+                                <video
+                                  width="500"
+                                  height="500"
+                                  autoPlay
+                                  className="w-full rounded object-cover h-[150px] lg:h-[250px]"
+                                  style={{ pointerEvents: 'none' }}
+                                >
+                                  <source src={mediaPreviews[index]} type="video/mp4" />
+                                  Your browser does not support the video tag.
+                                </video>
+                            }
+                          </>
                         ) : (
                           <Image
                             priority
@@ -971,25 +1015,25 @@ export default function OfferPage() {
                         media.url && media.url !== '/dummy.webp' ? (
                           media.type === 'video' ? (
                             <>
-                                     {
-                                      isProcessingVideo && isProcessingVideo.index===index && isProcessingVideo.value===true ?
-                                      <div className="w-full h-[150px] lg:h-[250px] relative flex justify-center items-center">
-                                       <Image src={'/loader.svg'} alt={'a moment..'} width={100} height={100} className='absolute z-2'/>
+                              {
+                                isProcessingVideo && isProcessingVideo.index === index && isProcessingVideo.value === true ?
+                                  <div className="w-full h-[150px] lg:h-[250px] relative flex justify-center items-center">
+                                    <Image src={'/loader.svg'} alt={'a moment..'} width={100} height={100} className='absolute z-2' />
                                     <Image src={'/blur.webp'} alt={`blur`} width={500} height={500} className="rounded-lg w-full object-cover h-full blur-xl" priority />
-                                       </div>
-                                      :
+                                  </div>
+                                  :
                                   <video
-                              width="500"
-                              height="500"
-                              autoPlay
-                              className="w-full rounded object-cover h-[150px] lg:h-[250px]"
-                              style={{pointerEvents: 'none'}}
-                            >
-                              <source src={media.url} type="video/mp4" />
-                              Your browser does not support the video tag.
-                            </video>
-                                      }
-                                      </>
+                                    width="500"
+                                    height="500"
+                                    autoPlay
+                                    className="w-full rounded object-cover h-[150px] lg:h-[250px]"
+                                    style={{ pointerEvents: 'none' }}
+                                  >
+                                    <source src={media.url} type="video/mp4" />
+                                    Your browser does not support the video tag.
+                                  </video>
+                              }
+                            </>
                           ) : (
                             <Image
                               priority
@@ -1002,18 +1046,18 @@ export default function OfferPage() {
                           )
                         ) : (
                           <>
-                                     {
-                                      isProcessingVideo && isProcessingVideo.index===index && isProcessingVideo.value===true ?
-                                      <div className="w-full h-[150px] lg:h-[250px] relative flex justify-center items-center">
-                                       <Image src={'/loader.svg'} alt={'a moment..'} width={100} height={100} className='absolute z-2'/>
-                                    <Image src={'/blur.webp'} alt={`blur`} width={500} height={500} className="rounded-lg w-full object-cover h-full blur-xl" priority />
-                                       </div>
-                                      :
-                                  <div className="w-full object-cover h-[150px] lg:h-[250px] flex items-center justify-center bg-gray-200 rounded">
-                            Upload
-                          </div>
-                                      }
-                                      </>
+                            {
+                              isProcessingVideo && isProcessingVideo.index === index && isProcessingVideo.value === true ?
+                                <div className="w-full h-[150px] lg:h-[250px] relative flex justify-center items-center">
+                                  <Image src={'/loader.svg'} alt={'a moment..'} width={100} height={100} className='absolute z-2' />
+                                  <Image src={'/blur.webp'} alt={`blur`} width={500} height={500} className="rounded-lg w-full object-cover h-full blur-xl" priority />
+                                </div>
+                                :
+                                <div className="w-full object-cover h-[150px] lg:h-[250px] flex items-center justify-center bg-gray-200 rounded">
+                                  Upload
+                                </div>
+                            }
+                          </>
                         )
                       )}
                     </label>
@@ -1181,15 +1225,15 @@ export default function OfferPage() {
                   <h2
                     className={`flex items-center gap-1 text-sm`}
                   >
-                              {offer.approvals?.includes(currentUserId) ?  
-                              <PiSealCheckFill
-                      onClick={handleApproval}
-                      className="text-3xl cursor-pointer text-[var(--primary)]"
-                      aria-label="Toggle approval"
-                     /> : <PiSealCheckBold  onClick={handleApproval} className="text-3xl text-[var(--primary)] cursor-pointer animate-pulse" />}
-                    
-                    <span className="text-[var(--dark)]" style={{color: offer.approvals?.includes(currentUserId)? 'var(--primary)' : 'var(--dark)', fontWeight: offer.approvals?.includes(currentUserId)? '600' : '400'}}>
-                    {formatNumber(offer?.approvals?.length ?? 0)}
+                    {offer.approvals?.includes(currentUserId) ?
+                      <PiSealCheckFill
+                        onClick={handleApproval}
+                        className="text-3xl cursor-pointer text-[var(--primary)]"
+                        aria-label="Toggle approval"
+                      /> : <PiSealCheckBold onClick={handleApproval} className="text-3xl text-[var(--primary)] cursor-pointer animate-pulse" />}
+
+                    <span className="text-[var(--dark)]" style={{ color: offer.approvals?.includes(currentUserId) ? 'var(--primary)' : 'var(--dark)', fontWeight: offer.approvals?.includes(currentUserId) ? '600' : '400' }}>
+                      {formatNumber(offer?.approvals?.length ?? 0)}
                     </span>
                   </h2>
                 </div>}
@@ -1198,20 +1242,20 @@ export default function OfferPage() {
                   <h2
                     className={`flex items-center gap-1 text-sm`}
                   >
-                              {offer.disapprovals?.includes(currentUserId) ?  
-                              <BsHandThumbsDownFill
-                      onClick={handleDisapproval}
-                      className="text-3xl cursor-pointer text-[tomato]"
-                      aria-label="Toggle approval"
-                     /> : <BsHandThumbsDown  onClick={handleDisapproval} className="text-3xl text-[tomato] cursor-pointer animate-pulse" />}
-                    
-                    <span style={{color: offer.disapprovals?.includes(currentUserId)? 'tomato' : 'var(--dark)', fontWeight: offer.disapprovals?.includes(currentUserId)? '600' : '400'}}>
-                    {formatNumber(offer?.disapprovals?.length ?? 0)}
+                    {offer.disapprovals?.includes(currentUserId) ?
+                      <BsHandThumbsDownFill
+                        onClick={handleDisapproval}
+                        className="text-3xl cursor-pointer text-[tomato]"
+                        aria-label="Toggle approval"
+                      /> : <BsHandThumbsDown onClick={handleDisapproval} className="text-3xl text-[tomato] cursor-pointer animate-pulse" />}
+
+                    <span style={{ color: offer.disapprovals?.includes(currentUserId) ? 'tomato' : 'var(--dark)', fontWeight: offer.disapprovals?.includes(currentUserId) ? '600' : '400' }}>
+                      {formatNumber(offer?.disapprovals?.length ?? 0)}
                     </span>
                   </h2>
                 </div>}
-                <audio ref={audioApproveRef} src="/sounds/approve.mp3" preload="auto" />
-                  <audio ref={audioDisapproveRef} src="/sounds/disapprove.mp3" preload="auto" />
+              <audio ref={audioApproveRef} src="/sounds/approve.mp3" preload="auto" />
+              <audio ref={audioDisapproveRef} src="/sounds/disapprove.mp3" preload="auto" />
             </div>
             {/* Edit Buttons for Vendor */}
             {isVendor && (

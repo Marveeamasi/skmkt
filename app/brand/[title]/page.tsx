@@ -454,6 +454,43 @@ const removeBankAccount = (index: number) => {
     setIsCreatingOffer(true);
   };
 
+  const createNotificationsForLoyalists = async (itemId: string, itemTitle: string, itemType: 'offer' | 'need', action: 'created' | 'updated') => {
+  try {
+    // Fetch the current user's loyalists from the users table
+    const { data: userData, error: userError } = await supabase
+      .from('users')
+      .select('loyalists')
+      .eq('id', vendor?.id)
+      .single();
+    if (userError) throw userError;
+
+    const loyalists = userData?.loyalists || [];
+    if (loyalists.length === 0) return; // No loyalists to notify
+
+    // Create notification for each loyalist
+    const notifications = loyalists.map((loyalistId: string) => ({
+      userid: loyalistId,
+      type: 'others',
+      itemid: itemId,
+      senderid: vendor?.id,
+      message: `${itemType === 'offer' ? 'Offer' : 'Need'} ${action}: ${itemTitle}`,
+      isread: false,
+      createdat: new Date().toISOString(),
+      itemtype: itemType,
+    }));
+
+    const { error: notificationError } = await supabase
+      .from('notifications')
+      .insert(notifications);
+    if (notificationError) throw notificationError;
+
+    console.log('Notifications created for loyalists');
+  } catch (error) {
+    console.error('Error creating notifications for loyalists:', error);
+    setToast({ message: 'Error creating notifications for loyalists.', type: 'error' });
+  }
+};
+
   // Save new offer
   const saveNewOffer = async () => {
     if (!newOffer || !vendor ) return;
@@ -532,6 +569,13 @@ const removeBankAccount = (index: number) => {
       setToast({ message: 'Error occurred while saving offer, try again', type: 'error' });
       return;
     }
+    // Add notifications for loyalists
+await createNotificationsForLoyalists(
+  insertedOffer.id,
+  insertedOffer.title,
+  'offer',
+  'created'
+);
      try {
         await getUserInteraction({ recentPrice: newOffer.price, recentCurrency: newOffer.currency, recentCategory: newOffer.category, recentLocation: newOffer.location, recentTags: newOffer.tags || [] });
       } catch (error) {

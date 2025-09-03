@@ -13,49 +13,6 @@ export interface Toast {
   type: 'success' | 'error' | 'info';
 }
 
-export enum Category {
-  // Food & Groceries:
-   //services
-  FoodDelivery = 'Food Delivery',
-  Catering = 'Catering Services',
-  PersonalChef = 'Personal Chef / Small Chops',
-   //products
-  RawFoodstuff = 'Raw Foodstuff',
-  PackagedGroceries = 'Packaged Groceries',
-  StreetFood = 'Street Food & Snacks',
-
-  // Fashion & Beauty:
-    //services
-  Tailoring = 'Tailoring / Fashion Design',
-  Makeup = 'Makeup Services',
-  HairStyling = 'Hair Styling / Barbing',
-   //products
-  Clothing = 'Clothing',
-  Accessories = 'Shoes, Bags & Jewelry',
-  Cosmetics = 'Cosmetics & Skincare',
-
-  // Real Estate & Home Services
-  //services
-  HouseAgent = 'House / Land Agent',
-  HomeRepairs = 'Plumbing / Electrical / Carpentry',
-  Cleaning = 'Cleaning & Fumigation',
-  //products
-  BuildingMaterials = 'Building Materials',
-  Appliances = 'Home Appliances',
-  Furniture = 'Furniture & Fittings',
-
-  // Electronics & Gadgets
-  //services
-  PhoneRepairs = 'Phone & Computer Repairs',
-  Installations = 'DSTV / CCTV / Solar Installation',
-  DataVendors = 'Internet & Data Subscription',
-  //products
-  Smartphones = 'Smartphones & Tablets',
-  HomeElectronics = 'TV / AC / Sound Systems',
-  AccessoriesGadgets = 'Chargers, Earphones & Power Banks',
-}
-
-
 export const MediaSchema = z.object({
   type: z.enum(['image', 'video']),
   url: z.url(),
@@ -111,6 +68,33 @@ export const FooterSchema = z.object({
   socialMedia: z.array(SocialMediaSchema),
   bankAccounts: z.array(BankAccountSchema)
 });
+
+export enum Category {
+  FoodDelivery = 'Food Delivery',
+  Catering = 'Catering Services',
+  PersonalChef = 'Personal Chef / Small Chops',
+  RawFoodstuff = 'Raw Foodstuff',
+  PackagedGroceries = 'Packaged Groceries',
+  StreetFood = 'Street Food & Snacks',
+  Tailoring = 'Tailoring / Fashion Design',
+  Makeup = 'Makeup Services',
+  HairStyling = 'Hair Styling / Barbing',
+  Clothing = 'Clothing',
+  Accessories = 'Shoes, Bags & Jewelry',
+  Cosmetics = 'Cosmetics & Skincare',
+  HouseAgent = 'House / Land Agent',
+  HomeRepairs = 'Plumbing / Electrical / Carpentry',
+  Cleaning = 'Cleaning & Fumigation',
+  BuildingMaterials = 'Building Materials',
+  Appliances = 'Home Appliances',
+  Furniture = 'Furniture & Fittings',
+  PhoneRepairs = 'Phone & Computer Repairs',
+  Installations = 'DSTV / CCTV / Solar Installation',
+  DataVendors = 'Internet & Data Subscription',
+  Smartphones = 'Smartphones & Tablets',
+  HomeElectronics = 'TV / AC / Sound Systems',
+  AccessoriesGadgets = 'Chargers, Earphones & Power Banks',
+}
 
 export interface User {
   id: string;
@@ -262,6 +246,7 @@ export interface Notification {
   message: string;
   isread: boolean;
   createdat: string;
+  itemtype?: string;
 }
 
 export interface NavigatorNetwork extends Navigator {

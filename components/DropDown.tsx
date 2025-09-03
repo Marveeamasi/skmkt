@@ -149,7 +149,7 @@ export default function Dropdown({
     <div className="relative text-[var(--black)]" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="rounded-3xl border border-[var(--primary)] px-4 py-2 cursor-pointer text-sm"
+        className="rounded-3xl border border-[var(--light)] px-4 py-2 cursor-pointer text-sm"
       >
         {label}
       </button>
@@ -159,7 +159,7 @@ export default function Dropdown({
             label === 'Category' && 'left-[auto]'
           } ${label === 'Price' && 'left-[-100%]'} ${
             label === 'Location' && 'left-[-125%]'
-          }  z-1 mt-2 w-56 rounded-xl border border-[var(--primary)] shadow-xl bg-[var(--white)] max-h-60 overflow-y-auto font-semibold`}
+          }  z-1 mt-2 w-56 rounded-xl border border-[var(--light)] shadow-xl bg-[var(--white)] max-h-60 overflow-y-auto font-semibold`}
         >
           {isSearchable && (
             <input
@@ -167,7 +167,7 @@ export default function Dropdown({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={placeholder}
-              className="w-full border-b border-gray-200 px-4 py-2 text-sm focus:outline-none"
+              className="w-full border-b border-[var(--light)] px-4 py-2 text-sm focus:outline-none"
             />
           )}
           <ul>

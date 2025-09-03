@@ -31,7 +31,7 @@ import { FaRegUserCircle } from 'react-icons/fa';
 // Showcase Skeleton Component
 const ShowcaseSkeleton = () => (
   <div className="relative h-48 w-32 rounded-2xl bg-[var(--light)] backdrop-blur-2xl animate-pulse">
-    <ImPriceTag className='absolute top-[-20px] text-[var(--accent)] left-[50px] rotate-[180deg] text-3xl' />
+    <ImPriceTag className='absolute top-[-12px] text-[var(--accent)] left-[60px] rotate-[160deg] text-xl' />
   </div>
 );
 
@@ -127,7 +127,7 @@ const ShowcaseCard = ({ item }: { item: User | Offer }) => {
   return (
     <Link href={isVendor ? `/brand/${(item as User).title ?? 'new'}` : `/offer/${item.id}`}>
       <div className="flex flex-col h-48 w-32 bg-[var(--light)] rounded-2xl shadow-lg p-1 relative">
-        <ImPriceTag className='absolute top-[-20px] text-[var(--accent)] left-[50px] rotate-[180deg] text-3xl' />
+        <ImPriceTag className='absolute top-[-12px] text-[var(--accent)] left-[60px] rotate-[160deg] text-xl' />
         {media?.type === 'video' ? (
           <video src={media.url} autoPlay loop muted className="w-full h-28 rounded-2xl object-cover" />
         ) : (
@@ -140,7 +140,7 @@ const ShowcaseCard = ({ item }: { item: User | Offer }) => {
             className="w-full object-cover rounded-t-2xl h-30"
           />
         )}
-        <div className="w-full p-2 rounded-b-2xl" style={{ background: "loyalists" in item || "offers" in item ? 'var(--white)' : 'var(--primary)', color: "loyalists" in item || "offers" in item ? 'var(--black)' : 'var(--white)' }}>
+        <div className="w-full p-2 rounded-b-2xl" style={{ background: "loyalists" in item || "offers" in item ? 'var(--white)' : 'var(--secondary)', color: "loyalists" in item || "offers" in item ? 'var(--black)' : 'var(--primary)' }}>
           <h3 className="text-xs truncate font-bold text-center">{item.title ?? 'Untitled'}</h3>
           {isVendor ? (
             <div className="flex items-center justify-between">
@@ -368,7 +368,7 @@ const OfferCard = ({ offer, userId, mutate, setToast }: { offer: Offer; userId: 
       </Link>
       <div className="flex items-center justify-between gap-2 px-3 pb-3">
         <span onClick={handleApproval} className="flex items-center text-xs gap-1 cursor-pointer">
-          {isApproved ? <PiSealCheckFill className="text-2xl text-[var(--primary)]" /> : <PiSealCheckBold className="text-2xl text-[var(--primary)] animate-pulse" />}
+          {isApproved ? <PiSealCheckFill className="text-2xl text-[var(--accent)]" /> : <PiSealCheckBold className="text-2xl text-[var(--accent)] animate-pulse" />}
           {offer.approvals?.length ?? 0}
         </span>
         <p className="text-xs flex items-center">
