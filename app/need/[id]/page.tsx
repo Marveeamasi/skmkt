@@ -353,6 +353,7 @@ export default function NeedsPage() {
       }),
     });
   } catch (emailError) {
+    console.log(emailError);
     setToast({ message: 'Message sent, but user is offline.', type: 'info' });
   }
 }

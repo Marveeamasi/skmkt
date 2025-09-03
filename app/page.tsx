@@ -229,7 +229,7 @@ const Showcase = ({ isOnline, setToast }: { isOnline: boolean, setToast: (toast:
           setPremiumItems(items);
         }
       } catch (e) {
-        const errorContext = e instanceof Error ? { message: e.message, stack: e.stack } : { error: String(e) };
+        console.log(e);
         setToast({ message: 'Oops, a slight error occurred', type: 'error' });
       }
     }
@@ -697,7 +697,7 @@ const { data: offersData, error: offersError, mutate: mutateOffers } = useSupaba
           mutateNeeds(JSON.parse(cachedNeeds) as Need[]);
         }
       } catch (e) {
-        const errorContext = e instanceof Error ? { message: e.message, stack: e.stack } : { error: String(e) };
+        console.log(e);
         setToast({ message: "Oops, an error occurred, it's getting fixed.", type: 'error' });
       }
     }
@@ -772,7 +772,7 @@ const { data: offersData, error: offersError, mutate: mutateOffers } = useSupaba
           localStorage.setItem('unique_locations_cache', JSON.stringify(locations));
         }
       } catch (e) {
-        const errorContext = e instanceof Error ? { message: e.message, stack: e.stack } : { error: String(e) };
+       console.log(e);
         setToast({ message: 'Error loading locations.', type: 'error' });
       }
     } else if (locationData) {
@@ -853,7 +853,7 @@ const showAll = useCallback(() => {
           localStorage.setItem('unique_prices_cache', JSON.stringify(prices.sort((a, b) => a - b)));
         }
       } catch (e) {
-        const errorContext = e instanceof Error ? { message: e.message, stack: e.stack } : { error: String(e) };
+       console.log(e);
         setToast({ message: 'Error loading prices.', type: 'error' });
       }
     } else if (priceData) {

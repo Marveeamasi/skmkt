@@ -43,6 +43,10 @@ export default function Error({ error, reset }: ErrorProps) {
     return offerTips[Math.floor(Math.random() * offerTips.length)];
   }, []);
 
+  useEffect(()=> {
+    console.error(error);
+  }, [error]);
+
   return (
     <div className="flex flex-col items-center poppins justify-center min-h-screen max-w-7xl mx-auto dark:bg-[#000000ef] dark:bg-blend-darken px-4 bg-[url('/bg/errorbg.webp')] bg-cover bg-center">
       <div className="text-center p-8 max-w-lg border border-[var(--light)] rounded-xl bg-[var(--white)]">

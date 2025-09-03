@@ -623,6 +623,7 @@ if (isRecipientOnline === false) {
       }),
     });
   } catch (emailError) {
+    console.log(emailError);
     setToast({ message: 'Message sent, but user is offline.', type: 'info' });
   }
 }
