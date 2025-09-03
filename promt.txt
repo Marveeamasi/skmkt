@@ -18,7 +18,8 @@ CREATE TABLE users (
   createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
   updatedat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
   hero JSONB,
-  footer JSONB
+  footer JSONB,
+  interactions JSONB DEFAULT '{"recentCategory": null, "recentPrice": null, "recentLocation": null, "recentCurrency": null, "recentTags": []}'::jsonb
 );
 
 -- Create offers table for vendor offers

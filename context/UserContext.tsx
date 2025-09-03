@@ -24,6 +24,13 @@ export interface CurrentUser {
   updatedat?: string;
   hero?: Record<string, any>;
   footer?: Record<string, any>;
+  interactions?: {
+    recentCategory?: string | null;
+    recentPrice?: number | null;
+    recentLocation?: string | null;
+    recentCurrency?: string | null;
+    recentTags?: string[];
+  };
 }
 
 interface UserContextType {
@@ -31,6 +38,7 @@ interface UserContextType {
   login: (user: CurrentUser) => void;
   logout: () => Promise<void>;
   updateUser: (updates: Partial<CurrentUser>) => Promise<void>;
+  getUserInteraction: (updates: Partial<CurrentUser['interactions']>) => Promise<void>;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
@@ -116,8 +124,53 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const getUserInteraction = async (updates: Partial<CurrentUser['interactions']>) => {
+  try {
+    if (!user) throw new Error('No user logged in');
+
+    // Validate price and currency together
+    if (updates?.recentPrice !== undefined && updates.recentCurrency === undefined) {
+      throw new Error('Currency must be provided when updating price');
+    }
+
+    // Merge new interactions with existing ones
+    const currentInteractions = user.interactions || {
+      recentCategory: null,
+      recentPrice: null,
+      recentLocation: null,
+      recentCurrency: null,
+      recentTags: [],
+    };
+
+    const newInteractions = {
+      recentCategory: updates?.recentCategory !== undefined ? updates.recentCategory : currentInteractions.recentCategory,
+      recentPrice: updates?.recentPrice !== undefined ? updates.recentPrice : currentInteractions.recentPrice,
+      recentLocation: updates?.recentLocation !== undefined ? updates.recentLocation : currentInteractions.recentLocation,
+      recentCurrency: updates?.recentCurrency !== undefined ? updates.recentCurrency : currentInteractions.recentCurrency,
+      recentTags: updates?.recentTags !== undefined ? updates.recentTags : currentInteractions.recentTags,
+    };
+
+    // Update in Supabase
+    const { data, error } = await supabase
+      .from('users')
+      .update({ interactions: newInteractions, updatedat: new Date().toISOString() })
+      .eq('id', user.id)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    if (data) {
+      setUser((prev) => (prev ? { ...prev, ...data } : data));
+    }
+  } catch (error) {
+    logError(error, { context: 'UserContext', action: 'get_user_interaction', updates });
+    throw error;
+  }
+};
+
   return (
-    <UserContext.Provider value={{ user, login, logout, updateUser }}>
+    <UserContext.Provider value={{ user, login, logout, updateUser, getUserInteraction }}>
       {children}
     </UserContext.Provider>
   );

@@ -99,44 +99,6 @@ const ShowcaseSeeMoreCard = ({ onClick, isLoading }: { onClick: () => void; isLo
   </div>
 );
 
-// See More Card for Offers
-const OfferSeeMoreCard = ({ onClick, isLoading }: { onClick: () => void; isLoading: boolean }) => (
-  <div className="bg-[var(--secondary)] text-[var(--black)] shadow-md rounded-xl w-full flex items-center justify-center h-70">
-    {isLoading ? (
-      <div className="flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[var(--primary)]" />
-        <span className="ml-2 text-sm">Loading...</span>
-      </div>
-    ) : (
-      <button
-        onClick={onClick}
-        className="w-full h-full flex items-center justify-center bg-[var(--primary)] text-[var(--white)] rounded-sm hover:bg-[var(--accent)] transition-colors"
-      >
-        See More
-      </button>
-    )}
-  </div>
-);
-
-// See More Card for Needs
-const NeedSeeMoreCard = ({ onClick, isLoading }: { onClick: () => void; isLoading: boolean }) => (
-  <div className="bg-[var(--secondary)] text-[var(--black)] shadow-md rounded-xl w-full p-4 flex items-center justify-center h-40">
-    {isLoading ? (
-      <div className="flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[var(--primary)]" />
-        <span className="ml-2 text-sm">Loading...</span>
-      </div>
-    ) : (
-      <button
-        onClick={onClick}
-        className="w-full h-full flex items-center justify-center bg-[var(--primary)] text-[var(--white)] rounded-sm hover:bg-[var(--accent)] transition-colors"
-      >
-        See More
-      </button>
-    )}
-  </div>
-);
-
 const Navbar = ({ activeSection, setActiveSection }: { activeSection: 'offers' | 'needs'; setActiveSection: (section: 'offers' | 'needs') => void }) => (
   <nav className="flex font-light max-w-7xl mx-auto justify-center w-full p-0 sticky top-0 bg-[var(--white)] z-10">
     <div className="flex w-full">
@@ -445,42 +407,15 @@ const OfferList = ({
   offers,
   userId,
   isLoading,
-  loadMore,
-  hasMore,
-  isLoadingMore,
   mutate,
   setToast,
 }: {
   offers: Offer[];
   userId: string | null;
   isLoading: boolean;
-  loadMore: () => void;
-  hasMore: boolean;
-  isLoadingMore: boolean;
   mutate: () => void;
   setToast: (toast: Toast | null) => void;
 }) => {
-  const lastItemRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && hasMore && !isLoadingMore) {
-          loadMore();
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    const currentRef = lastItemRef.current;
-    if (currentRef) observer.observe(currentRef);
-    return () => {
-      if (currentRef) {
-        observer.unobserve(currentRef);
-      }
-      observer.disconnect();
-    }
-  }, [hasMore, isLoadingMore, loadMore]);
 
   return (
     <div className="grid max-sm:grid-cols-1 gap-5 grid-cols-4 max-lg:grid-cols-2">
@@ -491,13 +426,10 @@ const OfferList = ({
       ) : offers.length > 0 ? (
         <>
           {offers.map((offer, index) => (
-            <div key={offer.id} ref={index === offers.length - 1 ? lastItemRef : null}>
+            <div key={offer.id}>
               <OfferCard setToast={setToast} offer={offer} userId={userId} mutate={mutate} />
             </div>
           ))}
-          {hasMore && (
-            <OfferSeeMoreCard onClick={loadMore} isLoading={isLoadingMore} />
-          )}
         </>
       ) : (
         <FeedbackMessage message="No offers available in the market." />
@@ -509,37 +441,10 @@ const OfferList = ({
 const NeedList = ({
   needs,
   isLoading,
-  loadMore,
-  hasMore,
-  isLoadingMore,
 }: {
   needs: Need[];
   isLoading: boolean;
-  loadMore: () => void;
-  hasMore: boolean;
-  isLoadingMore: boolean;
 }) => {
-  const lastItemRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && hasMore && !isLoadingMore) {
-          loadMore();
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    const currentRef = lastItemRef.current;
-    if (currentRef) observer.observe(currentRef);
-    return () => {
-      if (currentRef) {
-        observer.unobserve(currentRef);
-      }
-      observer.disconnect();
-    }
-  }, [hasMore, isLoadingMore, loadMore]);
 
   return (
     <div className="grid max-sm:grid-cols-1 gap-5 grid-cols-4 max-lg:grid-cols-2">
@@ -550,13 +455,10 @@ const NeedList = ({
       ) : needs.length > 0 ? (
         <>
           {needs.map((need, index) => (
-            <div key={need.id} ref={index === needs.length - 1 ? lastItemRef : null}>
+            <div key={need.id}>
               <NeedCard need={need} />
             </div>
           ))}
-          {hasMore && (
-            <NeedSeeMoreCard onClick={loadMore} isLoading={isLoadingMore} />
-          )}
         </>
       ) : (
         <FeedbackMessage message="No needs available in the market." />
@@ -565,8 +467,57 @@ const NeedList = ({
   );
 };
 
+const getSortKey = (item: Offer | Need, interactions: any): [number, number] => {
+  let matchScore = 0;
+
+  // Check category match
+  if (interactions.recentCategory && item.category === interactions.recentCategory) {
+    matchScore += 1;
+  }
+
+  // Check currency match
+  if (interactions.recentCurrency && item.currency === interactions.recentCurrency) {
+    matchScore += 1;
+  }
+
+  // Check price match (within a reasonable range, e.g., ±10%)
+  if (interactions.recentPrice !== null && item.price !== null && item.price !== undefined) {
+    const priceDiff = Math.abs(item.price - interactions.recentPrice);
+    const priceThreshold = interactions.recentPrice * 0.1; // 10% threshold
+    if (priceDiff <= priceThreshold) {
+      matchScore += 1;
+    }
+  }
+
+  // Check tags match (at least one common tag)
+  if (
+    interactions.recentTags &&
+    Array.isArray(interactions.recentTags) &&
+    interactions.recentTags.length > 0 &&
+    Array.isArray(item.tags) &&
+    item.tags.some((tag: string) => interactions.recentTags.includes(tag))
+  ) {
+    matchScore += 1;
+  }
+
+  // Check location match (case-insensitive partial match)
+  if (
+    interactions.recentLocation &&
+    item.location &&
+    item.location.toLowerCase().includes(interactions.recentLocation.toLowerCase())
+  ) {
+    matchScore += 1;
+  }
+
+  // Get timestamp for secondary sorting
+  const updated = new Date(item.updatedat ?? '1970-01-01').getTime();
+
+  // Return tuple: higher matchScore comes first, then newer updatedat
+  return [-matchScore, -updated];
+};
+
 export default function Home() {
-  const { user } = useUser();
+  const { user, getUserInteraction } = useUser();
   const [toast, setToast] = useState<Toast | null>(null);
   const [activeSection, setActiveSection] = useState<'offers' | 'needs'>('offers');
   const [searchQuery, setSearchQuery] = useState('');
@@ -575,10 +526,6 @@ export default function Home() {
   const [location, setLocation] = useState<string | null>(null);
   const [isOffersLoading, setIsOffersLoading] = useState(true);
   const [isNeedsLoading, setIsNeedsLoading] = useState(true);
-  const [offerPage, setOfferPage] = useState(0);
-  const [needPage, setNeedPage] = useState(0);
-  const [isLoadingMoreOffers, setIsLoadingMoreOffers] = useState(false);
-  const [isLoadingMoreNeeds, setIsLoadingMoreNeeds] = useState(false);
   const [showSearchIcon, setShowSearchIcon] = useState(false);
   const searchBarRef = useRef<HTMLInputElement>(null);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
@@ -673,16 +620,15 @@ useEffect(() => {
     };
   }, [setToast]);
 
-  const { data: offersData, error: offersError, mutate: mutateOffers } = useSupabaseQuery<Offer[]>(
-    `offers_${user?.id || 'anonymous'}_${searchQuery}_${category}_${price}_${location}_${offerPage}`,
+const { data: offersData, error: offersError, mutate: mutateOffers } = useSupabaseQuery<Offer[]>(
+    `offers_${user?.id || 'anonymous'}_${searchQuery}_${category}_${price}_${location}`,
     async () => {
-      setIsLoadingMoreOffers(false);
       let query = supabase
         .from('offers')
         .select('id, vendorid, title, description, category, price, priceunit, currency, location, media, approvals, disapprovals, commentlength, ispremium, createdat, updatedat, tags')
-        .range(offerPage * ITEMS_PER_PAGE, (offerPage + 1) * ITEMS_PER_PAGE - 1)
         .order('updatedat', { ascending: false })
-        .order('createdat', { ascending: false });
+        .order('createdat', { ascending: false })
+        .limit(100);
 
       if (searchQuery) {
         query = query.or(`title.ilike.%${searchQuery}%,description.ilike.%${searchQuery}%,tags.cs.{${searchQuery}}`);
@@ -693,7 +639,7 @@ useEffect(() => {
 
       const { data, error } = await query;
       if (error) throw error;
-      localStorage.setItem(`offers_cache_${user?.id || 'anonymous'}_${searchQuery}_${category}_${price}_${location}_${offerPage}`, JSON.stringify(data ?? []));
+      localStorage.setItem(`offers_cache_${user?.id || 'anonymous'}_${searchQuery}_${category}_${price}_${location}`, JSON.stringify(data ?? []));
       setIsOffersLoading(false);
       return data ?? [];
     },
@@ -705,15 +651,14 @@ useEffect(() => {
   );
 
   const { data: needsData, error: needsError, mutate: mutateNeeds } = useSupabaseQuery<Need[]>(
-    `needs_${user?.id || 'anonymous'}_${searchQuery}_${category}_${price}_${location}_${needPage}`,
+    `needs_${user?.id || 'anonymous'}_${searchQuery}_${category}_${price}_${location}`,
     async () => {
-      setIsLoadingMoreNeeds(false);
       let query = supabase
         .from('needs')
         .select('id, customerid, title, description, category, price, priceunit, currency, location, createdat, updatedat, tags')
-        .range(needPage * ITEMS_PER_PAGE, (needPage + 1) * ITEMS_PER_PAGE - 1)
         .order('updatedat', { ascending: false })
-        .order('createdat', { ascending: false });
+        .order('createdat', { ascending: false })
+        .limit(100);
 
       if (searchQuery) {
         query = query.or(`title.ilike.%${searchQuery}%,description.ilike.%${searchQuery}%,tags.cs.{${searchQuery}}`);
@@ -724,7 +669,7 @@ useEffect(() => {
 
       const { data, error } = await query;
       if (error) throw error;
-      localStorage.setItem(`needs_cache_${user?.id || 'anonymous'}_${searchQuery}_${category}_${price}_${location}_${needPage}`, JSON.stringify(data ?? []));
+      localStorage.setItem(`needs_cache_${user?.id || 'anonymous'}_${searchQuery}_${category}_${price}_${location}`, JSON.stringify(data ?? []));
       setIsNeedsLoading(false);
       return data ?? [];
     },
@@ -740,8 +685,8 @@ useEffect(() => {
       logError('Data fetch error:', offersError || needsError);
       setToast({ message: 'Oops, an error occurred while getting market data', type: 'error' });
       try {
-        const cachedOffers = localStorage.getItem(`offers_cache_${user?.id || 'anonymous'}_${searchQuery}_${category}_${price}_${location}_${offerPage}`);
-        const cachedNeeds = localStorage.getItem(`needs_cache_${user?.id || 'anonymous'}_${searchQuery}_${category}_${price}_${location}_${needPage}`);
+        const cachedOffers = localStorage.getItem(`offers_cache_${user?.id || 'anonymous'}_${searchQuery}_${category}_${price}_${location}`);
+        const cachedNeeds = localStorage.getItem(`needs_cache_${user?.id || 'anonymous'}_${searchQuery}_${category}_${price}_${location}`);
         if (cachedOffers) {
           setIsOffersLoading(false);
           mutateOffers(JSON.parse(cachedOffers) as Offer[]);
@@ -756,7 +701,7 @@ useEffect(() => {
         setToast({ message: "Oops, an error occurred, it's getting fixed.", type: 'error' });
       }
     }
-  }, [offersError, needsError, user?.id, searchQuery, category, price, location, offerPage, needPage, mutateOffers, mutateNeeds]);
+  }, [offersError, needsError, user?.id, searchQuery, category, price, location, mutateOffers, mutateNeeds]);
 
   // Fetch unique locations from offers and needs
   const { data: locationData, error: locationError } = useSupabaseQuery<string[]>(
@@ -838,24 +783,12 @@ useEffect(() => {
     }
   }, [locationError, locationData, user?.country]);
 
-  const showAll = useCallback(() => {
-    setSearchQuery('');
-    setCategory(null);
-    setPrice(null);
-    setLocation(null);
-    setOfferPage(0);
-    setNeedPage(0);
-  }, []);
-
-  const loadMoreOffers = useCallback(() => {
-    setIsLoadingMoreOffers(true);
-    setOfferPage((prev) => prev + 1);
-  }, []);
-
-  const loadMoreNeeds = useCallback(() => {
-    setIsLoadingMoreNeeds(true);
-    setNeedPage((prev) => prev + 1);
-  }, []);
+const showAll = useCallback(() => {
+  setSearchQuery('');
+  setCategory(null);
+  setPrice(null);
+  setLocation(null);
+}, []);
 
   // Function to parse user input for numbers (e.g., 3k, 2.5M, 1B)
   const parseNumberInput = (input: string): number => {
@@ -932,17 +865,40 @@ useEffect(() => {
     }
   }, [priceError, priceData]);
 
-  const filteredOffers = useMemo(() => offersData ?? [], [offersData]);
-  const filteredNeeds = useMemo(() => needsData ?? [], [needsData]);
-  const hasMoreOffers = (offersData?.length ?? 0) >= (offerPage + 1) * ITEMS_PER_PAGE;
-  const hasMoreNeeds = (needsData?.length ?? 0) >= (needPage + 1) * ITEMS_PER_PAGE;
+const filteredOffers = useMemo(() => {
+  const data = offersData ?? [];
+  return data.sort((a, b) => {
+    const [scoreA, updatedA] = getSortKey(a, user?.interactions ?? {});
+    const [scoreB, updatedB] = getSortKey(b, user?.interactions ?? {});
+    if (scoreA !== scoreB) return scoreA - scoreB; // Sort by matchScore (descending, so higher score first)
+    return updatedA - updatedB; // Within same score, sort by updatedat (descending)
+  });
+}, [offersData, user?.interactions]);
+
+const filteredNeeds = useMemo(() => {
+  const data = needsData ?? [];
+  return data.sort((a, b) => {
+    const [scoreA, updatedA] = getSortKey(a, user?.interactions ?? {});
+    const [scoreB, updatedB] = getSortKey(b, user?.interactions ?? {});
+    if (scoreA !== scoreB) return scoreA - scoreB; // Sort by matchScore (descending, so higher score first)
+    return updatedA - updatedB; // Within same score, sort by updatedat (descending)
+  });
+}, [needsData, user?.interactions]);
  
   const categoryOptions = Object.values(Category);
   const priceOptions = useMemo(() => (priceData ?? []).slice(0, 40).map(formatPriceForDisplay), [priceData]);
 
-  const setPriceSafe = useCallback((value: string | null) => {
+  const setPriceSafe = useCallback(async (value: string | null) => {
     if (value === null) {
       setPrice(null);
+      if (user) {
+      try {
+        await getUserInteraction({ recentPrice: null, recentCurrency: null });
+      } catch (error) {
+         setToast({ message: 'A slight error occured.', type: 'error' });
+      console.log('Failed to update user interactions.', error);
+      }
+    }
       return;
     }
     const parsedValue = parseNumberInput(value);
@@ -950,20 +906,48 @@ useEffect(() => {
     const exactPrice = (priceData ?? []).find(price => price === parsedValue);
     if (exactPrice !== undefined) {
       setPrice(exactPrice.toString());
+      if (user) {
+      try {
+        await getUserInteraction({ recentPrice: exactPrice, recentCurrency: 'NGN' }); // Assuming NGN as default, adjust as needed
+      } catch (error) {
+        setToast({ message: 'A slight error occured.', type: 'error' });
+      console.log('Failed to update user interactions.', error);
+      }
+    }
     } else {
       setToast({ message: 'No exact price match found.', type: 'error' });
     }
-  }, [priceData, setToast]);
+  }, [priceData, setToast, getUserInteraction, user]);
 
   const locationOptions = useMemo(() => (locationData ?? []).slice(0, 40), [locationData]);
 
-  const setCategorySafe = useCallback((value: string | null) => {
+  const setCategorySafe = useCallback(async (value: string | null) => {
     if (value && !Object.values(Category).includes(value as Category)) {
       setToast({ message: 'Invalid category selected.', type: 'error' });
       return;
     }
     setCategory(value as Category | null);
-  }, [setToast]);
+     if (value && user) {
+    try {
+      await getUserInteraction({ recentCategory: value });
+    } catch (error) {
+       setToast({ message: 'A slight error occured.', type: 'error' });
+      console.log('Failed to update user interactions.', error);
+    }
+  }
+  }, [setToast, getUserInteraction, user]);
+
+  const setLocationSafe = useCallback(async (value: string | null) => {
+  setLocation(value);
+  if (value && user) {
+    try {
+      await getUserInteraction({ recentLocation: value });
+    } catch (error) {
+      setToast({ message: 'A slight error occured.', type: 'error' });
+      console.log('Failed to update user interactions.', error);
+    }
+  }
+}, [user, getUserInteraction]);
 
   const debouncedSearch = useDebounce(setSearchQuery, 300);
 
@@ -1011,7 +995,7 @@ useEffect(() => {
             <Dropdown
               label="Location"
               options={locationOptions}
-              onSelect={setLocation}
+              onSelect={setLocationSafe}
               isSearchable
               placeholder="Enter location"
             />
@@ -1028,9 +1012,6 @@ useEffect(() => {
             offers={filteredOffers}
             userId={user?.id ?? null}
             isLoading={isOffersLoading}
-            loadMore={loadMoreOffers}
-            hasMore={hasMoreOffers}
-            isLoadingMore={isLoadingMoreOffers}
             mutate={mutateOffers}
             setToast={setToast}
           />
@@ -1038,9 +1019,6 @@ useEffect(() => {
           <NeedList
             needs={filteredNeeds}
             isLoading={isNeedsLoading}
-            loadMore={loadMoreNeeds}
-            hasMore={hasMoreNeeds}
-            isLoadingMore={isLoadingMoreNeeds}
           />
         )}
       </div>

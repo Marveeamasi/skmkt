@@ -296,7 +296,10 @@ export const getCurrencySymbol = (code: string): string => {
   return currencyMap[code.toUpperCase()] || code;
 };
 
-export const currencyCodes = ["NGN","USD","EUR","JPY","GBP","CNY","CHF","INR","CAD","AUD","BRL","ZAR","SAR"];
+export const currencyCodes = [
+  "NGN",
+  // "USD","EUR","JPY","GBP","CNY","CHF","INR","CAD","AUD","BRL","ZAR","SAR"
+  ];
 
 // Add the getBankImage function after getCurrencySymbol
 export const getBankImage = (bankName: string): string => {
