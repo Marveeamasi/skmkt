@@ -1,48 +1,46 @@
-  useEffect(() => {
-    const getConnection = (): NetworkInformation | null => {
-      const nav = navigator as NavigatorNetwork;
-      return nav.connection || nav.mozConnection || nav.webkitConnection || null;
-    };
+import { useUserPresence } from '@/hooks/useUserPresence';
 
-    const isPoor = (connection: NetworkInformation | null): boolean => {
-      if (!connection) return false;
-      return ['slow-2g', '2g'].includes(connection.effectiveType) || connection.downlink < 1;
-    };
+const isRecipientOnline = useUserPresence(offer?.vendorid);
 
-    const updateNetworkStatus = () => {
-      const online = navigator.onLine;
-      const connection = getConnection();
-      const poor = online && isPoor(connection);
+if (isRecipientOnline === false) {
+  const { data: recipientData, error: recipientError } = await supabase
+    .from('users')
+    .select('email')
+    .eq('id', newMessage.receiverid)
+    .single();
+  if (recipientError) {
+    logError(recipientError, { context: 'fetch recipient email in addMessage', recipientId: newMessage.receiverid });
+    throw recipientError;
+  }
 
-      setIsOnline(online);
-      setIsPoorNetwork(poor);
+  const emailText = `You have a new message from ${emailToName(user?.email || 'Someone')} regarding the offer "${offer.title}": "${contentToSend}". View it at ${process.env.NEXT_PUBLIC_APP_URL}/offer/${offer.id}.`;
+  const emailHtml = `
+    <div style="font-family: Arial, sans-serif; padding: 20px;">
+      <h1>New Message Notification</h1>
+      <p>You have a new message from <strong>${emailToName(user?.email || 'Someone')}</strong> regarding the offer "<strong>${offer.title}</strong>":</p>
+      <p>"${contentToSend}"</p>
+      <p>
+        <a href="${process.env.NEXT_PUBLIC_APP_URL}/offer/${offer.id}" style="display: inline-block; padding: 10px 20px; background-color: #4F7942; color: #ffffff; text-decoration: none; border-radius: 5px;">
+          View Message
+        </a>
+      </p>
+      <p>Best regards,<br>SkwerMkt Team</p>
+    </div>
+  `;
 
-      const currentStatus = !online ? 'offline' : poor ? 'poor' : 'online';
-      if (currentStatus !== prevNetworkStatus.current) {
-        if (currentStatus === 'offline') {
-          setToast({ message: 'You are currently offline, please check your internet connection.', type: 'info' });
-        } else if (currentStatus === 'poor') {
-          setToast({ message: 'Your network is poor right now.', type: 'info' });
-        } else if (currentStatus === 'online') {
-          setToast({ message: 'You are back online!', type: 'info' });
-        }
-        prevNetworkStatus.current = currentStatus;
-      }
-    };
-
-    updateNetworkStatus();
-    window.addEventListener('online', updateNetworkStatus);
-    window.addEventListener('offline', updateNetworkStatus);
-    const connection = getConnection();
-    if (connection) {
-      connection.addEventListener('change', updateNetworkStatus);
-    }
-  
-    return () => {
-      window.removeEventListener('online', updateNetworkStatus);
-      window.removeEventListener('offline', updateNetworkStatus);
-      if (connection) {
-        connection.removeEventListener('change', updateNetworkStatus);
-      }
-    };
-  }, [setToast]);
+  try {
+    await fetch('/api/send-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        to: recipientData.email,
+        subject: `New Message Regarding Offer: ${offer.title}`,
+        text: emailText,
+        html: emailHtml,
+      }),
+    });
+  } catch (emailError) {
+    logError(emailError, { context: 'send-email in addMessage', recipientId: newMessage.receiverid });
+    setToast({ message: 'Message sent, but user is offline.', type: 'info' });
+  }
+}

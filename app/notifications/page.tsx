@@ -18,6 +18,7 @@ import LogoutBtn from '@/components/LogoutBtn';
 import { FaRegUserCircle } from 'react-icons/fa';
 import { emailToName, truncateText } from '@/utils/charFormatter';
 import ReturnableComponent from '@/components/ReturnableComponent';
+import { useUserPresence } from '@/hooks/useUserPresence';
 
 export default function NotificationPage() {
   const router = useRouter();
@@ -39,6 +40,7 @@ export default function NotificationPage() {
     navigator.onLine ? 'online' : 'offline'
   );
   const chatContainerRef = useRef<HTMLDivElement>(null);
+  const isRecipientOnline = useUserPresence(selectedNotification?.senderid || null);
 
   // Fetch all notifications for the user
   const { data: notificationsData, error: notificationsError, mutate: mutateNotifications } = useSupabaseQuery<Notification[]>(
@@ -404,6 +406,56 @@ export default function NotificationPage() {
         .from('notifications')
         .insert([notification]);
       if (notificationError) throw notificationError;
+       // Send email to offline recipient
+      if (isRecipientOnline === false) { // Conservative approach; use `isRecipientOnline === false || isRecipientOnline === null` for inclusive
+        const { data: recipientData, error: recipientError } = await supabase
+          .from('users')
+          .select('email')
+          .eq('id', newMessage.receiverid)
+          .single();
+        if (recipientError) {
+          console.error('Error fetching recipient email:', recipientError);
+          setToast({ message: 'Message sent, but failed to fetch recipient email.', type: 'info' });
+          throw recipientError;
+        }
+
+        const redirectPath = newMessage.type === 'need' ? `/need/${newMessage.itemid}` : `/offer/${newMessage.itemid}`;
+        const emailText = `You have a new message from ${emailToName(user?.email || 'Someone')} regarding the ${newMessage.type} "${itemDetails?.title || 'item'}": "${contentToSend}". View it at ${process.env.NEXT_PUBLIC_APP_URL}${redirectPath}.`;
+        const emailHtml = `
+          <div style="font-family: Arial, sans-serif; padding: 20px;">
+            <h1>New Message Notification</h1>
+            <p>You have a new message from <strong>${emailToName(user?.email || 'Someone')}</strong> regarding the ${newMessage.type} "<strong>${itemDetails?.title || 'item'}</strong>":</p>
+            <p>"${contentToSend}"</p>
+            <p>
+              <a href="${process.env.NEXT_PUBLIC_APP_URL}${redirectPath}" style="display: inline-block; padding: 10px 20px; background-color: #4F7942; color: #ffffff; text-decoration: none; border-radius: 5px;">
+                View Message
+              </a>
+            </p>
+            <p>Best regards,<br>SkwerMkt Team</p>
+          </div>
+          `;
+
+        try {
+          const response = await fetch('/api/send-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              to: recipientData.email,
+              subject: `New Message Regarding ${newMessage.type === 'need' ? 'Need' : 'Offer'}: ${itemDetails?.title || 'Item'}`,
+              text: emailText,
+              html: emailHtml,
+            }),
+          });
+
+          if (!response.ok) {
+            console.error('Failed to send email:', response.statusText);
+            setToast({ message: 'Message sent, but user is offline.', type: 'info' });
+          }
+        } catch (emailError) {
+          console.error('Error sending email:', emailError);
+          setToast({ message: 'Message sent, but user is offline.', type: 'info' });
+        }
+      }
 
       mutateMessages();
     } catch (error) {

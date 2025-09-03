@@ -24,6 +24,7 @@ import Dropdown from '@/components/DropDown';
 import { logError } from '@/utils/logger';
 import { BsHandThumbsDown, BsHandThumbsDownFill } from 'react-icons/bs';
 import { processVideo } from '@/utils/videoUtils';
+import { useUserPresence } from '@/hooks/useUserPresence';
 
 export default function OfferPage() {
   const { id } = useParams();
@@ -62,6 +63,7 @@ export default function OfferPage() {
   const [currency, setCurrency] = useState<string | null>(null);
   const categoryOptions = Object.values(Category);
   const [isProcessingVideo, setIsProcessingVideo] = useState<{ index: number, value: boolean }>({ index: -1, value: false });
+  const isRecipientOnline = useUserPresence(offer?.vendorid);
 
   useEffect(() => {
     if (category !== null) {
@@ -584,6 +586,49 @@ export default function OfferPage() {
         .from('notifications')
         .insert([notification]);
       if (notificationError) throw notificationError;
+
+if (isRecipientOnline === false) {
+  const { data: recipientData, error: recipientError } = await supabase
+    .from('users')
+    .select('email')
+    .eq('id', newMessage.receiverid)
+    .single();
+  if (recipientError) {
+    logError(recipientError, { context: 'fetch recipient email in addMessage', recipientId: newMessage.receiverid });
+    throw recipientError;
+  }
+
+  const emailText = `You have a new message from ${emailToName(user?.email || 'Someone')} regarding the offer "${offer.title}": "${contentToSend}". View it at ${process.env.NEXT_PUBLIC_APP_URL}/notifications.`;
+  const emailHtml = `
+    <div style="font-family: Arial, sans-serif; padding: 20px;">
+      <h1>New Message Notification</h1>
+      <p>You have a new message from <strong>${emailToName(user?.email || 'Someone')}</strong> regarding the offer "<strong>${offer.title}</strong>":</p>
+      <p>"${contentToSend}"</p>
+      <p>
+        <a href="${process.env.NEXT_PUBLIC_APP_URL}/notifications" style="display: inline-block; padding: 10px 20px; background-color: #4F7942; color: #ffffff; text-decoration: none; border-radius: 5px;">
+          View Message
+        </a>
+      </p>
+      <p>Best regards,<br>SkwerMkt Team</p>
+    </div>
+  `;
+
+  try {
+    await fetch('/api/send-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        to: recipientData.email,
+        subject: `New Message Regarding Offer: ${offer.title}`,
+        text: emailText,
+        html: emailHtml,
+      }),
+    });
+  } catch (emailError) {
+    logError(emailError, { context: 'send-email in addMessage', recipientId: newMessage.receiverid });
+    setToast({ message: 'Message sent, but user is offline.', type: 'info' });
+  }
+}
 
       mutateMessages();
     } catch (error) {
@@ -1219,7 +1264,7 @@ export default function OfferPage() {
                 )}
               </div>
             </div>
-            <div className='flex items-center flex-wrap gap-2'>
+            <div className='flex items-center flex-wrap gap-5'>
               {!isEditing &&
                 <div className="mt-6">
                   <h2
@@ -1228,11 +1273,11 @@ export default function OfferPage() {
                     {offer.approvals?.includes(currentUserId) ?
                       <PiSealCheckFill
                         onClick={handleApproval}
-                        className="text-3xl cursor-pointer text-[var(--primary)]"
+                        className="text-3xl cursor-pointer text-[var(--accent)]"
                         aria-label="Toggle approval"
-                      /> : <PiSealCheckBold onClick={handleApproval} className="text-3xl text-[var(--primary)] cursor-pointer animate-pulse" />}
+                      /> : <PiSealCheckBold onClick={handleApproval} className="text-3xl text-[var(--accent)] cursor-pointer animate-pulse" />}
 
-                    <span className="text-[var(--dark)]" style={{ color: offer.approvals?.includes(currentUserId) ? 'var(--primary)' : 'var(--dark)', fontWeight: offer.approvals?.includes(currentUserId) ? '600' : '400' }}>
+                    <span className="text-[var(--dark)]" style={{ color: offer.approvals?.includes(currentUserId) ? 'var(--accent)' : 'var(--dark)', fontWeight: offer.approvals?.includes(currentUserId) ? '600' : '400' }}>
                       {formatNumber(offer?.approvals?.length ?? 0)}
                     </span>
                   </h2>

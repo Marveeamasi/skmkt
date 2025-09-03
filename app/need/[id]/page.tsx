@@ -18,6 +18,8 @@ import Confirm from '@/components/Confirm';
 import { NotificationIcon } from '@/components/NotificationIcon';
 import ReturnableComponent from '@/components/ReturnableComponent';
 import Dropdown from '@/components/DropDown';
+import { useUserPresence } from '@/hooks/useUserPresence';
+import { logError } from '@/utils/logger';
 
 export default function NeedsPage() {
   const { id } = useParams();
@@ -46,6 +48,7 @@ export default function NeedsPage() {
   const [category, setCategory] = useState<Category | null>(null);
   const [currency, setCurrency] = useState<string | null>(null);
   const categoryOptions = Object.values(Category);
+  const isRecipientOnline = useUserPresence(need?.customerid);
 
   useEffect(() => {
     if (category !== null) {
@@ -313,6 +316,49 @@ export default function NeedsPage() {
         .insert([notification]);
       if (notificationError) throw notificationError;
 
+      if (isRecipientOnline === false) {
+  const { data: recipientData, error: recipientError } = await supabase
+    .from('users')
+    .select('email')
+    .eq('id', newMessage.receiverid)
+    .single();
+  if (recipientError) {
+    logError(recipientError, { context: 'fetch recipient email in addMessage', recipientId: newMessage.receiverid });
+    throw recipientError;
+  }
+
+  const emailText = `You have a new message from ${emailToName(user?.email || 'Someone')} regarding the need "${need.title}": "${contentToSend}". View it at ${process.env.NEXT_PUBLIC_APP_URL}/notifications.`;
+  const emailHtml = `
+    <div style="font-family: Arial, sans-serif; padding: 20px;">
+      <h1>New Message Notification</h1>
+      <p>You have a new message from <strong>${emailToName(user?.email || 'Someone')}</strong> regarding the need "<strong>${need.title}</strong>":</p>
+      <p>"${contentToSend}"</p>
+      <p>
+        <a href="${process.env.NEXT_PUBLIC_APP_URL}/notifications" style="display: inline-block; padding: 10px 20px; background-color: #4F7942; color: #ffffff; text-decoration: none; border-radius: 5px;">
+          View Message
+        </a>
+      </p>
+      <p>Best regards,<br>SkwerMkt Team</p>
+    </div>
+  `;
+
+  try {
+    await fetch('/api/send-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        to: recipientData.email,
+        subject: `New Message Regarding Need: ${need.title}`,
+        text: emailText,
+        html: emailHtml,
+      }),
+    });
+  } catch (emailError) {
+    logError(emailError, { context: 'send-email in addMessage', recipientId: newMessage.receiverid });
+    setToast({ message: 'Message sent, but user is offline.', type: 'info' });
+  }
+}
+
       mutateMessages();
     } catch (error) {
       console.error('Error sending message or creating notification:', error);
@@ -390,7 +436,7 @@ export default function NeedsPage() {
       console.log('Notifications created for users with current user in their loyalists');
     } catch (error) {
       console.error('Error creating notifications for loyalists:', error);
-      setToast({ message: 'Error creating notifications for loyalists.', type: 'error' });
+      setToast({ message: 'Error occured.', type: 'error' });
     }
   };
 

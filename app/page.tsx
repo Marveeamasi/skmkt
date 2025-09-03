@@ -539,6 +539,8 @@ export default function Home() {
     navigator.onLine ? 'online' : 'offline'
   );
 
+
+  console.log(user)
   // Handle SearchBar visibility
 useEffect(() => {
   const observer = new IntersectionObserver(
