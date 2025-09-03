@@ -42,7 +42,7 @@ export default function LogoutBtn({ setToast, redirect }: LogoutBtnProps) {
         >
           {isLoading ? (
             <>
-              Logging out <Image src={'/loader.svg'} alt='loading' width={30} height={30} className='w-[30px] h-[30px]' />
+              A moment <Image src={'/loader.svg'} alt='loading' width={30} height={30} className='w-[30px] h-[30px]' />
             </>
           ) : (
             'Logout'
