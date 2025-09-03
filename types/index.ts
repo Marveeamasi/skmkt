@@ -150,19 +150,13 @@ export interface Need {
   tags: string[] | null;
 }
 
-export interface UserInteraction {
-  id: string;
-  userid: string;
-  interactiontype: string;
-  searchquery: string | null;
-  tags: string[] | null;
-  category: Category | null;
-  pricemin: number | null;
-  pricemax: number | null;
-  location: string | null;
-  patronizeduserid: string | null;
-  createdat: string;
-}
+export interface Interactions {
+    recentCategory?: string | null;
+    recentPrice?: number | null;
+    recentLocation?: string | null;
+    recentCurrency?: string | null;
+    recentTags?: string[];
+  };
 
 export interface Media {
   type: 'image' | 'video';

@@ -6,7 +6,7 @@ import { IoSearch } from 'react-icons/io5';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { User, Offer, Need, Category, getCurrencySymbol, Toast, NetworkInformation, NavigatorNetwork } from '@/types';
+import { User, Offer, Need, Category, getCurrencySymbol, Toast, NetworkInformation, NavigatorNetwork, Interactions } from '@/types';
 import { useSupabaseQuery } from '@/hooks/useSupabaseQuery';
 import { useUser } from '@/context/UserContext';
 import { supabase } from '@/lib/supabase';
@@ -425,7 +425,7 @@ const OfferList = ({
         ))
       ) : offers.length > 0 ? (
         <>
-          {offers.map((offer, index) => (
+          {offers.map((offer) => (
             <div key={offer.id}>
               <OfferCard setToast={setToast} offer={offer} userId={userId} mutate={mutate} />
             </div>
@@ -454,7 +454,7 @@ const NeedList = ({
         ))
       ) : needs.length > 0 ? (
         <>
-          {needs.map((need, index) => (
+          {needs.map((need) => (
             <div key={need.id}>
               <NeedCard need={need} />
             </div>
@@ -467,7 +467,7 @@ const NeedList = ({
   );
 };
 
-const getSortKey = (item: Offer | Need, interactions: any): [number, number] => {
+const getSortKey = (item: Offer | Need, interactions: Interactions): [number, number] => {
   let matchScore = 0;
 
   // Check category match
@@ -483,6 +483,7 @@ const getSortKey = (item: Offer | Need, interactions: any): [number, number] => 
   // Check price match (within a reasonable range, e.g., ±10%)
   if (interactions.recentPrice !== null && item.price !== null && item.price !== undefined) {
     const isNigerian = interactions.recentCurrency=='NGN';
+    if (typeof interactions.recentPrice === "number") {
     const priceDiff = Math.abs(item.price - interactions.recentPrice);
    const priceThreshold = interactions.recentPrice < (isNigerian? 50000:100) ? interactions.recentPrice * 0.2 :
                       interactions.recentPrice < (isNigerian? 500000:1000) ? interactions.recentPrice * 0.15 :
@@ -491,6 +492,7 @@ const getSortKey = (item: Offer | Need, interactions: any): [number, number] => 
       matchScore += 2;
     }
   }
+     }
 
   // Check tags match (at least one common tag)
   if (
@@ -498,7 +500,7 @@ const getSortKey = (item: Offer | Need, interactions: any): [number, number] => 
     Array.isArray(interactions.recentTags) &&
     interactions.recentTags.length > 0 &&
     Array.isArray(item.tags) &&
-    item.tags.some((tag: string) => interactions.recentTags.includes(tag))
+    item.tags.some((tag: string) => interactions.recentTags!.includes(tag))
   ) {
     matchScore += 1;
   }
@@ -536,8 +538,6 @@ export default function Home() {
   const prevNetworkStatus = useRef<'online' | 'poor' | 'offline'>(
     navigator.onLine ? 'online' : 'offline'
   );
-
-  const ITEMS_PER_PAGE = 39;
 
   // Handle SearchBar visibility
 useEffect(() => {
