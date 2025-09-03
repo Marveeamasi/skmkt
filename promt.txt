@@ -80,16 +80,6 @@ CREATE TABLE notifications (
   createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- Create reports table
-CREATE TABLE reports (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  type TEXT NOT NULL,
-  itemid UUID NOT NULL,
-  reporterid UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  reason TEXT NOT NULL,
-  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-);
-
 -- Create messages table
 CREATE TABLE messages (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -101,54 +91,11 @@ CREATE TABLE messages (
   createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- Create logs table
-CREATE TABLE logs (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  error TEXT NOT NULL,
-  context JSONB,
-  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-);
-
 -- Create rate_limits table
 CREATE TABLE rate_limits (
   key TEXT PRIMARY KEY,
   count INTEGER NOT NULL,
   reset_time TIMESTAMP WITH TIME ZONE NOT NULL
-);
-
--- Create stake_events table for staking events
-CREATE TABLE stake_events (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  start_time TIMESTAMP WITH TIME ZONE NOT NULL,
-  end_time TIMESTAMP WITH TIME ZONE NOT NULL,
-  status TEXT NOT NULL CHECK (status IN ('pending', 'running', 'completed')),
-  winners UUID[] DEFAULT '{}',
-  pool FLOAT DEFAULT 0,
-  app_revenue FLOAT DEFAULT 0,
-  remainder FLOAT DEFAULT 0,
-  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-);
-
--- Create stakes table for user stakes
-CREATE TABLE stakes (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  userid UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  offerid UUID NOT NULL REFERENCES offers(id) ON DELETE CASCADE,
-  eventid UUID NOT NULL REFERENCES stake_events(id) ON DELETE CASCADE,
-  stake_amount FLOAT NOT NULL,
-  item_price FLOAT NOT NULL,
-  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-);
-
--- Create participants table
-CREATE TABLE participants (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  userid TEXT NOT NULL,
-  stake NUMERIC NOT NULL,
-  itemprice NUMERIC NOT NULL,
-  itemid TEXT NOT NULL,
-  vendorid TEXT NOT NULL,
-  createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Create indexes for performance
@@ -167,22 +114,9 @@ CREATE INDEX idx_comments_offerid ON comments(offerid);
 CREATE INDEX idx_comments_userid ON comments(userid);
 CREATE INDEX idx_notifications_userid ON notifications(userid);
 CREATE INDEX idx_notifications_createdat ON notifications(createdat);
-CREATE INDEX idx_reports_itemid ON reports(itemid);
-CREATE INDEX idx_reports_reporterid ON reports(reporterid);
-CREATE INDEX idx_reports_createdat ON reports(createdat);
 CREATE INDEX idx_messages_senderid ON messages(senderid);
 CREATE INDEX idx_messages_receiverid ON messages(receiverid);
 CREATE INDEX idx_messages_createdat ON messages(createdat);
-CREATE INDEX idx_logs_createdat ON logs(createdat);
-CREATE INDEX idx_stakes_userid ON stakes(userid);
-CREATE INDEX idx_stakes_offerid ON stakes(offerid);
-CREATE INDEX idx_stakes_eventid ON stakes(eventid);
-CREATE INDEX idx_stakes_createdat ON stakes(createdat);
-CREATE INDEX idx_stake_events_status ON stake_events(status);
-CREATE INDEX idx_stake_events_start_time ON stake_events(start_time);
-CREATE INDEX idx_participants_itemid ON participants(itemid);
-CREATE INDEX idx_participants_vendorid ON participants(vendorid);
-CREATE INDEX idx_participants_userid ON participants(userid);
 
 -- Create function to increment comment length
 CREATE OR REPLACE FUNCTION increment_comment_length(offer_id UUID)

@@ -201,15 +201,6 @@ export interface Comment {
   createdat: string;
 }
 
-export interface Report {
-  id: string;
-  type: 'offer' | 'need' | 'comment';
-  itemid: string;
-  reporterid: string;
-  reason: string;
-  createdat: string;
-}
-
 export type ChatType = 'need' | 'offer';
 
 export interface Message {
@@ -219,13 +210,6 @@ export interface Message {
   type: ChatType;
   itemid: string;
   content: string;
-  createdat: string;
-}
-
-export interface Log {
-  id: string;
-  error: string;
-  context: Json | null;
   createdat: string;
 }
 
