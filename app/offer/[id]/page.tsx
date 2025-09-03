@@ -28,7 +28,7 @@ import { processVideo } from '@/utils/videoUtils';
 export default function OfferPage() {
   const { id } = useParams();
   const router = useRouter();
-  const { user } = useUser();
+  const { user, getUserInteraction } = useUser();
   const currentUserId = user?.id || '';
   const [offer, setOffer] = useState<Offer | null>(null);
   const [vendorEmail, setVendorEmail] = useState<string | null>(null);
@@ -711,6 +711,12 @@ export default function OfferPage() {
         .update(updatedOffer)
         .eq('id', offer.id);
       if (error) throw error;
+      try {
+        await getUserInteraction({ recentPrice: updatedOffer.price, recentCurrency: updatedOffer.currency, recentCategory: updatedOffer.category, recentLocation: updatedOffer.location, recentTags: updatedOffer.tags || [] });
+      } catch (error) {
+         setToast({ message: 'A slight error occured.', type: 'error' });
+      console.log('Failed to update user interactions.', error);
+      }
       localStorage.setItem(`offer_cache_${id}`, JSON.stringify(updatedOffer));
       setToast({ message: 'Offer updated successfully.', type: 'success' });
     } catch (error) {

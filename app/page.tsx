@@ -472,7 +472,7 @@ const getSortKey = (item: Offer | Need, interactions: any): [number, number] => 
 
   // Check category match
   if (interactions.recentCategory && item.category === interactions.recentCategory) {
-    matchScore += 1;
+    matchScore += 2;
   }
 
   // Check currency match
@@ -482,10 +482,13 @@ const getSortKey = (item: Offer | Need, interactions: any): [number, number] => 
 
   // Check price match (within a reasonable range, e.g., ±10%)
   if (interactions.recentPrice !== null && item.price !== null && item.price !== undefined) {
+    const isNigerian = interactions.recentCurrency=='NGN';
     const priceDiff = Math.abs(item.price - interactions.recentPrice);
-    const priceThreshold = interactions.recentPrice * 0.1; // 10% threshold
+   const priceThreshold = interactions.recentPrice < (isNigerian? 50000:100) ? interactions.recentPrice * 0.2 :
+                      interactions.recentPrice < (isNigerian? 500000:1000) ? interactions.recentPrice * 0.15 :
+                      interactions.recentPrice * 0.1;
     if (priceDiff <= priceThreshold) {
-      matchScore += 1;
+      matchScore += 2;
     }
   }
 
@@ -506,7 +509,7 @@ const getSortKey = (item: Offer | Need, interactions: any): [number, number] => 
     item.location &&
     item.location.toLowerCase().includes(interactions.recentLocation.toLowerCase())
   ) {
-    matchScore += 1;
+    matchScore += 3;
   }
 
   // Get timestamp for secondary sorting
@@ -908,7 +911,7 @@ const filteredNeeds = useMemo(() => {
       setPrice(exactPrice.toString());
       if (user) {
       try {
-        await getUserInteraction({ recentPrice: exactPrice, recentCurrency: 'NGN' }); // Assuming NGN as default, adjust as needed
+        await getUserInteraction({ recentPrice: exactPrice, recentCurrency: user?.country==="Nigeria"?'NGN':'USD' }); // Assuming NGN as default, adjust as needed
       } catch (error) {
         setToast({ message: 'A slight error occured.', type: 'error' });
       console.log('Failed to update user interactions.', error);

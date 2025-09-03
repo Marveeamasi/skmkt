@@ -22,7 +22,7 @@ import Dropdown from '@/components/DropDown';
 export default function NeedsPage() {
   const { id } = useParams();
   const router = useRouter();
-  const { user } = useUser();
+  const { user, getUserInteraction } = useUser();
   const currentUserId = user?.id || '';
   const [need, setNeed] = useState<Need | null>(null);
   const [customerEmail, setCustomerEmail] = useState<string | null>(null);
@@ -404,6 +404,17 @@ export default function NeedsPage() {
         .update(updatedNeed)
         .eq('id', need.id);
       if (error) throw error;
+      try {
+        await getUserInteraction({ recentPrice: updatedNeed
+          .price, recentCurrency: updatedNeed
+          .currency, recentCategory: updatedNeed
+          .category, recentLocation: updatedNeed
+          .location, recentTags: updatedNeed
+          .tags || [] });
+      } catch (error) {
+         setToast({ message: 'A slight error occured.', type: 'error' });
+      console.log('Failed to update user interactions.', error);
+      }
       localStorage.setItem(`need_cache_${id}`, JSON.stringify(updatedNeed));
       setIsLoading(false);
       setToast({ message: 'Need updated successfully.', type: 'success' });

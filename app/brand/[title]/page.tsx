@@ -32,7 +32,7 @@ import { processVideo } from '@/utils/videoUtils';
 export default function BrandPage() {
   const { title } = useParams();
   const router = useRouter();
-  const { user: currentUser, updateUser } = useUser();
+  const { user: currentUser, updateUser, getUserInteraction } = useUser();
   const currentUserId = currentUser?.id;
 
   useEffect(() => {
@@ -532,7 +532,12 @@ const removeBankAccount = (index: number) => {
       setToast({ message: 'Error occurred while saving offer, try again', type: 'error' });
       return;
     }
-
+     try {
+        await getUserInteraction({ recentPrice: newOffer.price, recentCurrency: newOffer.currency, recentCategory: newOffer.category, recentLocation: newOffer.location, recentTags: newOffer.tags || [] });
+      } catch (error) {
+         setToast({ message: 'A slight error occured.', type: 'error' });
+      console.log('Failed to update user interactions.', error);
+      }
     setIsLoadingOfferSave(false);
     setToast({ message: 'Offer has been saved successfully', type: 'success' });
     setVendor((prev) => prev ? { ...prev, offers: updatedVendorOffers } : null);

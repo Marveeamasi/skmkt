@@ -22,7 +22,7 @@ import { NotificationIcon } from '@/components/NotificationIcon';
 
 export default function CustomerNeedsPage() {
   const router = useRouter();
-  const { user } = useUser();
+  const { user, getUserInteraction } = useUser();
 
   const [newNeed, setNewNeed] = useState<Partial<Need>>({
     customerid: user?.id,
@@ -223,6 +223,12 @@ export default function CustomerNeedsPage() {
     }
     setIsLoadingSubmit(false);
     setToast({ message: 'Need created successfully.', type: 'success' });
+    try {
+        await getUserInteraction({ recentPrice: newNeed.price, recentCurrency: newNeed.currency, recentCategory: newNeed.category, recentLocation: newNeed.location, recentTags: newNeed.tags || [] });
+      } catch (error) {
+         setToast({ message: 'A slight error occured.', type: 'error' });
+      console.log('Failed to update user interactions.', error);
+      }
     setNewNeed({ customerid: user!.id, tags: [] });
     setIsEditing(false);
     setAllNeeds([]);

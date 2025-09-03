@@ -298,7 +298,8 @@ export const getCurrencySymbol = (code: string): string => {
 
 export const currencyCodes = [
   "NGN",
-  // "USD","EUR","JPY","GBP","CNY","CHF","INR","CAD","AUD","BRL","ZAR","SAR"
+  "USD",
+  // "EUR","JPY","GBP","CNY","CHF","INR","CAD","AUD","BRL","ZAR","SAR"
   ];
 
 // Add the getBankImage function after getCurrencySymbol
