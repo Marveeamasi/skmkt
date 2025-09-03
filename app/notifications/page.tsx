@@ -33,7 +33,7 @@ export default function NotificationPage() {
   const [isConfirm, setIsConfirm] = useState<boolean>(false);
   const [clickedMessageId, setClickedMessageId] = useState<string | null>(null);
   const [userEmails, setUserEmails] = useState<{ [key: string]: string }>({});
-  const [notificationToDelete, setNotificationToDelete] = useState<string | null>(null);
+  const [notificationToDelete, setNotificationToDelete] = useState<string[] | null>(null); // Changed to string[] for thread IDs
   const [isLoadingDelete, setIsLoadingDelete] = useState<boolean>(false);
   const prevNetworkStatus = useRef<'online' | 'poor' | 'offline'>(
     navigator.onLine ? 'online' : 'offline'
@@ -58,6 +58,25 @@ export default function NotificationPage() {
       subscription: { table: 'notifications', event: '*', filter: `userid=eq.${currentUserId}` },
     }
   );
+
+  // Group notifications into threads
+  const threadedNotifications = notificationsData?.reduce((acc, notification) => {
+    if (notification.type === 'welcome') {
+      // Welcome notifications are not threaded
+      return [...acc, { notifications: [notification], key: notification.id }];
+    }
+    const key = notification.type === 'others' || notification.type === 'chat message'
+      ? `${notification.type}-${notification.senderid}-${notification.itemid}`
+      : notification.id;
+    const existingThread = acc.find(thread => thread.key === key);
+    if (existingThread) {
+      existingThread.notifications.push(notification);
+      existingThread.notifications.sort((a, b) => new Date(b.createdat).getTime() - new Date(a.createdat).getTime());
+    } else {
+      acc.push({ notifications: [notification], key });
+    }
+    return acc;
+  }, [] as { notifications: Notification[], key: string }[]) || [];
 
   // Fetch messages for the selected notification if it's a chat message
   const { data: messagesData, error: messagesError, mutate: mutateMessages } = useSupabaseQuery<Message[]>(
@@ -289,15 +308,15 @@ export default function NotificationPage() {
     }
   }, [messagesList]);
 
-  // Delete notification
-  const deleteNotification = async (notificationId: string) => {
+  // Delete notification thread
+  const deleteNotification = async (notificationIds: string[]) => {
     if (!isOnline) {
       setToast({ message: 'You are offline. Notifications cannot be deleted.', type: 'error' });
       return;
     }
     if (!isConfirm) {
       setIsConfirm(true);
-      setNotificationToDelete(notificationId);
+      setNotificationToDelete(notificationIds);
       return;
     }
 
@@ -306,17 +325,17 @@ export default function NotificationPage() {
       const { error } = await supabase
         .from('notifications')
         .delete()
-        .eq('id', notificationId);
+        .in('id', notificationIds);
       if (error) throw error;
       mutateNotifications();
-      if (selectedNotification?.id === notificationId) {
+      if (selectedNotification && notificationIds.includes(selectedNotification.id)) {
         setSelectedNotification(null);
         setMessagesList([]);
       }
-      setToast({ message: 'Notification deleted successfully.', type: 'success' });
+      setToast({ message: 'Notification thread deleted successfully.', type: 'success' });
     } catch (error) {
-      console.error('Error deleting notification:', error);
-      setToast({ message: 'Error deleting notification.', type: 'error' });
+      console.error('Error deleting notification thread:', error);
+      setToast({ message: 'Error deleting notification thread.', type: 'error' });
     } finally {
       setIsLoadingDelete(false);
       setIsConfirm(false);
@@ -402,7 +421,7 @@ export default function NotificationPage() {
     }
     if (!isConfirm) {
       setIsConfirm(true);
-      setNotificationToDelete(messageId);
+      setNotificationToDelete([messageId]);
       return;
     }
 
@@ -465,39 +484,43 @@ export default function NotificationPage() {
         {/* Notification List Section */}
         <section className="md:max-w-[400px] w-full bg-[var(--white)] h-fit p-6 px-0">
           <h2 className="text-lg border-b border-[var(--light)] font-semibold pb-2 font-poppins text-[var(--primary)]">
-            Notifications ({notificationsData.length})
+            Notifications ({threadedNotifications.length})
           </h2>
           <ul className="list-none p-4 px-0 max-sm:max-h-[500px] max-h-[700px] w-full overflow-y-auto">
-            {notificationsData.map((notification) => (
-              <li
-                key={notification.id}
-                onClick={() => setSelectedNotification(notification)}
-                className={`p-4 mb-2 rounded-lg w-full cursor-pointer relative hover:bg-[var(--light)] transition-colors ${selectedNotification?.id === notification.id ? 'bg-[var(--light)]' : ''
-                  } ${notification.isread ? '' : 'bg-[var(--secondary)]'}`}
-              >
-                <div className="flex items-center justify-between w-full">
-                  <div className="flex items-center gap-2">
-                    <GoDotFill className={`text-[var(--primary)] ${notification.isread ? 'hidden' : ''}`} />
-                    <div>
-                      <p className="text-sm font-medium text-[var(--black)] truncate max-w-[200px]">
-                        {notification.message}
-                      </p>
-                      <p className="text-xs text-[var(--dark)]">
-                        {moment(notification.createdat).fromNow()}
-                      </p>
+            {threadedNotifications.map((thread) => {
+              const latestNotification = thread.notifications[0]; // Latest notification (sorted by createdat)
+              const isThreadUnread = thread.notifications.some(n => !n.isread);
+              return (
+                <li
+                  key={thread.key}
+                  onClick={() => setSelectedNotification(latestNotification)}
+                  className={`p-4 mb-2 rounded-lg w-full cursor-pointer relative hover:bg-[var(--light)] transition-colors ${selectedNotification?.id === latestNotification.id ? 'bg-[var(--light)]' : ''
+                    } ${isThreadUnread ? 'bg-[var(--secondary)]' : ''}`}
+                >
+                  <div className="flex items-center justify-between w-full">
+                    <div className="flex items-center gap-2">
+                      <GoDotFill className={`text-[var(--primary)] ${isThreadUnread ? '' : 'hidden'}`} />
+                      <div>
+                        <p className="text-sm font-medium text-[var(--black)] truncate max-w-[200px]">
+                          {latestNotification.message} {thread.notifications.length > 1 && <span className="text-xs text-[var(--primary)]">({thread.notifications.length})</span>}
+                        </p>
+                        <p className="text-xs text-[var(--dark)]">
+                          {moment(latestNotification.createdat).fromNow()}
+                        </p>
+                      </div>
                     </div>
+                    <IoIosRemoveCircleOutline
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deleteNotification(thread.notifications.map(n => n.id));
+                      }}
+                      className="text-[var(--dark)] text-2xl absolute top-[-10px] left-0 hover:text-3xl transition-colors"
+                      aria-label="Delete notification thread"
+                    />
                   </div>
-                  <IoIosRemoveCircleOutline
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      deleteNotification(notification.id);
-                    }}
-                    className="text-[var(--dark)] text-2xl absolute top-[-10px] left-0 hover:text-3xl transition-colors"
-                    aria-label="Delete notification"
-                  />
-                </div>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         </section>
 
@@ -633,15 +656,15 @@ export default function NotificationPage() {
       </main>
       <Confirm
         isOpen={isConfirm}
-        message={notificationToDelete && messagesList.some((m) => m.id === notificationToDelete) ? "Are you sure you want to delete this message?" : "Are you sure you want to delete this notification?"}
+        message={notificationToDelete && messagesList.some((m) => m.id === notificationToDelete[0]) ? "Are you sure you want to delete this message?" : "Are you sure you want to delete this notification thread?"}
         onCancel={() => {
           setIsConfirm(false);
           setNotificationToDelete(null);
         }}
         loading={isLoadingDelete}
         onContinue={() => {
-          if (notificationToDelete && messagesList.some((m) => m.id === notificationToDelete)) {
-            deleteMessage(notificationToDelete);
+          if (notificationToDelete && messagesList.some((m) => m.id === notificationToDelete[0])) {
+            deleteMessage(notificationToDelete[0]);
           } else {
             deleteNotification(notificationToDelete!);
           }
