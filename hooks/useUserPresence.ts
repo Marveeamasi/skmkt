@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
-import { logError } from '../utils/logger';
 
 export function useUserPresence(userId: string | null | undefined): boolean | null {
   const [isOnline, setIsOnline] = useState<boolean | null>(null);
@@ -20,7 +19,7 @@ export function useUserPresence(userId: string | null | undefined): boolean | nu
           const isUserOnline = Object.keys(state).includes(userId);
           setIsOnline(isUserOnline);
         } catch (error) {
-          logError(error, { context: 'useUserPresence sync', userId });
+          console.log(error, { context: 'useUserPresence sync', userId });
         }
       })
       .on('presence', { event: 'join' }, ({ key }) => {
@@ -35,7 +34,7 @@ export function useUserPresence(userId: string | null | undefined): boolean | nu
       })
       .subscribe(async (status, err) => {
         if (status !== 'SUBSCRIBED') {
-          logError(err || new Error('Subscription failed'), { context: 'useUserPresence subscription', userId });
+          console.log(err || new Error('Subscription failed'), { context: 'useUserPresence subscription', userId });
         }
       });
 

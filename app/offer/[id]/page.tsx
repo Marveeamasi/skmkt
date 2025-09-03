@@ -21,7 +21,6 @@ import Confirm from '@/components/Confirm';
 import { NotificationIcon } from '@/components/NotificationIcon';
 import ReturnableComponent from '@/components/ReturnableComponent';
 import Dropdown from '@/components/DropDown';
-import { logError } from '@/utils/logger';
 import { BsHandThumbsDown, BsHandThumbsDownFill } from 'react-icons/bs';
 import { processVideo } from '@/utils/videoUtils';
 import { useUserPresence } from '@/hooks/useUserPresence';
@@ -372,7 +371,7 @@ export default function OfferPage() {
       if (error) throw error;
       if (audioApproveRef.current && !hasApproved) {
         audioApproveRef.current.currentTime = 0;
-        audioApproveRef.current.play().catch((e) => logError('Sound play error:', e));
+        audioApproveRef.current.play().catch((e) => console.log('Sound play error:', e));
       }
       setToast({ message: hasApproved ? 'Approval removed.' : 'Offer approved.', type: 'success' });
     } catch (error) {
@@ -413,7 +412,7 @@ export default function OfferPage() {
       if (error) throw error;
       if (audioDisapproveRef.current && !hasDisapproved) {
         audioDisapproveRef.current.currentTime = 0;
-        audioDisapproveRef.current.play().catch((e) => logError('Sound play error:', e));
+        audioDisapproveRef.current.play().catch((e) => console.log('Sound play error:', e));
       }
       setToast({ message: hasDisapproved ? 'Disapproval removed.' : 'Offer disapproved.', type: 'success' });
     } catch (error) {
@@ -594,7 +593,6 @@ if (isRecipientOnline === false) {
     .eq('id', newMessage.receiverid)
     .single();
   if (recipientError) {
-    logError(recipientError, { context: 'fetch recipient email in addMessage', recipientId: newMessage.receiverid });
     throw recipientError;
   }
 
@@ -625,7 +623,6 @@ if (isRecipientOnline === false) {
       }),
     });
   } catch (emailError) {
-    logError(emailError, { context: 'send-email in addMessage', recipientId: newMessage.receiverid });
     setToast({ message: 'Message sent, but user is offline.', type: 'info' });
   }
 }

@@ -7,7 +7,6 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { z } from 'zod';
 import { supabase } from '@/lib/supabase';
-import { logError } from '@/utils/logger';
 import { KnownError, MessageType } from '@/types';
 import Dropdown from '@/components/DropDown';
 
@@ -352,7 +351,7 @@ export default function RegisterForm() {
       });
 
       if (notificationError) {
-        logError(notificationError, { context: 'RegisterForm', action: 'insert_notification' });
+       console.log(notificationError, { context: 'RegisterForm', action: 'insert_notification' });
       }
 
       // Send welcome email via API route
@@ -373,7 +372,7 @@ export default function RegisterForm() {
       });
 
       if (!emailResponse.ok) {
-        logError(new Error('Failed to send email'), { context: 'RegisterForm', action: 'send_email' });
+        console.log(new Error('Failed to send email'), { context: 'RegisterForm', action: 'send_email' });
       }
 
       setCurrentStep('Redirecting...');
@@ -387,7 +386,7 @@ export default function RegisterForm() {
         router.push('/login');
       }, 2000);
     } catch (error: unknown) {
-      logError(error, { context: 'RegisterForm', email, country });
+      console.log(error, { context: 'RegisterForm', email, country });
       const allowedTypes: MessageType[] = ['success', 'error', 'warning'];
       if (typeof error === 'object' && error !== null && ('type' in error || 'message' in error)) {
         const type: MessageType = allowedTypes.includes((error as KnownError).type as MessageType)

@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { sendEmail } from '@/utils/sendEmail';
-import { logError } from '@/utils/logger';
 
 const EmailSchema = z.object({
   to: z.email(),
@@ -20,7 +19,6 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
-    logError(error, { context: 'send-email API', requestBody: body });
     return NextResponse.json(
       { error: 'Failed to send email' },
       { status: 500 }

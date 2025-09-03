@@ -7,7 +7,6 @@ import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { z } from 'zod';
 import { supabase } from '@/lib/supabase';
-import { logError } from '@/utils/logger';
 import { KnownError, MessageType } from '@/types';
 
 interface Message {
@@ -166,7 +165,7 @@ export default function ResetPasswordForm() {
         router.push('/login');
       }, 2000);
     } catch (error: unknown) {
-      logError(error, { context: 'ResetPasswordForm', email });
+      console.log(error, { context: 'ResetPasswordForm', email });
       const allowedTypes: MessageType[] = ['success', 'error', 'warning'];
       if (typeof error === 'object' && error !== null && ('type' in error || 'message' in error)) {
         const type: MessageType = allowedTypes.includes((error as KnownError).type as MessageType)

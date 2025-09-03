@@ -7,7 +7,6 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { z } from 'zod';
 import { supabase } from '@/lib/supabase';
-import { logError } from '@/utils/logger';
 import { KnownError, MessageType } from '@/types';
 
 interface Message {
@@ -160,7 +159,7 @@ export default function ForgotPasswordForm() {
       });
 
       if (!response.ok) {
-        logError(new Error('Failed to send OTP email'), { context: 'ForgotPasswordForm', action: 'send_email' });
+        console.log(new Error('Failed to send OTP email'), { context: 'ForgotPasswordForm', action: 'send_email' });
       }
 
       setCurrentStep('Redirecting...');
@@ -174,7 +173,7 @@ export default function ForgotPasswordForm() {
         router.push('/verify-otp');
       }, 2000);
     } catch (error: unknown) {
-      logError(error, { context: 'ForgotPasswordForm', email });
+      console.log(error, { context: 'ForgotPasswordForm', email });
       const allowedTypes: MessageType[] = ['success', 'error', 'warning'];
       if (typeof error === 'object' && error !== null && ('type' in error || 'message' in error)) {
         const type: MessageType = allowedTypes.includes((error as KnownError).type as MessageType)

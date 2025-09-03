@@ -7,7 +7,6 @@ import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { z } from 'zod';
 import { supabase } from '@/lib/supabase';
-import { logError } from '@/utils/logger';
 import { KnownError, MessageType } from '@/types';
 import { useUser } from '@/context/UserContext';
 
@@ -166,7 +165,7 @@ useEffect(()=> {
         }
       }, 2000);
     } catch (error: unknown) {
-      logError(error, { context: 'LoginForm', email });
+      console.log(error, { context: 'LoginForm', email });
       const allowedTypes: MessageType[] = ['success', 'error', 'warning'];
       if (typeof error === 'object' && error !== null && ('type' in error || 'message' in error)) {
         const type: MessageType = allowedTypes.includes((error as KnownError).type as MessageType)

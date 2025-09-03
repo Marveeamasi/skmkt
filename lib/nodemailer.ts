@@ -1,7 +1,6 @@
 import nodemailer from 'nodemailer';
 import { z } from 'zod';
 import { withRetry } from '../utils/retry';
-import { logError } from '@/utils/logger';
 
 const EmailOptionsSchema = z.object({
   to: z.string().email(),
@@ -36,7 +35,7 @@ export async function sendEmail(options: {
       })
     );
   } catch (error) {
-    logError(error, { context: 'sendEmail', options });
+    console.log(error, { context: 'sendEmail', options });
     throw new Error('Failed to send email');
   }
 }

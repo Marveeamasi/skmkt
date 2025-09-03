@@ -3,7 +3,6 @@ import useSWR, { SWRConfiguration } from 'swr';
 import { supabase } from '../lib/supabase';
 import { withRetry } from '../utils/retry';
 import { RateLimiter } from '../utils/rateLimiter';
-import { logError } from '../utils/logger';
 import { RealtimePostgresChangesPayload } from '@supabase/supabase-js';
 
 const rateLimiter = new RateLimiter(100, 60 * 1000);
@@ -20,7 +19,7 @@ const fetcher = async <T>(query: () => Promise<T>, key: string): Promise<T> => {
   try {
     return await withRetry(query);
   } catch (error) {
-    logError(error, { context: `Fetcher: ${key}` });
+    console.log(error, { context: `Fetcher: ${key}` });
     throw error;
   }
 };

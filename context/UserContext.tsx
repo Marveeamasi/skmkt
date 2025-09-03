@@ -2,7 +2,6 @@
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { supabase } from '@/lib/supabase';
-import { logError } from '@/utils/logger';
 import { uploadMedia } from '@/utils/fileUpload';
 import { MediaSchema } from '@/types';
 
@@ -54,7 +53,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         setUser(JSON.parse(storedUser));
       }
     } catch (error) {
-      logError(error, { context: 'UserContext', action: 'load_user_from_storage' });
+      console.log(error, { context: 'UserContext', action: 'load_user_from_storage' });
     }
   }, []);
 
@@ -77,7 +76,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       if (error) throw error;
       setUser(null);
     } catch (error) {
-      logError(error, { context: 'UserContext', action: 'logout' });
+      console.log(error, { context: 'UserContext', action: 'logout' });
       throw error;
     }
   };
@@ -119,7 +118,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         setUser((prev) => (prev ? { ...prev, ...data } : data));
       }
     } catch (error) {
-      logError(error, { context: 'UserContext', action: 'update_user', updates });
+      console.log(error, { context: 'UserContext', action: 'update_user', updates });
       throw error;
     }
   };
@@ -164,7 +163,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       setUser((prev) => (prev ? { ...prev, ...data } : data));
     }
   } catch (error) {
-    logError(error, { context: 'UserContext', action: 'get_user_interaction', updates });
+   console.log(error, { context: 'UserContext', action: 'get_user_interaction', updates });
     throw error;
   }
 };

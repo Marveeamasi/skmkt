@@ -16,7 +16,6 @@ import { BiMessageSquareEdit } from 'react-icons/bi';
 import { BsClock } from 'react-icons/bs';
 import moment from 'moment';
 import ActionButton from '@/components/ActionButton';
-import { logError } from '@/utils/logger';
 import { NotificationIcon } from '@/components/NotificationIcon';
 import LogoutBtn from '@/components/LogoutBtn';
 import ToastNote from '@/components/ToastNote';
@@ -216,7 +215,6 @@ const Showcase = ({ isOnline, setToast }: { isOnline: boolean, setToast: (toast:
 
   useEffect(() => {
     if (usersError || offersError) {
-      logError('Showcase fetch error:', usersError || offersError);
       setToast({ message: 'A slight error occurred while getting premium brands and offers', type: 'error' });
       try {
         const cachedUsers = localStorage.getItem('showcase_users_cache');
@@ -232,7 +230,6 @@ const Showcase = ({ isOnline, setToast }: { isOnline: boolean, setToast: (toast:
         }
       } catch (e) {
         const errorContext = e instanceof Error ? { message: e.message, stack: e.stack } : { error: String(e) };
-        logError('No cached showcase data available:', errorContext);
         setToast({ message: 'Oops, a slight error occurred', type: 'error' });
       }
     }
@@ -331,7 +328,7 @@ const OfferCard = ({ offer, userId, mutate, setToast }: { offer: Offer; userId: 
       mutate();
       if (audioRef.current && !isApproved) {
         audioRef.current.currentTime = 0;
-        audioRef.current.play().catch((e) => logError('Sound play error:', e));
+        audioRef.current.play().catch((e) => console.log('Sound play error:', e));
       }
       setToast({ message: isApproved ? 'Approval removed!' : 'Offer approved!', type: 'success' });
     } catch (error) {
@@ -687,7 +684,6 @@ const { data: offersData, error: offersError, mutate: mutateOffers } = useSupaba
 
   useEffect(() => {
     if (offersError || needsError) {
-      logError('Data fetch error:', offersError || needsError);
       setToast({ message: 'Oops, an error occurred while getting market data', type: 'error' });
       try {
         const cachedOffers = localStorage.getItem(`offers_cache_${user?.id || 'anonymous'}_${searchQuery}_${category}_${price}_${location}`);
@@ -702,7 +698,6 @@ const { data: offersData, error: offersError, mutate: mutateOffers } = useSupaba
         }
       } catch (e) {
         const errorContext = e instanceof Error ? { message: e.message, stack: e.stack } : { error: String(e) };
-        logError('Failed to parse cached data:', errorContext);
         setToast({ message: "Oops, an error occurred, it's getting fixed.", type: 'error' });
       }
     }
@@ -755,7 +750,6 @@ const { data: offersData, error: offersError, mutate: mutateOffers } = useSupaba
   // Handle location fetch errors and use cached data if available
   useEffect(() => {
     if (locationError) {
-      logError('Location fetch error:', locationError);
       setToast({ message: 'Error fetching locations, using cached data.', type: 'error' });
       try {
         const cachedLocations = localStorage.getItem('unique_locations_cache');
@@ -779,7 +773,6 @@ const { data: offersData, error: offersError, mutate: mutateOffers } = useSupaba
         }
       } catch (e) {
         const errorContext = e instanceof Error ? { message: e.message, stack: e.stack } : { error: String(e) };
-        logError('Failed to parse cached locations:', errorContext);
         setToast({ message: 'Error loading locations.', type: 'error' });
       }
     } else if (locationData) {
@@ -852,7 +845,6 @@ const showAll = useCallback(() => {
   // Handle price fetch errors and use cached data if available
   useEffect(() => {
     if (priceError) {
-      logError('Price fetch error:', priceError);
       setToast({ message: 'Error fetching prices, using cached data.', type: 'error' });
       try {
         const cachedPrices = localStorage.getItem('unique_prices_cache');
@@ -862,7 +854,6 @@ const showAll = useCallback(() => {
         }
       } catch (e) {
         const errorContext = e instanceof Error ? { message: e.message, stack: e.stack } : { error: String(e) };
-        logError('Failed to parse cached prices:', errorContext);
         setToast({ message: 'Error loading prices.', type: 'error' });
       }
     } else if (priceData) {

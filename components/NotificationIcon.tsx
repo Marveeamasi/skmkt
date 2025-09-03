@@ -2,7 +2,6 @@
 
 import { useSupabaseQuery } from "@/hooks/useSupabaseQuery";
 import { supabase } from "@/lib/supabase";
-import { logError } from "@/utils/logger";
 import { useMotionValue, motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -36,7 +35,7 @@ export const NotificationIcon = ({ userId }: { userId: string | null }) => {
   );
 
   if (notificationsError) {
-    logError(notificationsError, { context: 'NotificationIcon', action: 'fetch_unread_notifications' });
+    console.log(notificationsError, { context: 'NotificationIcon', action: 'fetch_unread_notifications' });
   }
 
   const handleDragStart = () => setIsDragging(true);

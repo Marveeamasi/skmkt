@@ -1,5 +1,4 @@
 import { supabase } from '../lib/supabase';
-import { logError } from './logger';
 
 export class RateLimiter {
   private maxRequests: number;
@@ -49,7 +48,7 @@ export class RateLimiter {
         .eq('key', rateLimitKey);
       return true;
     } catch (error) {
-      logError(error, { context: 'RateLimiter', key: rateLimitKey });
+      console.log(error, { context: 'RateLimiter', key: rateLimitKey });
       return false; // Fail-safe
     }
   }

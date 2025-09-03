@@ -1,7 +1,6 @@
 import { supabase } from '../lib/supabase';
 import { v4 as uuidv4 } from 'uuid';
 import { MediaSchema } from '../types';
-import { logError } from './logger';
 import imageCompression from 'browser-image-compression';
 
 export async function uploadMedia(file: File): Promise<string> {
@@ -31,7 +30,7 @@ export async function uploadMedia(file: File): Promise<string> {
     MediaSchema.parse({ type: isImage ? 'image' : 'video', url: data.publicUrl });
     return data.publicUrl;
   } catch (error) {
-    logError(error, { context: 'uploadMedia', fileName: file.name });
+    console.log(error, { context: 'uploadMedia', fileName: file.name });
     throw new Error(`Failed to upload ${file.type.split('/')[0]}`);
   }
 }
@@ -49,7 +48,7 @@ export async function compressImageToWebP(file: File): Promise<Blob> {
     const compressedFile = await imageCompression(file, options);
     return compressedFile;
   } catch (error) {
-    logError(error, { context: 'compressImageToWebP', fileName: file.name });
+    console.log(error, { context: 'compressImageToWebP', fileName: file.name });
     throw new Error('Image compression failed: ' + (error as Error).message);
   }
 }
@@ -69,7 +68,7 @@ export async function removeMediaFromStorage(url: string): Promise<void> {
 
     if (error) throw error;
   } catch (error) {
-    logError(error, { context: 'removeMedia', url });
+    console.log(error, { context: 'removeMedia', url });
     throw new Error('Failed to remove media from storage');
   }
 }
