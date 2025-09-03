@@ -19,7 +19,6 @@ import { NotificationIcon } from '@/components/NotificationIcon';
 import ReturnableComponent from '@/components/ReturnableComponent';
 import Dropdown from '@/components/DropDown';
 import { useUserPresence } from '@/hooks/useUserPresence';
-import { logError } from '@/utils/logger';
 
 export default function NeedsPage() {
   const { id } = useParams();
@@ -323,7 +322,7 @@ export default function NeedsPage() {
     .eq('id', newMessage.receiverid)
     .single();
   if (recipientError) {
-    logError(recipientError, { context: 'fetch recipient email in addMessage', recipientId: newMessage.receiverid });
+    console.log(recipientError, { context: 'fetch recipient email in addMessage', recipientId: newMessage.receiverid });
     throw recipientError;
   }
 
@@ -354,7 +353,6 @@ export default function NeedsPage() {
       }),
     });
   } catch (emailError) {
-    logError(emailError, { context: 'send-email in addMessage', recipientId: newMessage.receiverid });
     setToast({ message: 'Message sent, but user is offline.', type: 'info' });
   }
 }
