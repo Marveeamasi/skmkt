@@ -212,7 +212,7 @@ const [isProcessingVideo, setIsProcessingVideo] = useState<{index: number, value
       setVendor(vendorToSet);
       setIsVendor(true)
     }
-  }, [fetchedVendor, isNewBrand, router, currentUserId]);
+  }, [fetchedVendor, isNewBrand, router, currentUserId, currentUser?.country, currentUser?.email]);
 
   const { data: fetchedOffers, mutate: mutateOffers } = useSupabaseQuery<Offer[]>(
     vendor ? `offers_for_${vendor.id}_${offerPage}` : '',
@@ -912,7 +912,7 @@ const handleFileUpload = async (index: number, file: File) => {
     }
   };
 
-  if (!vendor) {
+  if (error || !vendor) {
     return (
      <ReturnableComponent/>
     )
@@ -1115,7 +1115,7 @@ const handleFileUpload = async (index: number, file: File) => {
                 ref={customizeButtonRef}
                 onClick={() => setIsEditing(!isEditing)}
                 className="p-2 px-4 text-sm hover:opacity-80 transition font-medium cursor-pointer"
-                style={{ color: isEditing ? brandStyles.topbar_text : brandStyles.button_text, background: isEditing ? '#88888820' : brandStyles.primary, fontFamily: brandStyles.action, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
+                style={{ color: isEditing ? brandStyles.topbar_text : brandStyles.button_text, background: isEditing ? brandStyles.accent : brandStyles.primary, fontFamily: brandStyles.action, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
               >
                 {isEditing ? 'Cancel' : 'Customize'}
               </button>
