@@ -156,10 +156,10 @@ export default function Dropdown({
       {isOpen && (
         <div
           className={`absolute ${
-            label === 'Category' && 'left-[auto]'
-          } ${label === 'Price' && 'left-[-100%]'} ${
-            label === 'Location' && 'left-[-125%]'
-          }  z-1 mt-2 w-56 rounded-xl border border-[var(--light)] shadow-xl bg-[var(--white)] max-h-60 overflow-y-auto font-semibold`}
+            label === 'Category' && 'left-[auto] w-56'
+          } ${label === 'Price' && 'left-[-100%] w-30'} ${
+            label === 'Location' && 'left-[-125%] w-56'
+          }  z-1 mt-2 rounded-xl border border-[var(--light)] shadow-xl bg-[var(--white)] max-h-60 overflow-y-auto font-semibold`}
         >
           {isSearchable && (
             <input

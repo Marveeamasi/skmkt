@@ -64,12 +64,7 @@ export default function LoginForm() {
   const queryEntries = Array.from(searchParams.entries());
   const redirectKey = queryEntries.length > 0 ? queryEntries[0][0] : null;
   const redirectValue = queryEntries.length > 0 ? decodeURIComponent(queryEntries[0][1]) : null;
-
-useEffect(()=> {
-  console.log(user?? 'no user')
-  console.log(redirectKey);
-},[user, redirectKey])
-
+console.log(user)
   // Background image transition
   useEffect(() => {
     const interval = setInterval(() => {
@@ -231,7 +226,7 @@ useEffect(()=> {
             />
           </div>
           {fieldErrors.email && touchedFields.email && (
-            <p className="text-sm text-red-700 -mt-3">{fieldErrors.email}</p>
+            <p className="text-sm text-[var(--danger)] -mt-3">{fieldErrors.email}</p>
           )}
           <div className="w-full h-12 flex items-center p-4 mt-1 gap-2 text-sm bg-[var(--light)] rounded-lg">
             <label
@@ -251,7 +246,7 @@ useEffect(()=> {
             />
           </div>
           {fieldErrors.password && touchedFields.password && (
-            <p className="text-sm text-red-700 -mt-3">{fieldErrors.password}</p>
+            <p className="text-sm text-[var(--danger)] -mt-3">{fieldErrors.password}</p>
           )}
           <button
             type="submit"
@@ -268,7 +263,7 @@ useEffect(()=> {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.3 }}
-            className="mt-4"
+            className="mt-4 bg-[var(--white)]"
           >
             {message.type === 'success' ? (
               <div className="p-4 bg-[var(--white)] rounded-lg shadow-md text-center">
@@ -290,8 +285,8 @@ useEffect(()=> {
               <div
                 className={`p-4 rounded-lg text-center ${
                   message.type === 'error'
-                    ? 'bg-red-100 text-red-700'
-                    : 'bg-yellow-100 text-yellow-700'
+                    ? 'bg-[var(--danger)50] text-[var(--danger)]'
+                    : 'bg-[var(--accent)50] text-[var(--accent)]'
                 }`}
               >
                 <p className="text-sm">{message.message}</p>

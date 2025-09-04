@@ -215,7 +215,7 @@ export default function VerifyOtpForm() {
             />
           </div>
           {fieldErrors.email && touchedFields.email && (
-            <p className="text-sm text-red-700 -mt-3">{fieldErrors.email}</p>
+            <p className="text-sm text-[var(--accent)] -mt-3">{fieldErrors.email}</p>
           )}
           <div className="w-full h-12 flex items-center p-4 mt-1 gap-2 text-sm bg-[var(--light)] rounded-lg">
             <label
@@ -235,7 +235,7 @@ export default function VerifyOtpForm() {
             />
           </div>
           {fieldErrors.otp && touchedFields.otp && (
-            <p className="text-sm text-red-700 -mt-3">{fieldErrors.otp}</p>
+            <p className="text-sm text-[var(--danger)] -mt-3">{fieldErrors.otp}</p>
           )}
           <button
             type="submit"
@@ -272,8 +272,8 @@ export default function VerifyOtpForm() {
             ) : (
               <div
                 className={`p-4 rounded-lg text-center ${message.type === 'error'
-                  ? 'bg-red-100 text-red-700'
-                  : 'bg-yellow-100 text-yellow-700'
+                  ? 'bg-[var(--danger)36] text-[var(--danger)]'
+                  : 'bg-[var(--accent)36] text-[var(--accent)]'
                   }`}
               >
                 <p className="text-sm">{message.message}</p>

@@ -299,7 +299,13 @@ const Showcase = ({ isOnline, setToast }: { isOnline: boolean, setToast: (toast:
           )}
         </div>
       ) : (
-        <FeedbackMessage message="No premium items available in the showcase." />
+       <div className="flex space-x-2">
+          {Array.from({ length: 10 }).map((_, i) => (
+            <div key={i} className="inline-block px-2 max-sm:px-1">
+              <ShowcaseSkeleton />
+            </div>
+          ))}
+        </div>
       )}
     </motion.div>
   );
@@ -388,7 +394,7 @@ const NeedCard = ({ need }: { need: Need }) => (
     <p className="text-xs line-clamp-3 text-[var(--dark)] mb-2">{need.description ?? ''}</p>
     <p className="text-xs font-bold">
       {getCurrencySymbol(need.currency ?? 'USD')}
-      {need.price ?? 0} <span className='font-light'>{need.priceunit ?? ''}</span>
+      {formatNumber(need.price ?? 0)} <span className='font-light'>{need.priceunit ?? ''}</span>
     </p>
     <p className="text-xs mt-2 text-[var(--dark)]">@{need.location ?? 'Unknown'}</p>
     <div className="text-[10px] w-full flex items-center justify-end gap-2 pt-5">
@@ -429,7 +435,7 @@ const OfferList = ({
           ))}
         </>
       ) : (
-        <FeedbackMessage message="No offers available in the market." />
+        <FeedbackMessage message="No offers available." />
       )}
     </div>
   );
@@ -458,7 +464,7 @@ const NeedList = ({
           ))}
         </>
       ) : (
-        <FeedbackMessage message="No needs available in the market." />
+        <FeedbackMessage message="No needs available." />
       )}
     </div>
   );
@@ -536,8 +542,6 @@ export default function Home() {
     navigator.onLine ? 'online' : 'offline'
   );
 
-
-  console.log(user)
   // Handle SearchBar visibility
 useEffect(() => {
   const observer = new IntersectionObserver(
@@ -633,12 +637,21 @@ const { data: offersData, error: offersError, mutate: mutateOffers } = useSupaba
         .limit(100);
 
       if (searchQuery) {
+        setIsOffersLoading(true);
         query = query.or(`title.ilike.%${searchQuery}%,description.ilike.%${searchQuery}%,tags.cs.{${searchQuery}}`);
       }
-      if (category) query = query.eq('category', category);
-      if (price) query = query.eq('price', Number(price));
-      if (location) query = query.ilike('location', `%${location}%`);
-
+      if (category){
+        setIsOffersLoading(true);
+         query = query.eq('category', category);
+        }
+      if (price) {
+        setIsOffersLoading(true);
+        query = query.eq('price', Number(price));
+      }
+      if (location){
+        setIsOffersLoading(true);
+         query = query.ilike('location', `%${location}%`);
+     }
       const { data, error } = await query;
       if (error) throw error;
       localStorage.setItem(`offers_cache_${user?.id || 'anonymous'}_${searchQuery}_${category}_${price}_${location}`, JSON.stringify(data ?? []));
@@ -663,11 +676,21 @@ const { data: offersData, error: offersError, mutate: mutateOffers } = useSupaba
         .limit(100);
 
       if (searchQuery) {
+        setIsNeedsLoading(true);
         query = query.or(`title.ilike.%${searchQuery}%,description.ilike.%${searchQuery}%,tags.cs.{${searchQuery}}`);
       }
-      if (category) query = query.eq('category', category);
-      if (price) query = query.eq('price', Number(price));
-      if (location) query = query.ilike('location', `%${location}%`);
+      if (category){
+        setIsNeedsLoading(true); 
+        query = query.eq('category', category);
+      }
+      if (price){
+        setIsNeedsLoading(true);
+         query = query.eq('price', Number(price));
+        }
+      if (location){
+        setIsNeedsLoading(true);
+         query = query.ilike('location', `%${location}%`);
+        }
 
       const { data, error } = await query;
       if (error) throw error;
@@ -871,6 +894,8 @@ const filteredOffers = useMemo(() => {
   });
 }, [offersData, user?.interactions]);
 
+console.log(user)
+
 const filteredNeeds = useMemo(() => {
   const data = needsData ?? [];
   return data.sort((a, b) => {
@@ -950,12 +975,14 @@ const filteredNeeds = useMemo(() => {
   return (
     <div className="mx-auto w-full max-w-[1600px] bg-[var(--white)] text-[var(--black)] pb-20">
       <ToastNote toast={toast} setToast={setToast} />
-      <div className='flex items-center justify-between gap-5 max-w-7xl mx-auto px-5 py-2 max-sm:px-0'>
+      <div className='flex items-center justify-center max-w-7xl mx-auto py-2 max-sm:px-0'>
+          <div className='flex items-center justify-between rounded-4xl w-full px-3 py-2 gap-5 bg-[var(--secondary)]'>
         <span className='dirt flex items-center gap-2 text-[var(--black)]'>SkwerMkt{isPoorNetwork && <span className='text-[10px] manrope text-[var(--accent)]'>(2G)</span>} </span>
         <span className='flex items-center gap-2 md:gap-5'>
           <p className='text-sm font-light flex items-center gap-1 text-[var(--dark)]'>{user?.email && <FaRegUserCircle className='text-lg text-[var(--primary)]' />} {truncateText(emailToName(user?.email ?? ''), 8)}</p>
           <LogoutBtn setToast={setToast} redirect='' />
         </span>
+      </div>
       </div>
       <Navbar activeSection={activeSection} setActiveSection={setActiveSection} />
       {user && <NotificationIcon userId={user?.id ?? null} />}

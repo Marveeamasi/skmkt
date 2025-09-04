@@ -148,17 +148,19 @@
   --black: #040703;
   --white: #ffffff;
   --secondary: #f5fff3;
+  --danger: #ff6347;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --accent: #ffae00;
-    --primary: #71ad5f;
+    --primary: #4F7942;
     --dark: #c0c0c0;
     --light: #ffffff20;
     --black: #ffffff;
     --white: #040703;
     --secondary: #090f06;
+    --danger: #ff6347
   }
 }
 

@@ -163,6 +163,55 @@ const [isProcessingVideo, setIsProcessingVideo] = useState<{index: number, value
       setIsVendor(currentUserId ? fetchedVendor.id === currentUserId : false); // Check isVendor safely
       setOriginalTitle(fetchedVendor.title);
     }
+    else{
+       const vendorToSet = (isNewBrand) ? {
+        id: currentUserId || '',
+        title: 'New Brand',
+        email: currentUser?.email || '',
+      createdat: new Date().toISOString(),
+        banner: { type: 'image' as const, url: '/dummy.webp' },
+        colors: {
+          primary: '#4F7942',
+          accent: '#ffae00',
+          secondary: '#888888',
+          topbar_background: '#ffffff',
+          topbar_text: '#1a1a1a',
+          body_background: '#f9f9f9',
+          body_text: '#333333',
+          hero_background: '#ffffff',
+          hero_text: '#000000',
+          brandname_text: "#4F7942",
+          button_text: "#ffffff"
+        },
+        fonts: { title: 'dirt', heading: 'bubbles', body: 'manrope', action: 'manrope' },
+        about: '',
+        otp: null,
+        loyalists: [],
+        offers: [],
+        ispremium: false,
+        hero: {
+          layout: 'split',
+          title: 'Welcome to Your Brand',
+          description: 'Discover our services and book your appointment today!',
+          actionText: 'Book Now',
+          actionLink: '#offers',
+          buttonStyle: '0',
+          bannerBlendWidth: 'full',
+          bannerStyle: 'sharp',
+          bannerFit: 'fill',
+        },
+        footer: {
+          email: currentUser?.email || '',
+          phone: '+234-000-000-0000',
+          socialMedia: [],
+          bankAccounts: [],
+        },
+        country: currentUser?.country || 'Nigeria',
+        updatedat: new Date().toDateString(),
+      } : null;
+      setVendor(vendorToSet);
+      setIsVendor(true)
+    }
   }, [fetchedVendor, isNewBrand, router, currentUserId]);
 
   const { data: fetchedOffers, mutate: mutateOffers } = useSupabaseQuery<Offer[]>(
@@ -863,7 +912,7 @@ const handleFileUpload = async (index: number, file: File) => {
     }
   };
 
-  if (error || !vendor) {
+  if (!vendor) {
     return (
      <ReturnableComponent/>
     )
@@ -1250,17 +1299,17 @@ const handleFileUpload = async (index: number, file: File) => {
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className='flex flex-col gap-5'>
           <div>
-            <h3 className="text-xl font-bold mb-4" style={{ fontFamily: brandStyles.heading }}>Contact</h3>
+            <h3 className="text-xl font-bold mb-4">Contact</h3>
             <p className="text-sm" style={{ fontFamily: brandStyles.body }}>Email: <a href={`mailto:${vendor.footer?.email}`} className="hover:underline">{vendor.footer?.email}</a></p>
             <p className="text-sm" style={{ fontFamily: brandStyles.body }}>Phone: <a href={`tel:${vendor.footer?.phone}`} className="hover:underline">{vendor.footer?.phone}</a></p>
           </div>
             <div>
-            <h3 className="text-xl font-bold mb-4" style={{ fontFamily: brandStyles.heading }}>{vendor.title}</h3>
+            <h3 className="text-xl font-bold mb-4">{vendor.title}</h3>
             <p className="text-sm" style={{ fontFamily: brandStyles.body }}>© {moment(vendor.createdat).format('MMMM D, YYYY')}</p>
           </div>
           </div>
           <div>
-            <h3 className="text-xl font-bold mb-4" style={{ fontFamily: brandStyles.heading }}>Follow Us</h3>
+            <h3 className="text-xl font-bold mb-4">Follow Us</h3>
             <div className="flex gap-4">
               {(vendor.footer?.socialMedia ?? []).map((sm: SocialMedia, index: number) => (
                 <a key={index} href={sm.url} target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition">
@@ -1270,7 +1319,7 @@ const handleFileUpload = async (index: number, file: File) => {
             </div>
           </div>
           <div>
-           <h3 className="text-xl font-bold mb-4" style={{ fontFamily: brandStyles.heading }}>Bank Accounts</h3>
+           <h3 className="text-xl font-bold mb-4">Bank Accounts</h3>
       <div className="flex items-center gap-2 flex-wrap shadow-lg p-3" style={{border: `1px solid ${brandStyles.secondary}`, borderRadius: `${vendor.hero?.buttonStyle}px`}}>
         {(vendor.footer?.bankAccounts?? []).map((account: z.infer<typeof BankAccountSchema>, index: number) => {
           const bankImage = getBankImage(account.bank);

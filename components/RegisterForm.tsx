@@ -452,7 +452,7 @@ export default function RegisterForm() {
             />
           </div>
           {fieldErrors.email && touchedFields.email && (
-            <p className="text-sm text-red-700 -mt-3">{fieldErrors.email}</p>
+            <p className="text-sm text-[var(--danger)] -mt-3">{fieldErrors.email}</p>
           )}
           <div className="flex items-center w-full h-12 p-4 mt-1 text-sm bg-[var(--light)] rounded-lg gap-2">
             <Dropdown
@@ -469,7 +469,7 @@ export default function RegisterForm() {
             />
           </div>
           {fieldErrors.country && touchedFields.country && (
-            <p className="text-sm text-red-700 -mt-3">{fieldErrors.country}</p>
+            <p className="text-sm text-[var(--danger)] -mt-3">{fieldErrors.country}</p>
           )}
           <div className="w-full h-12 flex items-center p-4 mt-1 gap-2 text-sm bg-[var(--light)] rounded-lg">
             <label
@@ -489,7 +489,7 @@ export default function RegisterForm() {
             />
           </div>
           {fieldErrors.password && touchedFields.password && (
-            <p className="text-sm text-red-700 -mt-3">{fieldErrors.password}</p>
+            <p className="text-sm text-[var(--danger)] -mt-3">{fieldErrors.password}</p>
           )}
           <button
             type="submit"
@@ -522,8 +522,8 @@ export default function RegisterForm() {
               <div
                 className={`p-4 rounded-lg text-center ${
                   message.type === 'error'
-                    ? 'bg-red-100 text-red-700'
-                    : 'bg-yellow-100 text-yellow-700'
+                    ? 'bg-[var(--danger)36] text-[var(--danger)]'
+                    : 'bg-[var(--accent)36] text-[var(--accent)]'
                 }`}
               >
                 <p className="text-sm">{message.message}</p>

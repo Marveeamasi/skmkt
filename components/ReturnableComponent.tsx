@@ -30,8 +30,6 @@ import { useRouter } from 'next/navigation';
 export default function ReturnableComponent() {
 
   const router = useRouter();
-  const [networkStatus, setNetworkStatus] = useState<'checking' | 'good' | 'slow' | 'poor' | 'down'>('checking');
-  const [latency, setLatency] = useState<number | null>(null);
   // Initialize with a default reason for SSR
   const [randomReason, setRandomReason] = useState(reasons[0]);
 
@@ -40,100 +38,9 @@ export default function ReturnableComponent() {
     setRandomReason(reasons[Math.floor(Math.random() * reasons.length)]);
   }, []);
 
-  // Network status checker
-  useEffect(() => {
-    const updateNetworkStatus = async () => {
-      if (!navigator.onLine) {
-        setNetworkStatus('down');
-        setLatency(null);
-        return;
-      }
-
-      try {
-        const startTime = performance.now();
-        const response = await fetch('/api/ping', { method: 'HEAD' });
-        if (!response.ok) {
-          throw new Error('Ping failed');
-        }
-        const endTime = performance.now();
-        const pingTime = endTime - startTime;
-        setLatency(pingTime);
-
-        if (pingTime > 1000) {
-          setNetworkStatus('poor');
-        } else if (pingTime > 500) {
-          setNetworkStatus('slow');
-        } else {
-          setNetworkStatus('good');
-        }
-      } catch (error) {
-        console.error('Network check failed:', error);
-        setNetworkStatus('down');
-        setLatency(null);
-      }
-    };
-
-    updateNetworkStatus();
-    window.addEventListener('online', updateNetworkStatus);
-    window.addEventListener('offline', () => {
-      setNetworkStatus('down');
-      setLatency(null);
-    });
-
-    const interval = setInterval(updateNetworkStatus, 30000);
-
-    return () => {
-      window.removeEventListener('online', updateNetworkStatus);
-      window.removeEventListener('offline', () => {
-        setNetworkStatus('down');
-        setLatency(null);
-      });
-      clearInterval(interval);
-    };
-  }, []);
-
-  // Network status message
-  const getNetworkMessage = () => {
-    switch (networkStatus) {
-      case 'down':
-        return (
-          <div className="text-[var(--accent)] bg-[var(--accent)30]">
-            Network is down. Please check your internet connection and try again.
-          </div>
-        );
-      case 'slow':
-        return (
-          <div className="text-[var(--accent)] bg-[var(--accent)30]">
-            Network is slow. Latency: {latency ? `${latency.toFixed(0)}ms` : 'unknown'}. Content may take longer to load.
-          </div>
-        );
-      case 'poor':
-        return (
-          <div className="text-[var(--accent)] bg-[var(--accent)30]">
-            Network connection is poor. Latency: {latency ? `${latency.toFixed(0)}ms` : 'unknown'}. Some features may be limited.
-          </div>
-        );
-      case 'checking':
-        return (
-          <div className="text-[var(--dark)] bg-[var(--dark)30]">
-            Checking...
-          </div>
-        );
-      case 'good':
-        return (
-          <div className="text-[var(--primary)] bg-[var(--primary)30]">
-            Network is good. Latency: {latency ? `${latency.toFixed(0)}ms` : 'unknown'}.
-          </div>
-        );
-      default:
-        return null;
-    }
-  };
-
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-[var(--secondary)] px-4">
       <div className="text-center p-8 max-w-lg bg-[var(--white)] rounded-xl shadow-md">
-        <div className="mb-10 text-xs">{getNetworkMessage()}</div>
         <div className="relative w-16 h-16 mx-auto mb-6">
           <Image
             src="/logo.webp"
@@ -156,7 +63,6 @@ export default function ReturnableComponent() {
         <button
           onClick={() => router.refresh()}
           className="bg-[var(--primary)] text-[var(--white)] px-5 rounded-xl w-fit h-10 cursor-pointer disabled:opacity-50"
-          disabled={networkStatus === 'down'}
         >
           Continue
         </button>
