@@ -19,6 +19,7 @@ import { FaRegUserCircle } from 'react-icons/fa';
 import { emailToName, truncateText } from '@/utils/charFormatter';
 import ReturnableComponent from '@/components/ReturnableComponent';
 import { useUserPresence } from '@/hooks/useUserPresence';
+import { formattedText } from '@/utils/formattedText';
 
 export default function NotificationPage() {
   const router = useRouter();
@@ -690,7 +691,7 @@ export default function NotificationPage() {
                         {selectedNotification.message}
                       </Link>
                     ) : (
-                      selectedNotification.message
+                     formattedText(selectedNotification.message)
                     )}
                   </p>
                   <p className="text-xs text-[var(--secondary)] mt-2">

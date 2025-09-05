@@ -2,27 +2,7 @@ import { ReactNode } from 'react';
 
 export function formattedText(text: string | undefined | null, accentColor: string = '#ffae00'): ReactNode {
   // Return default message if no text is provided
-  if (!text || text.trim() === '') {
-    return (
-      <>
-        <p className="font-semibold">Craft Your About Section</p>
-        <p className="mt-2">Add a description to showcase your brand! Use these simple formatting options:</p>
-        <ul className="list-disc list-inside text-left mt-2">
-          <li><strong>Bold</strong>: Wrap text with **, e.g., **bold text**</li>
-          <li><em>Italic</em>: Wrap text with *, e.g., *italic text*</li>
-          <li><u>Underline</u>: Wrap text with _, e.g., _underline text_</li>
-          <li><s>Strikethrough</s>: Wrap text with ~, e.g., ~strike text~</li>
-          <li>Links: Add URLs, e.g., https://example.com</li>
-          <li>Bullet lists: Start lines with -, e.g., - Item</li>
-          <li>Numbered lists: Start lines with 1., 2., etc., e.g., 1. Step</li>
-          <li>Alignment: Start with -center-, -left-, or -right- on a new line</li>
-          <li>Indent: Use spaces or tabs before lines for nested content</li>
-          <li>Headers: Use # for larger text, ## for 2x larger, ... , ... , ##### for largest, e.g., # Heading</li>
-        </ul>
-        <p className="mt-2">Example: -center-<br /># **Welcome** to our *brand*!<br />- Item 1<br />- Item 2</p>
-      </>
-    );
-  }
+  if (!text || text.trim() === '') return;
 
   // Split text into lines to preserve indentation and process each line
   const lines = text.split('\n');

@@ -6,7 +6,6 @@ import { IoMenu } from 'react-icons/io5';
 import moment from 'moment';
 import Image from 'next/image';
 import Link from 'next/link';
-import { LuCrown } from 'react-icons/lu';
 import { GrStatusGood } from 'react-icons/gr';
 import { FaInstagram, FaFacebook, FaLinkedin, FaTiktok, FaWhatsapp, FaSnapchat, FaYoutube, FaTwitter } from 'react-icons/fa';
 import { formattedText } from '@/utils/formattedText';
@@ -28,6 +27,7 @@ import { BiMessageSquareEdit } from 'react-icons/bi';
 import ReturnableComponent from '@/components/ReturnableComponent';
 import z from 'zod';
 import { processVideo } from '@/utils/videoUtils';
+import { ImPriceTag } from 'react-icons/im';
 
 export default function BrandPage() {
   const { title } = useParams();
@@ -107,14 +107,14 @@ const [isProcessingVideo, setIsProcessingVideo] = useState<{index: number, value
 
   useEffect(() => {
     if (isNewBrand && !currentUserId) {
-      router.push(`/login?brand=${encodeURIComponent(normalizedTitle)}`);
+      router.push(`/login?${encodeURIComponent(normalizedTitle)}`);
     }
   }, [isNewBrand, currentUserId, router, normalizedTitle]);
 
   useEffect(() => {
     if (fetchedVendor) {
       if (isNewBrand && fetchedVendor.title) {
-        router.replace(`/brand/${fetchedVendor.title.replace(/\s/g, '%20')}`);
+        router.replace(`/${fetchedVendor.title.replace(/\s/g, '%20')}`);
         setToast({ message: 'Congrats on starting up your own brand page', type: 'success' });
         return;
       }
@@ -267,7 +267,7 @@ const [isProcessingVideo, setIsProcessingVideo] = useState<{index: number, value
   const handlePatronize = async (): Promise<void> => {
     if (!vendor) return;
     if (!currentUserId) {
-      router.push(`/login?brand=${encodeURIComponent(normalizedTitle)}`);
+      router.push(`/login?${encodeURIComponent(normalizedTitle)}`);
       return;
     }
     const isPatron = vendor.loyalists?.includes(currentUserId) ?? false;
@@ -901,7 +901,7 @@ const handleFileUpload = async (index: number, file: File) => {
       setBannerFile(null);
       mutateVendor();
       if (vendor?.title !== originalTitle && vendor?.title) {
-        router.push(`/brand/${vendor.title.replace(/ /g, '%20')}`);
+        router.push(`/${vendor.title.replace(/ /g, '%20')}`);
       }
     } catch (e) {
       console.error(e);
@@ -1099,7 +1099,7 @@ const handleFileUpload = async (index: number, file: File) => {
               {(vendor.loyalists ?? []).length} Loyalist{(vendor.loyalists ?? []).length !== 1 ? 's' : ''}
             </span>
             <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
-              {vendor.ispremium ? <><LuCrown /> VIP</> : <><GrStatusGood /> Basic</>}
+              {vendor.ispremium ? <><ImPriceTag className='text-[var(--accent)]' /> VIP</> : <><GrStatusGood /> Basic</>}
             </span>
             {!isVendor ? (
               <button
@@ -1115,7 +1115,7 @@ const handleFileUpload = async (index: number, file: File) => {
                 ref={customizeButtonRef}
                 onClick={() => setIsEditing(!isEditing)}
                 className="p-2 px-4 text-sm hover:opacity-80 transition font-medium cursor-pointer"
-                style={{ color: isEditing ? brandStyles.topbar_text : brandStyles.button_text, background: isEditing ? brandStyles.accent : brandStyles.primary, fontFamily: brandStyles.action, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
+                style={{ color: brandStyles.button_text, background: isEditing ? brandStyles.accent : brandStyles.primary, fontFamily: brandStyles.action, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
               >
                 {isEditing ? 'Cancel' : 'Customize'}
               </button>
@@ -1141,7 +1141,7 @@ const handleFileUpload = async (index: number, file: File) => {
               {(vendor.loyalists ?? []).length} Loyalist{(vendor.loyalists ?? []).length !== 1 ? 's' : ''}
             </span>
             <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
-              {vendor.ispremium ? <><LuCrown /> VIP</> : <><GrStatusGood /> Basic</>}
+              {vendor.ispremium ? <><ImPriceTag className='text-[var(--accent)]' /> VIP</> : <><GrStatusGood /> Basic</>}
             </span>
             {!isVendor ? (
               <button
@@ -1157,7 +1157,7 @@ const handleFileUpload = async (index: number, file: File) => {
                 ref={customizeButtonRef}
                 onClick={() => setIsEditing(!isEditing)}
                 className="p-2 px-4 text-sm hover:opacity-80 transition font-medium w-full cursor-pointer"
-                style={{ background: isEditing ? '#88888820' : brandStyles.primary, fontFamily: brandStyles.action, color: isEditing ? brandStyles.topbar_text : brandStyles.button_text, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
+                style={{ background: isEditing ? '#88888820' : brandStyles.primary, fontFamily: brandStyles.action, color: brandStyles.button_text, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
               >
                 {isEditing ? 'Cancel' : 'Customize'}
               </button>
@@ -1216,7 +1216,26 @@ const handleFileUpload = async (index: number, file: File) => {
         </section>
 
         <section className="py-12 max-w-4xl w-full mx-auto px-5">
-          {formattedText(vendor.about, brandStyles.accent)}
+         {vendor.about? formattedText(vendor.about, brandStyles.accent)
+         :
+          <>
+        <p className="font-semibold">Craft Your About Section</p>
+        <p className="mt-2">Add a description to showcase your brand! Use these simple formatting options:</p>
+        <ul className="list-disc list-inside text-left mt-2">
+          <li><strong>Bold</strong>: Wrap text with **, e.g., **bold text**</li>
+          <li><em>Italic</em>: Wrap text with *, e.g., *italic text*</li>
+          <li><u>Underline</u>: Wrap text with _, e.g., _underline text_</li>
+          <li><s>Strikethrough</s>: Wrap text with ~, e.g., ~strike text~</li>
+          <li>Links: Add URLs, e.g., https://example.com</li>
+          <li>Bullet lists: Start lines with -, e.g., - Item</li>
+          <li>Numbered lists: Start lines with 1., 2., etc., e.g., 1. Step</li>
+          <li>Alignment: Start with -center-, -left-, or -right- on a new line</li>
+          <li>Indent: Use spaces or tabs before lines for nested content</li>
+          <li>Headers: Use # for larger text, ## for 2x larger, ... , ... , ##### for largest, e.g., # Heading</li>
+        </ul>
+        <p className="mt-2">Example: -center-<br /># **Welcome** to our *brand*!<br />- Item 1<br />- Item 2</p>
+      </>
+         }
         </section>
 
         {isVendor && isEditing && (

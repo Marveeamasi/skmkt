@@ -80,24 +80,6 @@ const NeedSkeleton = () => (
   </div>
 );
 
-// See More Card for Offers
-const ShowcaseSeeMoreCard = ({ onClick, isLoading }: { onClick: () => void; isLoading: boolean }) => (
-  <div className="bg-[var(--light)] text-[var(--black)] shadow-md flex items-center justify-center h-48 w-32 rounded-2xl">
-    {isLoading ? (
-      <div className="flex items-center justify-center">
-        <Image src={'/loader.svg'} alt='loading' width={50} height={50} />
-      </div>
-    ) : (
-      <button
-        onClick={onClick}
-        className="w-full h-full flex items-center justify-center bg-[var(--primary)] text-[var(--white)] rounded-2xl hover:bg-[var(--accent)] transition-colors"
-      >
-        See More
-      </button>
-    )}
-  </div>
-);
-
 const Navbar = ({ activeSection, setActiveSection }: { activeSection: 'offers' | 'needs'; setActiveSection: (section: 'offers' | 'needs') => void }) => (
   <nav className="flex font-light max-w-7xl mx-auto justify-center w-full p-0 sticky top-0 bg-[var(--white)] z-10">
     <div className="flex w-full">
@@ -124,7 +106,7 @@ const ShowcaseCard = ({ item }: { item: User | Offer }) => {
   const media = isVendor ? (item as User).banner : (item as Offer).media?.[0] ?? null;
 
   return (
-    <Link href={isVendor ? `/brand/${(item as User).title ?? 'new'}` : `/offer/${item.id}`}>
+    <Link href={isVendor ? `/${(item as User).title ?? 'new'}` : `/offer/${item.id}`}>
       <div className="flex flex-col h-48 w-32 bg-[var(--light)] rounded-2xl shadow-lg p-1 relative">
         <ImPriceTag className='absolute top-[-12px] text-[var(--accent)] left-[60px] rotate-[160deg] text-xl' />
         {media?.type === 'video' ? (
@@ -170,20 +152,20 @@ const Showcase = ({ isOnline, setToast }: { isOnline: boolean, setToast: (toast:
   const showcaseRef = useRef<HTMLDivElement>(null);
   const [premiumItems, setPremiumItems] = useState<(User | Offer)[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [showcasePage, setShowcasePage] = useState(0);
-  const [hasMoreShowcase, setHasMoreShowcase] = useState(true);
+  const [isPaused, setIsPaused] = useState(false);
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
+    const animationFrameRef = useRef<number | null>(null);
 
-  const { data: usersData, error: usersError } = useSupabaseQuery<User[]>(
-    `showcase_users_${showcasePage}`,
+    const { data: usersData, error: usersError } = useSupabaseQuery<User[]>(
+    'showcase_users', // Updated query key to remove page dependency
     async () => {
       const { data, error } = await supabase
         .from('users')
         .select('id, email, title, banner, fonts, colors, about, otp, loyalists, offers, ispremium, country, createdat, updatedat, hero, footer')
         .eq('ispremium', true)
-        .range(showcasePage * 25, (showcasePage + 1) * 25 - 1);
+        .limit(100); // Increased limit to 100 for users
       if (error) throw error;
-      localStorage.setItem(`showcase_users_cache_${showcasePage}`, JSON.stringify(data ?? []));
-      setHasMoreShowcase((data?.length ?? 0) >= 25);
+      localStorage.setItem('showcase_users_cache', JSON.stringify(data ?? []));
       return data ?? [];
     },
     {
@@ -194,16 +176,15 @@ const Showcase = ({ isOnline, setToast }: { isOnline: boolean, setToast: (toast:
   );
 
   const { data: offersData, error: offersError } = useSupabaseQuery<Offer[]>(
-    `showcase_offers_${showcasePage}`,
+    'showcase_offers', // Updated query key to remove page dependency
     async () => {
       const { data, error } = await supabase
         .from('offers')
         .select('id, vendorid, title, description, category, price, priceunit, currency, location, media, approvals, disapprovals, commentlength, ispremium, createdat, updatedat, tags')
         .eq('ispremium', true)
-        .range(showcasePage * 25, (showcasePage + 1) * 25 - 1);
+        .limit(100); // Increased limit to 100 for offers
       if (error) throw error;
-      localStorage.setItem(`showcase_offers_cache_${showcasePage}`, JSON.stringify(data ?? []));
-      setHasMoreShowcase((data?.length ?? 0) >= 25);
+      localStorage.setItem('showcase_offers_cache', JSON.stringify(data ?? []));
       return data ?? [];
     },
     {
@@ -213,6 +194,7 @@ const Showcase = ({ isOnline, setToast }: { isOnline: boolean, setToast: (toast:
     }
   );
 
+  // Updated useEffect to handle combined users and offers with randomization
   useEffect(() => {
     if (usersError || offersError) {
       setToast({ message: 'A slight error occurred while getting premium brands and offers', type: 'error' });
@@ -225,7 +207,7 @@ const Showcase = ({ isOnline, setToast }: { isOnline: boolean, setToast: (toast:
           setIsLoading(false);
           const items = [...users, ...offers]
             .sort(() => Math.random() - 0.5)
-            .slice(0, 25);
+            .slice(0, 200); // Limit to 200 items total
           setPremiumItems(items);
         }
       } catch (e) {
@@ -236,12 +218,48 @@ const Showcase = ({ isOnline, setToast }: { isOnline: boolean, setToast: (toast:
     if (usersData && offersData) {
       setIsLoading(false);
       const items = [...usersData, ...offersData]
-        .sort(() => Math.random() - 0.5)
-        .slice(0, 25);
+        .sort(() => Math.random() - 0.5) // Randomize order on each fetch
+        .slice(0, 200); // Limit to 200 items total
       setPremiumItems(items);
     }
   }, [usersData, offersData, usersError, offersError, setToast]);
 
+  // Added useEffect for auto-scrolling carousel
+  useEffect(() => {
+    const scrollContainer = scrollContainerRef.current;
+    if (!scrollContainer || isLoading || premiumItems.length === 0) return;
+
+    const scrollWidth = scrollContainer.scrollWidth;
+    const containerWidth = scrollContainer.clientWidth;
+    const maxScroll = scrollWidth - containerWidth;
+
+    let scrollPosition = 0;
+    const scrollSpeed = 1; // Pixels per frame
+
+    const scroll = () => {
+      if (!isPaused) {
+        scrollPosition += scrollSpeed;
+        if (scrollPosition >= maxScroll) {
+          scrollPosition = 0; // Loop back to start
+        }
+        scrollContainer.scrollTo({
+          left: scrollPosition,
+          behavior: 'auto',
+        });
+      }
+      animationFrameRef.current = requestAnimationFrame(scroll);
+    };
+
+    animationFrameRef.current = requestAnimationFrame(scroll);
+
+    return () => {
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+    };
+  }, [isLoading, premiumItems, isPaused]);
+
+  // Added useEffect for intersection observer
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -263,7 +281,7 @@ const Showcase = ({ isOnline, setToast }: { isOnline: boolean, setToast: (toast:
         observer.unobserve(currentRef);
       }
       observer.disconnect();
-    }
+    };
   }, [controls]);
 
   return (
@@ -271,7 +289,9 @@ const Showcase = ({ isOnline, setToast }: { isOnline: boolean, setToast: (toast:
       ref={showcaseRef}
       initial={{ x: 100, opacity: 0 }}
       animate={controls}
-      className="overflow-x-auto whitespace-nowrap pt-5 max-sm:py-2 rounded-[20px] mt-5"
+      className="relative pt-5 max-sm:py-2 rounded-[20px] mt-5 overflow-x-hidden"
+      onMouseEnter={() => setIsPaused(true)} // Pause on hover
+      onMouseLeave={() => setIsPaused(false)} // Resume on leave
     >
       {isLoading ? (
         <div className="flex space-x-2">
@@ -282,21 +302,22 @@ const Showcase = ({ isOnline, setToast }: { isOnline: boolean, setToast: (toast:
           ))}
         </div>
       ) : premiumItems.length > 0 ? (
-        <div className="flex space-x-2">
+         <div
+          ref={scrollContainerRef}
+          className="flex space-x-2 overflow-x-hidden"
+          style={{
+            scrollBehavior: 'smooth',
+            scrollbarWidth: 'none', // Firefox
+            msOverflowStyle: 'none', // IE/Edge
+          }}
+        >
           {
             premiumItems.map((item) => (
               <div key={item.id} className="inline-block px-2 max-sm:px-1">
                 <ShowcaseCard item={item} />
               </div>
             ))
-          }{hasMoreShowcase && (
-            <div className="inline-block px-2 max-sm:px-1">
-              <ShowcaseSeeMoreCard
-                onClick={() => setShowcasePage((prev) => prev + 1)}
-                isLoading={isLoading}
-              />
-            </div>
-          )}
+          }
         </div>
       ) : (
        <div className="flex space-x-2">

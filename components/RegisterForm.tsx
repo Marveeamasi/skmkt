@@ -346,7 +346,28 @@ export default function RegisterForm() {
       const { error: notificationError } = await supabase.from('notifications').insert({
         userid: authData.user.id,
         type: 'welcome',
-        message: 'Welcome to Skwermkt! Create your brand page at skwermkt.com/your-brandname and start connecting with customers, or post your needs to find the perfect services!',
+        message: `
+        -left-
+Welcome to Skwermkt — finally, a platform built for sellers, creators and everyone who wants to be found.
+
+You now have a free website at skmkt.com/your-brandname that makes you look professional in seconds:
+
+- Create your Brand Page: pick fonts, colors, hero images, and ready templates — no technical skills needed.
+- Post OFFERS: list products or services with price, currency and location. Add up to 5 media files (images + optional short video) so buyers see exactly what you offer.
+- Post NEEDS: tell the market what you want (price & location) and let brands come to you.
+- Build LOYALISTS: users can “Patronize” (follow) your brand and get instant updates when you post.
+- Engage & build trust with public comments, approvals/disapprovals and private chats.
+- Get discovered: VIP/boosted offers appear in our Showcase which gets to everyones screen 24/7.
+
+Quick start:
+1. Create your Brand Page (takes <60s)
+2. Post your first Offer or Need
+3. Patronize brands you love to get instant alerts
+
+You get full customization and visibility up front — enjoy it while your subscription period runs (**Just as low as 300 naira weekly or 1k montly, even when your sub expires, your offer and page will forever be up and going and still in use, just need to sub to add new items, and get insights**). Need help? Tap Help or reply to this notification and we’ll walk you through it.
+
+Welcome aboard — people are already looking. Let’s get your first listing live!
+`,
         createdat: new Date().toISOString(),
       });
 
@@ -359,16 +380,43 @@ export default function RegisterForm() {
       const emailResponse = await fetch('/api/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          to: email,
-          subject: 'Welcome to Skwermkt - Your Journey Starts Here!',
-          text: 'Welcome to Skwermkt! Create your free brand page at skwermkt.com/your-brandname and connect with customers, or post your needs to find the perfect services!',
-          html: `<div style="font-family: Arial, sans-serif; padding: 20px;">
-            <h1>Welcome, ${email.split('@')[0]}!</h1>
-            <p>Welcome to Skwermkt! Create your free brand page at skwermkt.com/your-brandname and connect with customers, or post your needs to find the perfect services!</p>
-            <p>Best regards,<br>Skwermkt Team</p>
-          </div>`,
-        }),
+    body: JSON.stringify({
+  to: email,
+  subject: '🎉 Welcome to Skwermkt — Where Your Brand Finally Belongs!',
+  text: `Hi ${email.split('@')[0]}! 
+You’ve just unlocked Skwermkt — the place where your needs get solved and your offers get seen. 
+
+✨ Create your free brand page at skmkt.com/you-brand-name  
+📢 Post offers that reach loyal customers  
+🛒 Share your needs and let the market come to you  
+
+Your journey starts today. Let’s build something amazing together.  
+
+— The Skwermkt Team`,
+  html: `
+  <div style="font-family: Arial, sans-serif; padding: 24px; background: #f9f9f9; color: #333;">
+    <h1 style="color: #2c3e50;">Welcome, ${email.split('@')[0]} 🎉</h1>
+    <p style="font-size: 16px; line-height: 1.6;">
+      You’ve just unlocked <strong>Skwermkt</strong> — the platform made for you.  
+      Finally, a place where your <strong>offers get seen</strong>, your <strong>needs get met</strong>,  
+      and your brand has its own <strong>free home on the web</strong>.
+    </p>
+    <p style="font-size: 16px; line-height: 1.6;">
+      Here’s what you can do right now:
+      <ul>
+        <li>✨ <strong>Create your free Brand Page:</strong> skmkt.com/your-brandname</li>
+        <li>📢 Post offers & attract loyal customers</li>
+        <li>🛒 Share your needs & let brands come to you</li>
+      </ul>
+    </p>
+    <p style="font-size: 16px; line-height: 1.6; margin-top: 20px;">
+      This is where your journey begins — we’re thrilled to have you with us 🚀
+    </p>
+    <p style="margin-top: 24px;">— The Skwermkt Team</p>
+  </div>
+  `
+}),
+
       });
 
       if (!emailResponse.ok) {
