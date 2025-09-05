@@ -1256,7 +1256,6 @@ const handleFileUpload = async (index: number, file: File) => {
               handleBannerUpload={handleBannerUpload}
               selectedThemeName={selectedThemeName}
               setSelectedThemeName={setSelectedThemeName}
-              setToast={setToast}
             />
           </div>
         )}
