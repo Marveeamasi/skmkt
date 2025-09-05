@@ -1,5 +1,5 @@
 import { ChangeEvent, useState, useEffect } from 'react';
-import { User, SocialMedia, HeroSection, Footer, Media, BankAccount, Toast } from '@/types';
+import { User, SocialMedia, HeroSection, Footer, Media, BankAccount } from '@/types';
 import { IoIosRemoveCircleOutline } from 'react-icons/io';
 import Dropdown from './DropDown';
 
