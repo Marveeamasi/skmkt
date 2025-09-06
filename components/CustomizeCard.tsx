@@ -1,4 +1,4 @@
-import { ChangeEvent, useState, useEffect, SetStateAction, Dispatch } from 'react';
+import { ChangeEvent, SetStateAction, Dispatch } from 'react';
 import { User, SocialMedia, HeroSection, Footer, Media, BankAccount, themes, defaultTheme } from '@/types';
 import { IoIosRemoveCircleOutline } from 'react-icons/io';
 import Dropdown from './DropDown';

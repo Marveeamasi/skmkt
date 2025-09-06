@@ -914,6 +914,7 @@ const handleFileUpload = async (index: number, file: File) => {
   };
 
   if (!vendor) {
+    if(error) console.log(error);
     return (
      <ReturnableComponent/>
     )
