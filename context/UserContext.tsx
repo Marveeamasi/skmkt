@@ -30,6 +30,8 @@ export interface CurrentUser {
     recentCurrency?: string | null;
     recentTags?: string[];
   };
+  offerdisplay: string | null;
+  offerhover: string | null;
 }
 
 interface UserContextType {

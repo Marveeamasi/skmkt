@@ -48,7 +48,7 @@ export default function Error({ error, reset }: ErrorProps) {
   }, [error]);
 
   return (
-    <div className="flex flex-col items-center poppins justify-center min-h-screen max-w-7xl mx-auto dark:bg-[#000000ef] dark:bg-blend-darken px-4 bg-[url('/bg/errorbg.webp')] bg-cover bg-center">
+    <div className="flex flex-col items-center poppins justify-center min-h-screen max-w-7xl bg-[var(--secondary)] mx-auto px-4">
       <div className="text-center p-8 max-w-lg border border-[var(--light)] rounded-xl bg-[var(--white)]">
         {/* Error Message */}
         <h2 className="text-2xl font-bold text-[var(--black)] mb-3">

@@ -161,7 +161,7 @@ const Showcase = ({ isOnline, setToast }: { isOnline: boolean, setToast: (toast:
     async () => {
       const { data, error } = await supabase
         .from('users')
-        .select('id, email, title, banner, fonts, colors, about, otp, loyalists, offers, ispremium, country, createdat, updatedat, hero, footer')
+        .select('id, email, title, banner, fonts, colors, about, otp, loyalists, offers, ispremium, country, createdat, updatedat, hero, footer, offerhover, offerdisplay')
         .eq('ispremium', true)
         .limit(100); // Increased limit to 100 for users
       if (error) throw error;
@@ -365,7 +365,7 @@ const OfferCard = ({ offer, userId, mutate, setToast }: { offer: Offer; userId: 
   }, [offer, userId, isApproved, mutate, router, setToast]);
 
   return (
-    <div className="bg-[var(--secondary)] text-[var(--black)] rounded-xl w-full overflow-hidden">
+    <div className="bg-[var(--secondary)] text-[var(--black)] rounded-xl w-full overflow-hidden cardmove">
       <Link href={`/offer/${offer.id}`}>
         {offer.media?.[0]?.type === 'video' ? (
           <video src={offer.media[0].url} controls loop className="h-40 w-full object-cover rounded-t-xl" />
@@ -410,7 +410,7 @@ const OfferCard = ({ offer, userId, mutate, setToast }: { offer: Offer; userId: 
 };
 
 const NeedCard = ({ need }: { need: Need }) => (
-  <Link href={`/need/${need.id}`} className="bg-[var(--secondary)] text-[var(--black)] shadow-md rounded-xl w-full p-3 flex flex-col">
+  <Link href={`/need/${need.id}`} className="bg-[var(--secondary)] text-[var(--black)] shadow-md rounded-xl w-full p-3 flex flex-col cardmove">
     <h3 className="text-sm truncate text-[var(--primary)] font-bold">{need.title ?? 'Untitled'}</h3>
     <p className="text-xs line-clamp-3 text-[var(--dark)] mb-2">{need.description ?? ''}</p>
     <p className="text-xs font-bold">

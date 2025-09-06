@@ -1,5 +1,5 @@
-import { ChangeEvent, useState, useEffect } from 'react';
-import { User, SocialMedia, HeroSection, Footer, Media, BankAccount } from '@/types';
+import { ChangeEvent, useState, useEffect, SetStateAction, Dispatch } from 'react';
+import { User, SocialMedia, HeroSection, Footer, Media, BankAccount, themes, defaultTheme } from '@/types';
 import { IoIosRemoveCircleOutline } from 'react-icons/io';
 import Dropdown from './DropDown';
 
@@ -35,6 +35,11 @@ interface CustomizeCardProps {
   handleBannerUpload: (file: File) => void;
   selectedThemeName: string;
   setSelectedThemeName: React.Dispatch<React.SetStateAction<string>>;
+  setVendor: Dispatch<SetStateAction<User | null>>;
+  isChangesMade: boolean;
+  setIsChangesMade: Dispatch<SetStateAction<boolean>>; 
+  defaultTheme: defaultTheme;
+  oldVendor: User | null;
 }
 
 const socialMediaPlaceholders: Record<string, string> = {
@@ -48,151 +53,9 @@ const socialMediaPlaceholders: Record<string, string> = {
   Twitter: "https://twitter.com/username",
 };
 
-const themes = [
-  {
-    name: 'Default',
-    colors: {
-      primary: '#4F7942',
-      accent: '#ffae00',
-      secondary: '#888888',
-      topbar_background: '#ffffff',
-      topbar_text: '#1a1a1a',
-      body_background: '#f9f9f9',
-      body_text: '#333333',
-      hero_background: '#ffffff',
-      hero_text: '#000000',
-      brandname_text: "#4F7942",
-      button_text: "#ffffff"
-    },
-    fonts: { title: 'dirt', heading: 'bubbles', body: 'manrope', action: 'manrope' },
-    hero: {
-      layout: 'split',
-      title: 'Welcome to Your Brand',
-      description: 'Discover our services and book your appointment today!',
-      actionText: 'Book Now',
-      actionLink: '#offers',
-      buttonStyle: '0',
-      bannerBlendWidth: 'full',
-      bannerStyle: 'normal full',
-      bannerFit: 'cover',
-    },
-  },
-  {
-    name: 'Modern',
-    colors: {
-      primary: '#1d3e87',
-      accent: '#48737a',
-      secondary: '#ededed',
-      topbar_background: '#020303',
-      topbar_text: '#ffffff',
-      body_background: '#020303',
-      body_text: '#ffffff',
-      hero_background: '#000000',
-      hero_text: '#ffffff',
-      brandname_text: '#48737a',
-      button_text: '#FFFFFF',
-    },
-    fonts: { title: 'caveat', heading: 'montserrat', body: 'inter', action: 'poppins' },
-    hero: {
-      layout: 'center',
-      title: 'Innovate with Us',
-      description: 'Join the future of technology with our cutting-edge solutions.',
-      actionText: 'Get Started',
-      actionLink: '#',
-      buttonStyle: '9',
-      bannerBlendWidth: 'full',
-      bannerStyle: 'rounded',
-      bannerFit: 'contain',
-    },
-  },
-  {
-    name: 'Minimal',
-    colors: {
-      primary: '#374151',
-      accent: '#103889',
-      secondary: '#E5E7EB',
-      topbar_background: '#FFFFFF',
-      topbar_text: '#4B5563',
-      body_background: '#FAFAFA',
-      body_text: '#374151',
-      hero_background: '#F3F4F6',
-      hero_text: '#111827',
-      brandname_text: '#374151',
-      button_text: '#FFFFFF',
-    },
-    fonts: { title: 'opensans', heading: 'quicksand', body: 'inter', action: 'oxygen' },
-    hero: {
-      layout: 'split',
-      title: 'Simplicity at Its Best',
-      description: 'Experience clarity and elegance in every detail.',
-      actionText: 'Explore More',
-      actionLink: '#about',
-      buttonStyle: '9',
-      bannerBlendWidth: 'full',
-      bannerStyle: 'normal',
-      bannerFit: 'contain',
-    },
-  },
-  {
-    name: 'Vibrant',
-    colors: {
-      primary: '#F97316',
-      accent: '#FACC15',
-      secondary: '#515a6c',
-      topbar_background: '#020203',
-      topbar_text: '#FFFFFF',
-      body_background: '#020203',
-      body_text: '#F9FAFB',
-      hero_background: '#1E293B',
-      hero_text: '#FFFFFF',
-      brandname_text: '#F97316',
-      button_text: '#FFFFFF',
-    },
-    fonts: { title: 'bungee', heading: 'poppins', body: 'lexend', action: 'lexend' },
-    hero: {
-      layout: 'split',
-      title: 'Unleash Your Creativity',
-      description: 'Bold designs and vibrant experiences await you!',
-      actionText: 'Dive In',
-      actionLink: '#portfolio',
-      buttonStyle: '24',
-      bannerBlendWidth: 'fit',
-      bannerStyle: 'rounded full',
-      bannerFit: 'cover',
-    },
-  },
-  {
-    name: 'Elegant',
-    colors: {
-      primary: '#9126d9',
-      accent: '#c16701',
-      secondary: '#f6f0ff',
-      topbar_background: '#FAF7F5',
-      topbar_text: '#1F2937',
-      body_background: '#FFFFFF',
-      body_text: '#374151',
-      hero_background: '#281b2c',
-      hero_text: '#ffffff',
-      brandname_text: '#9126d9',
-      button_text: '#FFFFFF',
-    },
-    fonts: { title: 'pacifico', heading: 'playfair', body: 'merriweather', action: 'outfit' },
-    hero: {
-      layout: 'centered',
-      title: 'Timeless Elegance',
-      description: 'Crafted with sophistication for a lasting impression.',
-      actionText: 'Discover Now',
-      actionLink: '#services',
-      buttonStyle: '0',
-      bannerBlendWidth: 'full',
-      bannerStyle: 'normal full',
-      bannerFit: 'cover',
-    },
-  },
-];
-
 export default function CustomizeCard({
   vendor,
+  setVendor,
   brandStyles,
   fontFamilies,
   socialMediaPlatforms,
@@ -207,26 +70,15 @@ export default function CustomizeCard({
   handleBannerUpload,
   selectedThemeName,
   setSelectedThemeName,
+  isChangesMade,
+  setIsChangesMade,
+  defaultTheme,
+  oldVendor,
 }: CustomizeCardProps) {
-
-  const [defaultTheme, setDefaultTheme] = useState({
-    name: 'Default',
-    colors: themes[0].colors, // Fallback to static Default theme colors
-    fonts: themes[0].fonts,   // Fallback to static Default theme fonts
-    hero: themes[0].hero,     // Fallback to static Default theme hero
-  });
-
-    useEffect(() => {
-    setDefaultTheme({
-      name: 'Default',
-      colors: vendor.colors ?? themes[0].colors,
-      fonts: vendor.fonts ?? themes[0].fonts,
-      hero: vendor.hero ?? themes[0].hero,
-    });
-  }, []);
 
   // Wrap handleThemeChange to track changes
   const handleThemeChange = (value: string) => {
+    setIsChangesMade(true);
     const themeName = value;
     const selectedTheme = themeName==='Default'? defaultTheme : themes.find((theme) => theme.name === themeName);
     if (!selectedTheme) return;
@@ -245,7 +97,13 @@ export default function CustomizeCard({
   };
 
   return (
-    <section className="p-8 text-[var(--black)] w-full">  
+    <section className="p-8 text-[var(--black)] w-full relative">  
+    {isChangesMade && <button className='absolute top-2 text-xs left-2 px-4 py-1 border border-[var(--light)] text-[var(--black)] animate-pulse' 
+    onClick={()=> {
+          setIsChangesMade(false);
+          setVendor(oldVendor);
+    }} 
+    style={{borderRadius: vendor.hero?.buttonStyle}}>undo all</button>}
       <h2 className="text-3xl max-sm:text-lg font-bold mb-8 text-center text-[var(--black)]" style={{ fontFamily: brandStyles.heading }}>
         Customize Your Brand
       </h2>
@@ -301,6 +159,7 @@ export default function CustomizeCard({
               label={`${key.charAt(0).toUpperCase() + key.slice(1)} Font`}
               options={fontFamilies}
               onSelect={(val) => handleCustomize(`font-${key}`, val)}
+              font={value}
             />
             {value}
           </div>
@@ -416,7 +275,30 @@ export default function CustomizeCard({
             </div>
           </div>
         </div>
-        <div className="md:col-span-2">
+             <div className="md:col-span-2 mt-10 mb-5">
+          <h3 className="text-xl font-semibold mb-4" style={{ fontFamily: brandStyles.heading, color: brandStyles.primary }}>
+            Offers Style Section
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className='flex items-center gap-2 text-[var(--dark)]'>
+              <Dropdown
+                label="Offer Display"
+                options={['grid', 'list', 'masonry', 'table']}
+                onSelect={(val) => handleCustomize('offerdisplay', val)}
+              />
+              {vendor.offerdisplay}
+            </div>
+            <div className='flex items-center gap-2 text-[var(--dark)]'>
+              <Dropdown
+                label="Offer Effect"
+                options={['none','bend','bold']}
+                onSelect={(val) => handleCustomize('offerhover', val)}
+              />
+              {vendor.offerhover}
+            </div>
+          </div>
+        </div>
+        <div className="md:col-span-2 mb-20">
           <h3 className="text-xl font-semibold mb-4" style={{ fontFamily: brandStyles.heading, color: brandStyles.primary }}>
             Footer
           </h3>
@@ -473,7 +355,7 @@ export default function CustomizeCard({
               ))}
               <button
                 onClick={addSocialMedia}
-                className="p-3 px-5 text-sm font-medium hover:opacity-80 transition mb-10"
+                className="p-3 px-5 text-sm font-medium hover:opacity-80 transition mb-5"
                 style={{ background: brandStyles.primary, color: brandStyles.button_text, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
                 aria-label="Add Social Media Link"
               >
@@ -522,7 +404,7 @@ export default function CustomizeCard({
               ))}
               <button
                 onClick={addBankAccount}
-                className="p-3 px-5 text-sm font-medium hover:opacity-80 transition mb-10"
+                className="p-3 px-5 text-sm font-medium hover:opacity-80 transition"
                 style={{ background: brandStyles.primary, color: brandStyles.button_text, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
                 aria-label="Add Bank Account"
               >

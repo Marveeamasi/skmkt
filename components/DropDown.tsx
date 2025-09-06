@@ -9,6 +9,7 @@ interface DropdownProps {
   onSelect: (option: string) => void;
   isSearchable?: boolean;
   placeholder?: string;
+  font?: string;
 }
 
 const categoryHierarchy = {
@@ -70,6 +71,7 @@ export default function Dropdown({
   onSelect,
   isSearchable = false,
   placeholder,
+  font
 }: DropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -174,8 +176,9 @@ export default function Dropdown({
             {filteredOptions.map((option) => (
               <li
                 key={option}
-                onClick={() => handleClick(option)}
+                onClick={() =>handleClick(option)}
                 className="cursor-pointer px-4 py-2 text-xs hover:bg-[var(--primary)] hover:text-[var(--black)] capitalize"
+                style={{fontFamily: font? option : 'manrope'}}
               >
                 {option}
               </li>

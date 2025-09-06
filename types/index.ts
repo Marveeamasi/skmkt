@@ -113,6 +113,8 @@ export interface User {
   updatedat: string;
   hero: z.infer<typeof HeroSectionSchema> | null;
   footer: z.infer<typeof FooterSchema> | null;
+  offerdisplay: string | null;
+  offerhover: string | null;
 }
 
 export interface Offer {
@@ -290,4 +292,181 @@ export type MessageType = 'success' | 'error' | 'warning' | 'info';
 export interface KnownError {
   message?: string;
   type?: MessageType;
+}
+
+export const themes = [
+  {
+    name: 'Default',
+    colors: {
+      primary: '#4F7942',
+      accent: '#ffae00',
+      secondary: '#888888',
+      topbar_background: '#ffffff',
+      topbar_text: '#1a1a1a',
+      body_background: '#f9f9f9',
+      body_text: '#333333',
+      hero_background: '#ffffff',
+      hero_text: '#000000',
+      brandname_text: "#4F7942",
+      button_text: "#ffffff"
+    },
+    fonts: { title: 'dirt', heading: 'bubbles', body: 'manrope', action: 'manrope' },
+    hero: {
+      layout: 'split',
+      title: 'Welcome to Your Brand',
+      description: 'Discover our services and book your appointment today!',
+      actionText: 'Book Now',
+      actionLink: '#offers',
+      buttonStyle: '0',
+      bannerBlendWidth: 'full',
+      bannerStyle: 'normal full',
+      bannerFit: 'cover',
+    },
+  },
+  {
+    name: 'Modern',
+    colors: {
+      primary: '#1d3e87',
+      accent: '#48737a',
+      secondary: '#ededed',
+      topbar_background: '#020303',
+      topbar_text: '#ffffff',
+      body_background: '#020303',
+      body_text: '#ffffff',
+      hero_background: '#000000',
+      hero_text: '#ffffff',
+      brandname_text: '#48737a',
+      button_text: '#FFFFFF',
+    },
+    fonts: { title: 'caveat', heading: 'montserrat', body: 'inter', action: 'poppins' },
+    hero: {
+      layout: 'center',
+      title: 'Innovate with Us',
+      description: 'Join the future of technology with our cutting-edge solutions.',
+      actionText: 'Get Started',
+      actionLink: '#about',
+      buttonStyle: '9',
+      bannerBlendWidth: 'full',
+      bannerStyle: 'rounded',
+      bannerFit: 'contain',
+    },
+  },
+  {
+    name: 'Minimal',
+    colors: {
+      primary: '#374151',
+      accent: '#103889',
+      secondary: '#E5E7EB',
+      topbar_background: '#FFFFFF',
+      topbar_text: '#4B5563',
+      body_background: '#FAFAFA',
+      body_text: '#374151',
+      hero_background: '#F3F4F6',
+      hero_text: '#111827',
+      brandname_text: '#374151',
+      button_text: '#FFFFFF',
+    },
+    fonts: { title: 'opensans', heading: 'quicksand', body: 'inter', action: 'oxygen' },
+    hero: {
+      layout: 'split',
+      title: 'Simplicity at Its Best',
+      description: 'Experience clarity and elegance in every detail.',
+      actionText: 'Explore More',
+      actionLink: '#about',
+      buttonStyle: '9',
+      bannerBlendWidth: 'full',
+      bannerStyle: 'normal',
+      bannerFit: 'contain',
+    },
+  },
+  {
+    name: 'Vibrant',
+    colors: {
+      primary: '#F97316',
+      accent: '#FACC15',
+      secondary: '#515a6c',
+      topbar_background: '#020203',
+      topbar_text: '#FFFFFF',
+      body_background: '#020203',
+      body_text: '#F9FAFB',
+      hero_background: '#1E293B',
+      hero_text: '#FFFFFF',
+      brandname_text: '#F97316',
+      button_text: '#FFFFFF',
+    },
+    fonts: { title: 'bungee', heading: 'poppins', body: 'lexend', action: 'lexend' },
+    hero: {
+      layout: 'split',
+      title: 'Unleash Your Creativity',
+      description: 'Bold designs and vibrant experiences await you!',
+      actionText: 'Dive In',
+      actionLink: '#offers',
+      buttonStyle: '24',
+      bannerBlendWidth: 'fit',
+      bannerStyle: 'rounded full',
+      bannerFit: 'cover',
+    },
+  },
+  {
+    name: 'Elegant',
+    colors: {
+      primary: '#9126d9',
+      accent: '#c16701',
+      secondary: '#f6f0ff',
+      topbar_background: '#FAF7F5',
+      topbar_text: '#1F2937',
+      body_background: '#FFFFFF',
+      body_text: '#374151',
+      hero_background: '#281b2c',
+      hero_text: '#ffffff',
+      brandname_text: '#9126d9',
+      button_text: '#FFFFFF',
+    },
+    fonts: { title: 'pacifico', heading: 'playfair', body: 'outfit', action: 'outfit' },
+    hero: {
+      layout: 'centered',
+      title: 'Timeless Elegance',
+      description: 'Crafted with sophistication for a lasting impression.',
+      actionText: 'Discover Now',
+      actionLink: '#offers',
+      buttonStyle: '0',
+      bannerBlendWidth: 'full',
+      bannerStyle: 'normal full',
+      bannerFit: 'cover',
+    },
+  },
+];
+
+export interface defaultTheme {
+    name: string;
+    colors: {
+        primary: string;
+        accent: string;
+        secondary: string;
+        topbar_background: string;
+        topbar_text: string;
+        body_background: string;
+        body_text: string;
+        hero_background: string;
+        hero_text: string;
+        brandname_text: string;
+        button_text: string;
+    };
+    fonts: {
+        title: string;
+        heading: string;
+        body: string;
+        action: string;
+    };
+    hero: {
+        layout: string;
+        title: string;
+            description: string;
+        actionText: string;
+        actionLink: string;
+        buttonStyle: string;
+        bannerBlendWidth: string;
+        bannerStyle: string;
+        bannerFit: string;
+    };
 }
