@@ -109,6 +109,8 @@ export interface User {
   offers: string[] | null;
   ispremium: boolean;
   country: string | null;
+  sub: string | null;
+  subbed: boolean;
   createdat: string;
   updatedat: string;
   hero: z.infer<typeof HeroSectionSchema> | null;
@@ -131,7 +133,6 @@ export interface Offer {
   approvals: string[] | null;
   disapprovals: string[] | null;
   commentlength: number;
-  ispremium: boolean;
   createdat: string;
   updatedat: string;
   tags: string[] | null;

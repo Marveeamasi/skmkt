@@ -4,7 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Offer, Media, Comment, Category, Message, Notification, Toast, NetworkInformation, NavigatorNetwork, getCurrencySymbol, currencyCodes } from '@/types/index';
 import { GoDotFill } from 'react-icons/go';
-import { IoReturnUpBack } from 'react-icons/io5';
+import { IoPricetagOutline, IoReturnUpBack } from 'react-icons/io5';
 import { IoIosRemoveCircleOutline } from 'react-icons/io';
 import { FaPlus, FaRegUserCircle } from 'react-icons/fa';
 import moment from 'moment';
@@ -16,7 +16,6 @@ import ToastNote from '@/components/ToastNote';
 import { emailToName, formatNumber, truncateText } from '@/utils/charFormatter';
 import LogoutBtn from '@/components/LogoutBtn';
 import { PiSealCheckBold, PiSealCheckFill } from 'react-icons/pi';
-import { TbTag } from 'react-icons/tb';
 import Confirm from '@/components/Confirm';
 import { NotificationIcon } from '@/components/NotificationIcon';
 import ReturnableComponent from '@/components/ReturnableComponent';
@@ -951,7 +950,7 @@ if (isRecipientOnline === false) {
         </div>
         <div className="flex items-center gap-2">
           <div className="flex items-center text-[var(--dark)] gap-1 text-sm">
-            <TbTag className="text-xl" />{vendorEmail ? (
+            <IoPricetagOutline className="text-xl" />{vendorEmail ? (
               <a
                 href={`mailto:${vendorEmail}`}
                 className="hover:underline"

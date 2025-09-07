@@ -21,8 +21,8 @@ import { useDebounce } from '@/utils/useDebounce';
 import ReturnableComponent from '@/components/ReturnableComponent';
 import z from 'zod';
 import { processVideo } from '@/utils/videoUtils';
-import { ImPriceTag } from 'react-icons/im';
 import { OfferList } from '@/components/OfferList';
+import { IoIosPricetag } from 'react-icons/io';
 
 export default function BrandPage() {
   const { title } = useParams();
@@ -156,6 +156,8 @@ const [isProcessingVideo, setIsProcessingVideo] = useState<{index: number, value
         },
         offerdisplay: 'grid',
        offerhover: 'bend',
+       sub: 'weekly',
+       subbed: true,
       } : fetchedVendor;
       setVendor(vendorToSet);
       setOldVendor(vendorToSet);
@@ -219,6 +221,8 @@ const [isProcessingVideo, setIsProcessingVideo] = useState<{index: number, value
         updatedat: new Date().toDateString(),
         offerdisplay: 'grid',
         offerhover: 'bend',
+        sub: 'weekly',
+       subbed: true,
       } : null;
       setVendor(vendorToSet);
       setOldVendor(vendorToSet);
@@ -497,7 +501,6 @@ const removeBankAccount = (index: number) => {
       tags: [],
       approvals: [],
       commentlength: 0,
-      ispremium: false,
       createdat: new Date().toISOString(),
       updatedat: new Date().toISOString(),
     };
@@ -599,7 +602,6 @@ const removeBankAccount = (index: number) => {
       approvals: newOffer.approvals ?? [],
       disapprovals: newOffer.disapprovals ?? [],
       commentlength: newOffer.commentlength ?? 0,
-      ispremium: newOffer.ispremium ?? false,
       tags: newOffer.tags ?? [],
     };
 
@@ -972,7 +974,7 @@ const handleFileUpload = async (index: number, file: File) => {
               {(vendor.loyalists ?? []).length} Loyalist{(vendor.loyalists ?? []).length !== 1 ? 's' : ''}
             </span>
             <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
-              {vendor.ispremium ? <><ImPriceTag className='text-[var(--accent)]' /> VIP</> : <><GrStatusGood /> Basic</>}
+              {vendor.ispremium ? <><IoIosPricetag className='text-[var(--accent)]' /> VIP</> : <><GrStatusGood /> Basic</>}
             </span>
             {!isVendor ? (
               <button
@@ -1012,7 +1014,7 @@ const handleFileUpload = async (index: number, file: File) => {
               {(vendor.loyalists ?? []).length} Loyalist{(vendor.loyalists ?? []).length !== 1 ? 's' : ''}
             </span>
             <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
-              {vendor.ispremium ? <><ImPriceTag className='text-[var(--accent)]' /> VIP</> : <><GrStatusGood /> Basic</>}
+              {vendor.ispremium ? <><IoIosPricetag className='text-[var(--accent)]' /> VIP</> : <><GrStatusGood /> Basic</>}
             </span>
             {isVendor && isEditing && (
               <button

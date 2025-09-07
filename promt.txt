@@ -14,6 +14,8 @@ CREATE TABLE users (
   loyalists UUID[] DEFAULT '{}',
   offers UUID[] DEFAULT '{}',
   ispremium BOOLEAN DEFAULT false,
+  sub TEXT,
+  subbed BOOLEAN DEFAULT false,
   country TEXT,
   createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
   updatedat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
@@ -37,7 +39,6 @@ CREATE TABLE offers (
   approvals UUID[] DEFAULT '{}',
   disapprovals UUID[] DEFAULT '{}',
   commentlength INTEGER DEFAULT 0,
-  ispremium BOOLEAN DEFAULT false,
   createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
   updatedat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
   tags TEXT[]
