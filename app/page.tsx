@@ -25,6 +25,7 @@ import { emailToName, formatNumber, truncateText } from '@/utils/charFormatter';
 import { useDebounce } from '@/utils/useDebounce';
 import { FaRegUserCircle } from 'react-icons/fa';
 import { IoIosPricetag } from 'react-icons/io';
+import { TbArrowBadgeLeft, TbArrowBadgeRight } from 'react-icons/tb';
 
 // Showcase Skeleton Component
 const ShowcaseSkeleton = () => (
@@ -135,174 +136,66 @@ const ShowcaseCard = ({ item }: { item: User }) => {
   );
 };
 
-const Showcase = ({ isOnline, setToast }: { isOnline: boolean, setToast: (toast: Toast | null) => void; }) => {
+const Showcase = ({ isOnline, setToast }: { isOnline: boolean; setToast: (toast: Toast | null) => void }) => {
   const controls = useAnimation();
   const showcaseRef = useRef<HTMLDivElement>(null);
-  const [premiumItems, setPremiumItems] = useState<(User)[]>([]);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [premiumItems, setPremiumItems] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isPaused, setIsPaused] = useState(false);
-    const scrollContainerRef = useRef<HTMLDivElement>(null);
-    const animationFrameRef = useRef<number | null>(null);
-    const [isDragging, setIsDragging] = useState(false);
-const startX = useRef(0);
-const startScrollLeft = useRef(0);
-    const [hasOverflow, setHasOverflow] = useState(false);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
 
-    const { data: usersData, error: usersError } = useSupabaseQuery<User[]>(
-    'showcase_users', // Updated query key to remove page dependency
+  // Supabase query
+  const { data: usersData, error: usersError } = useSupabaseQuery<User[]>(
+    "showcase_users",
     async () => {
       const { data, error } = await supabase
-        .from('users')
-        .select('id, email, title, banner, fonts, colors, about, otp, sub, subbed, loyalists, offers, ispremium, country, createdat, updatedat, hero, footer, offerhover, offerdisplay')
-        .eq('ispremium', true)
-        .limit(200); // Increased limit to 200 for users
+        .from("users")
+        .select(
+          "id, email, title, banner, fonts, colors, about, otp, sub, subbed, loyalists, offers, ispremium, country, createdat, updatedat, hero, footer, offerhover, offerdisplay"
+        )
+        .eq("ispremium", true)
+        .limit(200);
+
       if (error) throw error;
-      localStorage.setItem('showcase_users_cache', JSON.stringify(data ?? []));
+      localStorage.setItem("showcase_users_cache", JSON.stringify(data ?? []));
       return data ?? [];
     },
     {
-      subscription: { table: 'users', event: 'UPDATE', filter: 'ispremium=eq.true' },
+      subscription: { table: "users", event: "UPDATE", filter: "ispremium=eq.true" },
       dedupingInterval: 30000,
       enabled: isOnline,
     }
   );
 
-  // Updated useEffect to handle users with randomization
+  // Handle data
   useEffect(() => {
     if (usersError) {
-      setToast({ message: 'A slight error occurred while getting premium brands and offers', type: 'error' });
+      setToast({
+        message: "A slight error occurred while getting premium brands and offers",
+        type: "error",
+      });
       try {
-        const cachedUsers = localStorage.getItem('showcase_users_cache');
+        const cachedUsers = localStorage.getItem("showcase_users_cache");
         if (cachedUsers) {
           const users = JSON.parse(cachedUsers) as User[];
           setIsLoading(false);
-          const items = [...users]
-            .sort(() => Math.random() - 0.5)
-            .slice(0, 50);
+          const items = [...users].sort(() => Math.random() - 0.5).slice(0, 50);
           setPremiumItems(items);
         }
       } catch (e) {
         console.log(e);
-        setToast({ message: 'Oops, a slight error occurred', type: 'error' });
+        setToast({ message: "Oops, a slight error occurred", type: "error" });
       }
     }
     if (usersData) {
       setIsLoading(false);
-      const items = [...usersData]
-        .sort(() => Math.random() - 0.5) // Randomize order on each fetch
-        .slice(0, 50); // Limit to 50 items total
+      const items = [...usersData].sort(() => Math.random() - 0.5).slice(0, 50);
       setPremiumItems(items);
     }
   }, [usersData, usersError, setToast]);
 
-// Updated useEffect for auto-scrolling carousel (only if overflow)
-useEffect(() => {
-  const scrollContainer = scrollContainerRef.current;
-  if (!scrollContainer || isLoading || premiumItems.length === 0 || !hasOverflow) {
-    // If no overflow, reset scroll to start for clean view
-    scrollContainer?.scrollTo({ left: 0, behavior: 'auto' });
-    return;
-  }
-
-  const scrollWidth = scrollContainer.scrollWidth;
-  const containerWidth = scrollContainer.clientWidth;
-  const maxScroll = scrollWidth - containerWidth;
-
-  let scrollPosition = scrollContainer.scrollLeft; // Start from current position (allows resume)
-  const scrollSpeed = 0.5; // Slower and steadier (adjust if needed; 0.5px per frame ~ 15-30px/sec)
-
-  const scroll = () => {
-    if (!isPaused) {
-      scrollPosition += scrollSpeed;
-      if (scrollPosition >= maxScroll) {
-        scrollPosition = maxScroll; // Stop at end (last card fully in view)
-      }
-      scrollContainer.scrollTo({
-        left: scrollPosition,
-        behavior: 'auto',
-      });
-    }
-    animationFrameRef.current = requestAnimationFrame(scroll);
-  };
-
-  animationFrameRef.current = requestAnimationFrame(scroll);
-
-  return () => {
-    if (animationFrameRef.current) {
-      cancelAnimationFrame(animationFrameRef.current);
-    }
-  };
-}, [isLoading, premiumItems, isPaused, hasOverflow]); // Added hasOverflow dependency
-
-// Add useEffect for manual drag support
-useEffect(() => {
-  const scrollContainer = scrollContainerRef.current;
-  if (!scrollContainer) return;
-
-  const handleDragStart = (clientX: number) => {
-    setIsPaused(true); // Pause auto-slide during drag
-    setIsDragging(true);
-    startX.current = clientX;
-    startScrollLeft.current = scrollContainer.scrollLeft;
-    scrollContainer.style.scrollBehavior = 'auto'; // Disable smooth during drag for responsiveness
-  };
-
-  const handleDrag = (clientX: number) => {
-    if (!isDragging) return;
-    const deltaX = clientX - startX.current;
-    scrollContainer.scrollLeft = startScrollLeft.current - deltaX; // Reverse for natural feel (drag left to scroll left)
-  };
-
-  const handleDragEnd = () => {
-    setIsDragging(false);
-    setIsPaused(false); // Resume auto-slide after drag
-    scrollContainer.style.scrollBehavior = 'smooth'; // Re-enable smooth scrolling
-  };
-
-  // Pointer events for mouse and touch
-  scrollContainer.addEventListener('pointerdown', (e) => handleDragStart(e.clientX));
-  scrollContainer.addEventListener('pointermove', (e) => handleDrag(e.clientX));
-  scrollContainer.addEventListener('pointerup', handleDragEnd);
-  scrollContainer.addEventListener('pointerleave', handleDragEnd); // End if mouse leaves
-
-  // Prevent text selection during drag
-  scrollContainer.style.userSelect = 'none';
-  scrollContainer.style.cursor = 'grab';
-  scrollContainer.style.cursor = '-webkit-grab';
-
-  return () => {
-    scrollContainer.removeEventListener('pointerdown', (e) => handleDragStart(e.clientX));
-    scrollContainer.removeEventListener('pointermove', (e) => handleDrag(e.clientX));
-    scrollContainer.removeEventListener('pointerup', handleDragEnd);
-    scrollContainer.removeEventListener('pointerleave', handleDragEnd);
-    scrollContainer.style.userSelect = '';
-    scrollContainer.style.cursor = '';
-  };
-}, [isDragging, isPaused]);
-
-  // Add this useEffect after the existing useEffects (around line ~200, after the auto-scroll useEffect)
-useEffect(() => {
-  const scrollContainer = scrollContainerRef.current;
-  if (!scrollContainer || premiumItems.length === 0) {
-    setHasOverflow(false);
-    return;
-  }
-
-  const checkOverflow = () => {
-    const scrollWidth = scrollContainer.scrollWidth;
-    const clientWidth = scrollContainer.clientWidth;
-    setHasOverflow(scrollWidth > clientWidth);
-  };
-
-  // Initial check
-  checkOverflow();
-
-  // Re-check on resize (for responsive screens)
-  window.addEventListener('resize', checkOverflow);
-  return () => window.removeEventListener('resize', checkOverflow);
-}, [premiumItems.length, isLoading]);
-
-  // Added useEffect for intersection observer
+  // Intersection observer for entry animation
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -310,7 +203,7 @@ useEffect(() => {
           controls.start({
             x: 0,
             opacity: 1,
-            transition: { duration: 1, ease: 'easeOut' },
+            transition: { duration: 1, ease: "easeOut" },
           });
         }
       },
@@ -320,34 +213,45 @@ useEffect(() => {
     const currentRef = showcaseRef.current;
     if (currentRef) observer.observe(currentRef);
     return () => {
-      if (currentRef) {
-        observer.unobserve(currentRef);
-      }
+      if (currentRef) observer.unobserve(currentRef);
       observer.disconnect();
     };
   }, [controls]);
 
+  // Scroll button logic
+  const updateScrollButtons = () => {
+    const container = scrollRef.current;
+    if (!container) return;
+    setCanScrollLeft(container.scrollLeft > 0);
+    setCanScrollRight(container.scrollLeft + container.clientWidth < container.scrollWidth);
+  };
+
+  useEffect(() => {
+    updateScrollButtons();
+    const container = scrollRef.current;
+    if (!container) return;
+    container.addEventListener("scroll", updateScrollButtons);
+    window.addEventListener("resize", updateScrollButtons);
+    return () => {
+      container.removeEventListener("scroll", updateScrollButtons);
+      window.removeEventListener("resize", updateScrollButtons);
+    };
+  }, [premiumItems]);
+
+  const scrollByAmount = (direction: "left" | "right") => {
+    const container = scrollRef.current;
+    if (!container) return;
+    const scrollAmount = container.clientWidth * 0.8; // slide ~80% width
+    container.scrollBy({ left: direction === "left" ? -scrollAmount : scrollAmount, behavior: "smooth" });
+  };
+
   return (
-<motion.div
-  ref={showcaseRef}
-  initial={{ x: 100, opacity: 0 }}
-  animate={controls}
-  className="relative pt-5 max-sm:py-2 rounded-[20px] mt-5 overflow-x-hidden"
-  onMouseEnter={() => setIsPaused(true)}
-  onMouseLeave={() => setIsPaused(false)}
-  onTouchStart={() => setIsPaused(true)} // Pause on touch start (mobile)
-  onTouchEnd={() => {
-    setIsPaused(false);
-    // Optional: Reset to nearest card edge after touch ends (for smooth resume), but skip if you want pure stop
-    const scrollContainer = scrollContainerRef.current;
-    if (scrollContainer) {
-      const cardWidth = scrollContainer.children[0]?.clientWidth + 8; // Approx card + padding (space-x-2 = 8px)
-      const currentLeft = scrollContainer.scrollLeft;
-      const snappedLeft = Math.round(currentLeft / cardWidth) * cardWidth;
-      scrollContainer.scrollTo({ left: Math.min(snappedLeft, scrollContainer.scrollWidth - scrollContainer.clientWidth), behavior: 'auto' });
-    }
-  }}
->
+    <motion.div
+      ref={showcaseRef}
+      initial={{ x: 100, opacity: 0 }}
+      animate={controls}
+      className="relative pt-5 max-sm:py-2 rounded-[20px] mt-5 overflow-hidden group"
+    >
       {isLoading ? (
         <div className="flex space-x-2">
           {Array.from({ length: 10 }).map((_, i) => (
@@ -357,26 +261,38 @@ useEffect(() => {
           ))}
         </div>
       ) : premiumItems.length > 0 ? (
-        <div
-  ref={scrollContainerRef}
-  className="flex space-x-2 overflow-x-hidden cursor-grab active:cursor-grabbing"
-  style={{
-    scrollBehavior: 'smooth',
-    scrollbarWidth: 'none', // Firefox - hide scrollbar for clean look
-    msOverflowStyle: 'none', // IE/Edge
-  }}
-  onMouseDown={(e) => e.preventDefault()} // Prevent image drag interference
->
-          {
-            premiumItems.map((item) => (
-              <div key={item.id} className="inline-block px-2 max-sm:px-1">
+        <div className="relative w-full">
+          {/* Scrollable container */}
+          <div ref={scrollRef} className="flex overflow-x-hidden space-x-2 scrollbar-hide scroll-smooth">
+            {premiumItems.map((item) => (
+              <div key={item.id} className="inline-block px-2 max-sm:px-1 flex-shrink-0">
                 <ShowcaseCard item={item} />
               </div>
-            ))
-          }
+            ))}
+          </div>
+
+          {/* Left Button */}
+          {canScrollLeft && (
+            <button
+              onClick={() => scrollByAmount("left")}
+              className="absolute top-1/2 -translate-y-1/2 rounded-full w-10 h-10 flex items-center justify-center bg-[var(--secondary)] left-2 text-3xl text-[var(--black)] hover:text-[var(--accent)] shadow p-2"
+            >
+              <TbArrowBadgeLeft/>
+            </button>
+          )}
+
+          {/* Right Button */}
+          {canScrollRight && (
+            <button
+              onClick={() => scrollByAmount("right")}
+              className="absolute top-1/2 -translate-y-1/2 rounded-full w-10 h-10 flex items-center justify-center bg-[var(--secondary)] right-2 text-3xl shadow p-2 text-[var(--black)] hover:text-[var(--accent)]"
+            >
+             <TbArrowBadgeRight/>
+            </button>
+          )}
         </div>
       ) : (
-       <div className="flex space-x-2">
+        <div className="flex space-x-2">
           {Array.from({ length: 10 }).map((_, i) => (
             <div key={i} className="inline-block px-2 max-sm:px-1">
               <ShowcaseSkeleton />
@@ -970,8 +886,6 @@ const filteredOffers = useMemo(() => {
     return updatedA - updatedB; // Within same score, sort by updatedat (descending)
   });
 }, [offersData, user?.interactions]);
-
-console.log(user)
 
 const filteredNeeds = useMemo(() => {
   const data = needsData ?? [];

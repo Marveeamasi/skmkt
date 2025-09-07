@@ -291,7 +291,7 @@ export default function CustomizeCard({
             <div className='flex items-center gap-2 text-[var(--dark)]'>
               <Dropdown
                 label="Offer Effect"
-                options={['none','bend','bold']}
+                options={['none','bend','lift','tilt','swing','pulse']}
                 onSelect={(val) => handleCustomize('offerhover', val)}
               />
               {vendor.offerhover}

@@ -243,52 +243,89 @@ button {
 /* For Chrome, Safari, Edge, Opera */
 input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0; /* Important to remove default margin */
+  -webkit-appearance: none;
+  margin: 0;
+  /* Important to remove default margin */
 }
 
 /* For Firefox */
 input[type="number"] {
-    -moz-appearance: textfield;
+  -moz-appearance: textfield;
 }
 
-textarea{
+textarea {
   field-sizing: content;
 }
 
-.cardmove{
+.cardmove {
   transition: all 0.1s ease-in-out;
 }
 
-.cardmove:hover{
+.cardmove:hover {
   box-shadow: 1px 1px 15px var(--light);
-transform: rotate(2deg);
+  transform: rotate(2deg);
 }
 
-.bend{
+.bend {
   transition: all 0.1s ease-in-out;
 }
 
-.bend:hover{
-transform: rotate(2deg);
-box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+.bend:hover {
+  transform: rotate(2deg);
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
 }
 
-.bold {
-  transition: transform 0.1s ease-in-out;
-}
-.bold:hover {
-  transform: scale(1.02);
- box-shadow: 0px 0px 5px -1px rgb(0 0 0 / 0.1), 0px 0px 5px -1px rgb(0 0 0 / 0.1);
+.lift {
+  transition: all 0.2s ease-in-out;
 }
 
-.none{
+.lift:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 25px 30px -10px rgba(0, 0, 0, 0.2),
+              0 10px 15px -5px rgba(0, 0, 0, 0.1);
+}
+
+.tilt {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tilt:hover {
+  transform: perspective(600px) rotateX(4deg) rotateY(4deg);
+  box-shadow: 0 15px 25px rgba(0, 0, 0, 0.2);
+}
+
+.swing {
+  transition: transform 0.2s ease-in-out;
+}
+
+.swing:hover {
+  transform: rotate(-1deg) scale(1.01);
+  animation: swing 0.4s ease-in-out;
+}
+
+@keyframes swing {
+  0% { transform: rotate(-1deg) scale(1.01); }
+  50% { transform: rotate(1deg) scale(1.01); }
+  100% { transform: rotate(0deg) scale(1.01); }
+}
+
+.pulse {
+  transition: transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.pulse:hover {
+  transform: scale(1.04);
+  box-shadow: 0 0 0 6px rgba(0, 0, 0, 0.05);
+}
+
+.none {
   border: 0;
 }
 
 .masonry {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      grid-template-rows: masonry;
-      gap: 10px; /* Adds 10px spacing between items */
-    }
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-rows: masonry;
+  gap: 10px;
+  /* Adds 10px spacing between items */
+}

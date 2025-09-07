@@ -138,7 +138,7 @@ const ListCard = ({ offer, deleteOffer, brandStyles, vendor }: { offer: Offer; d
 const MasonrySkeleton = ({ brandStyles }: { brandStyles: BrandStyle }) => (
   <div className="rounded-xl w-full overflow-hidden border-2 animate-pulse" style={{ borderColor: `${brandStyles.primary}20` }}>
     <div className="h-60 w-full bg-[var(--light)] rounded-t-xl" />
-    <div className="p-3 space-y-2 bg-black bg-opacity-50">
+    <div className="p-3 space-y-2 bg-opacity-50">
       <div className="h-4 bg-[var(--light)] rounded w-3/4" />
       <div className="h-3 bg-[var(--light)] rounded w-1/4" />
     </div>
@@ -168,7 +168,7 @@ const MasonryCard = ({ offer, deleteOffer, brandStyles, vendor }: { offer: Offer
   }, []);
 
   return (
-  <div 
+    <div
   ref={cardRef}
       onMouseEnter={() => setIsShow(true)} // desktop hover
       onMouseLeave={() => setIsShow(false)} // desktop hover
@@ -187,19 +187,14 @@ const MasonryCard = ({ offer, deleteOffer, brandStyles, vendor }: { offer: Offer
         priority
       />
     )}
-    {isShow && <div className="absolute top-0 left-0 p-2 pt-0 bg-[#00000038] backdrop-blur-xs bg-opacity-50" style={{ borderRadius: `${vendor.hero?.buttonStyle}px`}}>
-      <Link href={`/offer/${offer.id}`} className="text-sm truncate font-bold group" style={{ color: brandStyles.button_text }}>
-        {offer.title ?? 'Untitled'}
-      </Link>
-      <div className="flex items-center justify-between gap-1 flex-wrap">
-        <p className="text-xs font-bold flex items-center gap-1" style={{ color: brandStyles.accent }}>
-          <span className="rounded-3xl px-1" style={{ background: brandStyles.body_background }}>
+    {isShow && 
+      <>
+          <Link href={`/offer/${offer.id}`} className="rounded-3xl px-1 absolute" style={{ background: brandStyles.body_background }}>
             {getCurrencySymbol(offer.currency ?? 'NGN')} {formatNumber(offer.price ?? 0)}
-          </span>
-        </p>
-        <IoIosRemoveCircleOutline onClick={() => deleteOffer(offer.id)} className="text-2xl cursor-pointer" style={{ color: brandStyles.accent }} />
-      </div>
-    </div>}
+          </Link>
+        <IoIosRemoveCircleOutline onClick={() => deleteOffer(offer.id)} className="text-2xl cursor-pointer absolute top-1 left-1" style={{ color: brandStyles.accent, background: brandStyles.body_background, borderRadius: '50%' }} />
+      </>
+  }
   </div>
 );
 }

@@ -23,6 +23,7 @@ import Dropdown from '@/components/DropDown';
 import { BsHandThumbsDown, BsHandThumbsDownFill } from 'react-icons/bs';
 import { processVideo } from '@/utils/videoUtils';
 import { useUserPresence } from '@/hooks/useUserPresence';
+import Link from 'next/link';
 
 export default function OfferPage() {
   const { id } = useParams();
@@ -30,7 +31,6 @@ export default function OfferPage() {
   const { user, getUserInteraction } = useUser();
   const currentUserId = user?.id || '';
   const [offer, setOffer] = useState<Offer | null>(null);
-  const [vendorEmail, setVendorEmail] = useState<string | null>(null);
   const [commentsList, setCommentsList] = useState<Comment[]>([]);
   const [messagesList, setMessagesList] = useState<Message[]>([]);
   const [newComment, setNewComment] = useState('');
@@ -48,6 +48,7 @@ export default function OfferPage() {
   const [commentToDelete, setCommentToDelete] = useState<string | null>(null);
   const [messageToDelete, setMessageToDelete] = useState<string | null>(null);
   const [isLoadingDelete, setIsLoadingDelete] = useState<boolean>(false);
+  const [vendorTitle, setVendorTitle] = useState<string>('Loading...');
   const [userEmails, setUserEmails] = useState<{ [key: string]: string }>({});
   const [isPoorNetwork, setIsPoorNetwork] = useState<boolean>(false);
   const prevNetworkStatus = useRef<'online' | 'poor' | 'offline'>(
@@ -139,21 +140,21 @@ export default function OfferPage() {
   // Fetch vendor email
   useEffect(() => {
     if (offer?.vendorid) {
-      const fetchVendorEmail = async () => {
+      const fetchVendorTitle = async () => {
         try {
           const { data, error } = await supabase
             .from('users')
-            .select('email')
+            .select('title')
             .eq('id', offer.vendorid)
             .single();
           if (error) throw error;
-          setVendorEmail(data.email);
+          setVendorTitle(data.title);
         } catch (error) {
-          console.error('Error fetching vendor email:', error);
-          setToast({ message: 'Error fetching vendor email.', type: 'error' });
+          console.error('Error fetching vendor title:', error);
+          setToast({ message: 'Error fetching title.', type: 'error' });
         }
       };
-      fetchVendorEmail();
+      fetchVendorTitle();
     }
   }, [offer?.vendorid]);
 
@@ -950,14 +951,14 @@ if (isRecipientOnline === false) {
         </div>
         <div className="flex items-center gap-2">
           <div className="flex items-center text-[var(--dark)] gap-1 text-sm">
-            <IoPricetagOutline className="text-xl" />{vendorEmail ? (
-              <a
-                href={`mailto:${vendorEmail}`}
+            <IoPricetagOutline className="text-xl" />{vendorTitle ? (
+              <Link
+                href={`/:${vendorTitle}`}
                 className="hover:underline"
-                aria-label="Email customer"
+                aria-label="See brand"
               >
-                {vendorEmail}
-              </a>
+                {vendorTitle}
+              </Link>
             ) : (
               <span>Loading...</span>
             )}

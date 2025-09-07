@@ -41,7 +41,7 @@ export async function compressImageToWebP(file: File): Promise<Blob> {
     maxWidthOrHeight: 1920,
     useWebWorker: true,
     fileType: 'image/webp',
-    initialQuality: 0.8,
+    initialQuality: 1,
   };
 
   try {
