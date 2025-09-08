@@ -180,8 +180,10 @@ export default function LoginForm() {
 
       // Redirect to dashboard after 2 seconds
      setTimeout(() => {
-        if (redirectKey || redirectValue && redirectKey !== "to") {
+        if (redirectKey || redirectValue || redirectKey !== "to") {
           router.push(`/${redirectKey}${redirectValue && `/${encodeURIComponent(redirectValue)}`}`);
+        } else if(redirectKey === "to"){
+          router.push('/');
         } else {
           router.push('/');
         }
