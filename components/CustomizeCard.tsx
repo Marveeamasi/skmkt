@@ -228,7 +228,7 @@ export default function CustomizeCard({
                   const file = e.target.files?.[0];
                   if (file) handleBannerUpload(file);
                 }}
-                style={{ color: brandStyles.button_text, background: brandStyles.primary }}
+                style={{ color: brandStyles.body_text, background: brandStyles.secondary }}
                 className="w-full p-3 py-2 file:mr-3 cursor-pointer file:border file:border-[var(--black)] file:py-1 file:px-2 file:rounded-[4px] rounded-lg bg-[var(--white)] focus:outline-none focus:ring-2 focus:ring-[var(--black)]"
                 aria-label="Hero Banner Upload"
               />
@@ -291,7 +291,7 @@ export default function CustomizeCard({
             <div className='flex items-center gap-2 text-[var(--dark)]'>
               <Dropdown
                 label="Offer Effect"
-                options={['none','bend','lift','tilt','swing','pulse']}
+                options={['none','bend','lift','tilt','swing','pulse','highlight']}
                 onSelect={(val) => handleCustomize('offerhover', val)}
               />
               {vendor.offerhover}
@@ -356,7 +356,7 @@ export default function CustomizeCard({
               <button
                 onClick={addSocialMedia}
                 className="p-3 px-5 text-sm font-medium hover:opacity-80 transition mb-5"
-                style={{ background: brandStyles.primary, color: brandStyles.button_text, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
+                style={{ background: 'transparent', border: `1px solid var(--black)`, color: brandStyles.button_text, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
                 aria-label="Add Social Media Link"
               >
                 + Add Social Media
@@ -405,7 +405,7 @@ export default function CustomizeCard({
               <button
                 onClick={addBankAccount}
                 className="p-3 px-5 text-sm font-medium hover:opacity-80 transition"
-                style={{ background: brandStyles.primary, color: brandStyles.button_text, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
+                style={{ background: 'transparent', border: `1px solid var(--black)`, color: brandStyles.button_text, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
                 aria-label="Add Bank Account"
               >
                 + Add Bank Account

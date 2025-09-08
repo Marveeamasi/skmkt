@@ -21,7 +21,7 @@ interface FieldErrors {
 }
 
 const LoginSchema = z.object({
-  email: z.string().email('Invalid email address'),
+  email: z.email('Invalid email address'),
   password: z.string().min(8, 'Password must be at least 8 characters'),
 });
 
@@ -64,7 +64,18 @@ export default function LoginForm() {
   const queryEntries = Array.from(searchParams.entries());
   const redirectKey = queryEntries.length > 0 ? queryEntries[0][0] : null;
   const redirectValue = queryEntries.length > 0 ? decodeURIComponent(queryEntries[0][1]) : null;
-console.log(user)
+
+    // NEW: Pre-fill email from 'to' query parameter if present
+  useEffect(() => {
+    const emailFromQuery = searchParams.get('to');
+    if (emailFromQuery) {
+      const decodedEmail = decodeURIComponent(emailFromQuery);
+      setEmail(decodedEmail);
+      setTouchedFields((prev) => ({ ...prev, email: true }));
+      validateField('email', decodedEmail);
+    }
+  }, [searchParams]);
+
   // Background image transition
   useEffect(() => {
     const interval = setInterval(() => {
@@ -128,6 +139,23 @@ console.log(user)
 
       if (authError || !authData.user) {
         throw { type: 'error', message: authError?.message || 'Invalid email or password' } as KnownError;
+      }
+
+          // NEW: Check if email is verified by ensuring OTP is null
+      setCurrentStep('Verifying email status...');
+      const { data: userDatao, error: userErroro } = await supabase
+        .from('users')
+        .select('id, email, otp')
+        .eq('id', authData.user.id)
+        .single();
+
+      if (userErroro || !userDatao) {
+        throw { type: 'error', message: 'Failed to fetch user data' } as KnownError;
+      }
+
+      // NEW: Check if OTP is not null or empty
+      if (userDatao.otp !== null && userDatao.otp !== '') {
+        throw { type: 'error', message: 'This email is not verified. Please verify your email to login.' } as KnownError;
       }
 
       // Fetch user data from users table

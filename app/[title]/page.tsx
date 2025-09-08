@@ -53,21 +53,21 @@ export default function BrandPage() {
   const [isLoadingSave, setIsLoadingSave] = useState<boolean>(false);
   const [isLoadingConfirm, setIsLoadingConfirm] = useState<boolean>(false);
   const [isLoadingOfferSave, setIsLoadingOfferSave] = useState<boolean>(false);
-   const [defaultTheme, setDefaultTheme] = useState({
-      name: 'Default',
-      colors: themes[0].colors, // Fallback to static Default theme colors
-      fonts: themes[0].fonts,   // Fallback to static Default theme fonts
-      hero: themes[0].hero,     // Fallback to static Default theme hero
-    });
-    const [oldVendor, setOldVendor] = useState<User | null>(null);
-  const [isChangesMade , setIsChangesMade] = useState(false); 
+  const [defaultTheme, setDefaultTheme] = useState({
+    name: 'Default',
+    colors: themes[0].colors, // Fallback to static Default theme colors
+    fonts: themes[0].fonts,   // Fallback to static Default theme fonts
+    hero: themes[0].hero,     // Fallback to static Default theme hero
+  });
+  const [oldVendor, setOldVendor] = useState<User | null>(null);
+  const [isChangesMade, setIsChangesMade] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
   const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
   const [isPoorNetwork, setIsPoorNetwork] = useState<boolean>(false);
   const prevNetworkStatus = useRef<'online' | 'poor' | 'offline'>(
     navigator.onLine ? 'online' : 'offline'
   );
-const [isProcessingVideo, setIsProcessingVideo] = useState<{index: number, value: boolean}>({index: -1, value: false});
+  const [isProcessingVideo, setIsProcessingVideo] = useState<{ index: number, value: boolean }>({ index: -1, value: false });
   const socialMediaPlatforms = ['Instagram', 'Facebook', 'LinkedIn', 'TikTok', 'WhatsApp', 'Snapchat', 'YouTube', 'Twitter'];
   const fontFamilies = [
     "bungee", "caveat", "comfortaa", "comic", "edu", "inter", "lexend", "londrina",
@@ -76,6 +76,7 @@ const [isProcessingVideo, setIsProcessingVideo] = useState<{index: number, value
     "quicksand", "roboto", "bubbles", "dirt", "doodle", "share", "source",
     "square", "twinkle", "urbanist", "work", "zilla", "merriweather", "playfair", "lobster"
   ];
+  const visitCounted = useRef(false);
 
   const normalizedTitle = typeof title === 'string' ? decodeURIComponent(title) : (Array.isArray(title) ? decodeURIComponent(title[0]) : '');
   const isNewBrand = normalizedTitle === 'new';
@@ -96,6 +97,61 @@ const [isProcessingVideo, setIsProcessingVideo] = useState<{index: number, value
       dedupingInterval: 30000
     }
   );
+
+  useEffect(() => {
+    // Only proceed if vendor exists and visit hasn't been counted
+    if (!vendor || visitCounted.current || isLoading) return;
+
+    // Check if current user is not the vendor (or user is not logged in)
+    if (currentUserId !== vendor.id) {
+      visitCounted.current = true; // Mark visit as counted
+
+      // Define async function to update visits
+      const updateVisits = async () => {
+        try {
+          // Fetch current visits to ensure accurate increment
+          const { data: currentVendor, error: fetchError } = await supabase
+            .from('users')
+            .select('visits')
+            .eq('id', vendor.id)
+            .single();
+
+          if (fetchError) {
+            console.error('Error fetching visits:', fetchError);
+            setToast({ message: 'Error occured, check your internet connection.', type: 'error' });
+            return;
+          }
+
+          const newVisits = (currentVendor.visits || 0) + 1;
+          // Update visits in Supabase
+          const { error: updateError } = await supabase
+            .from('users')
+            .update({ visits: newVisits })
+            .eq('id', vendor.id);
+
+          if (updateError) {
+            console.error('Error updating visits:', updateError);
+            setToast({ message: 'Error occured, check your internet connection.', type: 'error' });
+            return;
+          }
+
+          // Update local vendor state to reflect new visits count
+          setVendor((prev) => (prev ? { ...prev, visits: newVisits } : null));
+          mutateVendor(); // Trigger re-fetch to ensure consistency
+        } catch (error) {
+          console.error('Unexpected error tracking visit:', error);
+          setToast({ message: 'Unexpected error tracking visit.', type: 'error' });
+        }
+      };
+
+      // Execute update if online
+      if (isOnline) {
+        updateVisits();
+      } else {
+        setToast({ message: 'Offline: Visit will be tracked when online.', type: 'info' });
+      }
+    }
+  }, [vendor, currentUserId, isOnline, isLoading, mutateVendor, setToast]);
 
   useEffect(() => {
     if (isNewBrand && !currentUserId) {
@@ -155,13 +211,14 @@ const [isProcessingVideo, setIsProcessingVideo] = useState<{index: number, value
           bankAccounts: [],
         },
         offerdisplay: 'grid',
-       offerhover: 'bend',
-       sub: 'weekly',
-       subbed: true,
+        offerhover: 'none',
+        sub: 'weekly',
+        subbed: true,
+        visits: 0,
       } : fetchedVendor;
       setVendor(vendorToSet);
       setOldVendor(vendorToSet);
-       setDefaultTheme({
+      setDefaultTheme({
         name: 'Default',
         colors: vendorToSet?.colors ?? themes[0].colors,
         fonts: vendorToSet?.fonts ?? themes[0].fonts,
@@ -170,12 +227,12 @@ const [isProcessingVideo, setIsProcessingVideo] = useState<{index: number, value
       setIsVendor(currentUserId ? fetchedVendor.id === currentUserId : false); // Check isVendor safely
       setOriginalTitle(fetchedVendor.title);
     }
-    else{
-       const vendorToSet = (isNewBrand) ? {
+    else {
+      const vendorToSet = (isNewBrand) ? {
         id: currentUserId || '',
         title: 'New Brand',
         email: currentUser?.email || '',
-      createdat: new Date().toISOString(),
+        createdat: new Date().toISOString(),
         banner: { type: 'image' as const, url: '/dummy.webp' },
         colors: {
           primary: '#4F7942',
@@ -220,13 +277,14 @@ const [isProcessingVideo, setIsProcessingVideo] = useState<{index: number, value
         country: currentUser?.country || 'Nigeria',
         updatedat: new Date().toDateString(),
         offerdisplay: 'grid',
-        offerhover: 'bend',
+        offerhover: 'none',
         sub: 'weekly',
-       subbed: true,
+        subbed: true,
+        visits: 0,
       } : null;
       setVendor(vendorToSet);
       setOldVendor(vendorToSet);
-       setDefaultTheme({
+      setDefaultTheme({
         name: 'Default',
         colors: vendorToSet?.colors ?? themes[0].colors,
         fonts: vendorToSet?.fonts ?? themes[0].fonts,
@@ -237,27 +295,27 @@ const [isProcessingVideo, setIsProcessingVideo] = useState<{index: number, value
   }, [fetchedVendor, isNewBrand, router, currentUserId, currentUser?.country, currentUser?.email]);
 
   const { data: fetchedOffers, mutate: mutateOffers } = useSupabaseQuery<Offer[]>(
-  vendor ? `offers_for_${vendor.id}` : '',
-  async () => {
-    const { data, error } = await supabase
-      .from('offers')
-      .select('*')
-      .eq('vendorid', vendor!.id)
-      .limit(100); // Fetch up to 100 offers
-    if (error) throw error;
-    localStorage.setItem(`offers_cache_${vendor!.id}`, JSON.stringify(data || []));
-    return data || [];
-  },
-  {
-    enabled: !!vendor?.id && isOnline,
-    subscription: {
-      table: 'offers',
-      event: '*',
-      filter: `vendorid=eq.${vendor?.id}`
+    vendor ? `offers_for_${vendor.id}` : '',
+    async () => {
+      const { data, error } = await supabase
+        .from('offers')
+        .select('*')
+        .eq('vendorid', vendor!.id)
+        .limit(100); // Fetch up to 100 offers
+      if (error) throw error;
+      localStorage.setItem(`offers_cache_${vendor!.id}`, JSON.stringify(data || []));
+      return data || [];
     },
-    dedupingInterval: 30000
-  }
-);
+    {
+      enabled: !!vendor?.id && isOnline,
+      subscription: {
+        table: 'offers',
+        event: '*',
+        filter: `vendorid=eq.${vendor?.id}`
+      },
+      dedupingInterval: 30000
+    }
+  );
 
   useEffect(() => {
     if (fetchedOffers) {
@@ -306,10 +364,10 @@ const [isProcessingVideo, setIsProcessingVideo] = useState<{index: number, value
       console.error(error);
     } else {
       setIsLoadingPatronize(false);
-setToast({ 
-  message: `You are ${isPatron ? 'no longer' : 'now'} a loyalist of ${normalizedTitle}`, 
-  type: 'success' 
-});      mutateVendor();
+      setToast({
+        message: `You are ${isPatron ? 'no longer' : 'now'} a loyalist of ${normalizedTitle}`,
+        type: 'success'
+      }); mutateVendor();
     }
   };
 
@@ -323,17 +381,14 @@ setToast({
         setToast({ message: `Title cannot be ${value}.`, type: 'error' });
         return;
       }
-      if (value === 'new') {
-
-      }
       setVendor((prev: User | null) => prev ? { ...prev, title: value as string } : null);
     } else if (field === 'about') {
       setVendor((prev: User | null) => prev ? { ...prev, about: value as string } : null);
     }
-      else if (field === 'offerdisplay') {
+    else if (field === 'offerdisplay') {
       setVendor((prev: User | null) => prev ? { ...prev, offerdisplay: value as string } : null);
-      }
-      else if (field === 'offerhover') {
+    }
+    else if (field === 'offerhover') {
       setVendor((prev: User | null) => prev ? { ...prev, offerhover: value as string } : null);
     } else if (field === 'banner') {
       setVendor((prev: User | null) => prev ? { ...prev, banner: value as Media } : null);
@@ -399,10 +454,10 @@ setToast({
   }, [setToast]);
 
   useEffect(() => {
-  if (isPoorNetwork) {
-    console.log('you are on 2g network');
-  }
-}, [isPoorNetwork]);
+    if (isPoorNetwork) {
+      console.log('you are on 2g network');
+    }
+  }, [isPoorNetwork]);
 
 
   const handleColorChange = (key: string, value: string) => {
@@ -447,37 +502,37 @@ setToast({
   };
 
   // Handle adding bank account
-const addBankAccount = () => {
-  setVendor((prev: User | null) => {
-    if (!prev || !prev.footer) return prev;
-    return {
-      ...prev,
-      footer: {
-        ...prev.footer,
-        bankAccounts: [...(prev.footer.bankAccounts ?? []), { name: '', number: 0, bank: '' }],
-      },
-    };
-  });
-};
+  const addBankAccount = () => {
+    setVendor((prev: User | null) => {
+      if (!prev || !prev.footer) return prev;
+      return {
+        ...prev,
+        footer: {
+          ...prev.footer,
+          bankAccounts: [...(prev.footer.bankAccounts ?? []), { name: '', number: 0, bank: '' }],
+        },
+      };
+    });
+  };
 
-// Handle updating bank account
-const updateBankAccount = (index: number, field: keyof BankAccount, value: string | number) => {
-  setVendor((prev: User | null) => {
-    if (!prev || !prev.footer) return prev;
-    const newBankAccounts = [...(prev.footer.bankAccounts ?? [])];
-    newBankAccounts[index] = { ...newBankAccounts[index], [field]: value };
-    return { ...prev, footer: { ...prev.footer, bankAccounts: newBankAccounts } };
-  });
-};
+  // Handle updating bank account
+  const updateBankAccount = (index: number, field: keyof BankAccount, value: string | number) => {
+    setVendor((prev: User | null) => {
+      if (!prev || !prev.footer) return prev;
+      const newBankAccounts = [...(prev.footer.bankAccounts ?? [])];
+      newBankAccounts[index] = { ...newBankAccounts[index], [field]: value };
+      return { ...prev, footer: { ...prev.footer, bankAccounts: newBankAccounts } };
+    });
+  };
 
-// Handle removing bank account
-const removeBankAccount = (index: number) => {
-  setVendor((prev: User | null) => {
-    if (!prev || !prev.footer) return prev;
-    const newBankAccounts = (prev.footer.bankAccounts ?? []).filter((_, i) => i !== index);
-    return { ...prev, footer: { ...prev.footer, bankAccounts: newBankAccounts } };
-  });
-};
+  // Handle removing bank account
+  const removeBankAccount = (index: number) => {
+    setVendor((prev: User | null) => {
+      if (!prev || !prev.footer) return prev;
+      const newBankAccounts = (prev.footer.bankAccounts ?? []).filter((_, i) => i !== index);
+      return { ...prev, footer: { ...prev.footer, bankAccounts: newBankAccounts } };
+    });
+  };
 
   // Handle creating a new offer
   const handleCreateNewOffer = () => {
@@ -509,59 +564,59 @@ const removeBankAccount = (index: number) => {
   };
 
   const createNotificationsForLoyalists = async (itemId: string, itemTitle: string, itemType: 'offer' | 'need', action: 'created' | 'updated') => {
-  try {
-    // Fetch the current user's loyalists from the users table
-    const { data: userData, error: userError } = await supabase
-      .from('users')
-      .select('loyalists')
-      .eq('id', vendor?.id)
-      .single();
-    if (userError) throw userError;
+    try {
+      // Fetch the current user's loyalists from the users table
+      const { data: userData, error: userError } = await supabase
+        .from('users')
+        .select('loyalists')
+        .eq('id', vendor?.id)
+        .single();
+      if (userError) throw userError;
 
-    const loyalists = userData?.loyalists || [];
-    if (loyalists.length === 0) return; // No loyalists to notify
+      const loyalists = userData?.loyalists || [];
+      if (loyalists.length === 0) return; // No loyalists to notify
 
-    // Create notification for each loyalist
-    const notifications = loyalists.map((loyalistId: string) => ({
-      userid: loyalistId,
-      type: 'others',
-      itemid: itemId,
-      senderid: vendor?.id,
-      message: `${itemType === 'offer' ? 'Offer' : 'Need'} ${action}: ${itemTitle}`,
-      isread: false,
-      createdat: new Date().toISOString(),
-      itemtype: itemType,
-    }));
+      // Create notification for each loyalist
+      const notifications = loyalists.map((loyalistId: string) => ({
+        userid: loyalistId,
+        type: 'others',
+        itemid: itemId,
+        senderid: vendor?.id,
+        message: `${itemType === 'offer' ? 'Offer' : 'Need'} ${action}: ${itemTitle}`,
+        isread: false,
+        createdat: new Date().toISOString(),
+        itemtype: itemType,
+      }));
 
-    const { error: notificationError } = await supabase
-      .from('notifications')
-      .insert(notifications);
-    if (notificationError) throw notificationError;
+      const { error: notificationError } = await supabase
+        .from('notifications')
+        .insert(notifications);
+      if (notificationError) throw notificationError;
 
-    console.log('Notifications created for loyalists');
-  } catch (error) {
-    console.error('Error creating notifications for loyalists:', error);
-    setToast({ message: 'Error creating notifications for loyalists.', type: 'error' });
-  }
-};
+      console.log('Notifications created for loyalists');
+    } catch (error) {
+      console.error('Error creating notifications for loyalists:', error);
+      setToast({ message: 'Error creating notifications for loyalists.', type: 'error' });
+    }
+  };
 
   // Save new offer
   const saveNewOffer = async () => {
-    if (!newOffer || !vendor ) return;
+    if (!newOffer || !vendor) return;
 
-       if (
-        !newOffer.title ||
-        newOffer.title === 'New Offer' ||
-        !newOffer.description ||
-        newOffer.description === 'New offer description' ||
-        newOffer.price === 0 ||
-        !newOffer.location ||
-        newOffer.location === '' ||
-        newOffer.media?.some(m => !m.url || m.url === '/dummy.webp')
+    if (
+      !newOffer.title ||
+      newOffer.title === 'New Offer' ||
+      !newOffer.description ||
+      newOffer.description === 'New offer description' ||
+      newOffer.price === 0 ||
+      !newOffer.location ||
+      newOffer.location === '' ||
+      newOffer.media?.some(m => !m.url || m.url === '/dummy.webp')
     ) {
-        setIsLoadingOfferSave(false);
-        setToast({ message: 'Please fill in all required fields (title, description, price, location, and valid media URLs) with non-default values.', type: 'error' });
-        return;
+      setIsLoadingOfferSave(false);
+      setToast({ message: 'Please fill in all required fields (title, description, price, location, and valid media URLs) with non-default values.', type: 'error' });
+      return;
     }
 
     setIsLoadingOfferSave(true);
@@ -623,18 +678,18 @@ const removeBankAccount = (index: number) => {
       return;
     }
     // Add notifications for loyalists
-await createNotificationsForLoyalists(
-  insertedOffer.id,
-  insertedOffer.title,
-  'offer',
-  'created'
-);
-     try {
-        await getUserInteraction({ recentPrice: newOffer.price, recentCurrency: newOffer.currency, recentCategory: newOffer.category, recentLocation: newOffer.location, recentTags: newOffer.tags || [] });
-      } catch (error) {
-         setToast({ message: 'A slight error occured.', type: 'error' });
+    await createNotificationsForLoyalists(
+      insertedOffer.id,
+      insertedOffer.title,
+      'offer',
+      'created'
+    );
+    try {
+      await getUserInteraction({ recentPrice: newOffer.price, recentCurrency: newOffer.currency, recentCategory: newOffer.category, recentLocation: newOffer.location, recentTags: newOffer.tags || [] });
+    } catch (error) {
+      setToast({ message: 'A slight error occured.', type: 'error' });
       console.log('Failed to update user interactions.', error);
-      }
+    }
     setIsLoadingOfferSave(false);
     setToast({ message: 'Offer has been saved successfully', type: 'success' });
     setVendor((prev) => prev ? { ...prev, offers: updatedVendorOffers } : null);
@@ -776,62 +831,62 @@ await createNotificationsForLoyalists(
     setMediaFiles((prev) => [...prev, null as unknown as File]);
   };
 
-// Handle file upload and validation
-const handleFileUpload = async (index: number, file: File) => {
-  const validImageTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
-  const validVideoTypes = ['video/mp4', 'video/webm', 'video/ogg'];
+  // Handle file upload and validation
+  const handleFileUpload = async (index: number, file: File) => {
+    const validImageTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
+    const validVideoTypes = ['video/mp4', 'video/webm', 'video/ogg'];
 
-  if (!validImageTypes.includes(file.type) && !validVideoTypes.includes(file.type)) {
-    setToast({ message: 'Only images (JPEG, PNG, JPG, WEBP) or videos (MP4, WEBM, OGG) are allowed.', type: 'error' });
-    return;
-  }
-
-  let processedFile = file;
-  let isTrimmed = false;
-
-  if (validVideoTypes.includes(file.type)) {
-    setIsProcessingVideo({ index, value: true });
-    try {
-      const video = document.createElement('video');
-      video.src = URL.createObjectURL(file);
-      await new Promise((resolve, reject) => {
-        video.onloadedmetadata = () => resolve(null);
-        video.onerror = () => reject(new Error('Error loading video metadata'));
-      });
-      const duration = video.duration;
-      URL.revokeObjectURL(video.src);
-
-      // Process video (convert to WebM and trim if needed)
-      processedFile = await processVideo(file);
-      if (duration > 15) {
-        isTrimmed = true;
-      }
-    } catch (error) {
-      setToast({
-        message: error instanceof Error ? `Error processing video: ${error.message}` : 'Error processing video.',
-        type: 'error',
-      });
-      setIsProcessingVideo({ index, value: false });
+    if (!validImageTypes.includes(file.type) && !validVideoTypes.includes(file.type)) {
+      setToast({ message: 'Only images (JPEG, PNG, JPG, WEBP) or videos (MP4, WEBM, OGG) are allowed.', type: 'error' });
       return;
-    } finally {
-      setIsProcessingVideo({ index, value: false });
     }
-  }
 
-  const objectUrl = URL.createObjectURL(processedFile);
-  setMediaPreviews((prev) => ({ ...prev, [index]: objectUrl }));
-  setMediaFiles((prev) => {
-    const newFiles = [...prev];
-    newFiles[index] = processedFile;
-    return newFiles;
-  });
-  updateMedia(index, 'url', objectUrl);
-  updateMedia(index, 'type', validVideoTypes.includes(file.type) ? 'video' : 'image');
+    let processedFile = file;
+    let isTrimmed = false;
 
-  if (isTrimmed) {
-    setToast({ message: 'Video trimmed to 15 seconds.', type: 'success' });
-  }
-};
+    if (validVideoTypes.includes(file.type)) {
+      setIsProcessingVideo({ index, value: true });
+      try {
+        const video = document.createElement('video');
+        video.src = URL.createObjectURL(file);
+        await new Promise((resolve, reject) => {
+          video.onloadedmetadata = () => resolve(null);
+          video.onerror = () => reject(new Error('Error loading video metadata'));
+        });
+        const duration = video.duration;
+        URL.revokeObjectURL(video.src);
+
+        // Process video (convert to WebM and trim if needed)
+        processedFile = await processVideo(file);
+        if (duration > 15) {
+          isTrimmed = true;
+        }
+      } catch (error) {
+        setToast({
+          message: error instanceof Error ? `Error processing video: ${error.message}` : 'Error processing video.',
+          type: 'error',
+        });
+        setIsProcessingVideo({ index, value: false });
+        return;
+      } finally {
+        setIsProcessingVideo({ index, value: false });
+      }
+    }
+
+    const objectUrl = URL.createObjectURL(processedFile);
+    setMediaPreviews((prev) => ({ ...prev, [index]: objectUrl }));
+    setMediaFiles((prev) => {
+      const newFiles = [...prev];
+      newFiles[index] = processedFile;
+      return newFiles;
+    });
+    updateMedia(index, 'url', objectUrl);
+    updateMedia(index, 'type', validVideoTypes.includes(file.type) ? 'video' : 'image');
+
+    if (isTrimmed) {
+      setToast({ message: 'Video trimmed to 15 seconds.', type: 'success' });
+    }
+  };
 
   // Handle banner upload and validation
   const handleBannerUpload = async (file: File) => {
@@ -859,6 +914,10 @@ const handleFileUpload = async (index: number, file: File) => {
       const sanitizedTitle = vendor.title.trim();
       if (sanitizedTitle.toLowerCase() === 'new') {
         setToast({ message: 'Title cannot be "new".', type: 'error' });
+        return;
+      }
+        if (sanitizedTitle.length<3) {
+        setToast({ message: 'Title must be at least 3 words.', type: 'error' });
         return;
       }
       const validTitleRegex = /^[a-zA-Z0-9 ']+$/;
@@ -916,9 +975,9 @@ const handleFileUpload = async (index: number, file: File) => {
   };
 
   if (!vendor) {
-    if(error) console.log(error);
+    if (error) console.log(error);
     return (
-     <ReturnableComponent/>
+      <ReturnableComponent />
     )
   }
 
@@ -964,16 +1023,19 @@ const handleFileUpload = async (index: number, file: File) => {
   return (
     <div className="min-h-screen w-full flex flex-col max-w-[1600px]" style={{ fontFamily: brandStyles.body, background: brandStyles.body_background, color: brandStyles.body_text }}>
       <ToastNote toast={toast} setToast={setToast} />
-      <nav className="px-5 sm:px-25 py-5 sticky top-0 z-20 border-b border-[#88888830] bg-[var(--white)]" style={{ background: brandStyles.topbar_background, color: brandStyles.topbar_text }}>
+      <nav className="px-5 sm:px-20 lg:px-40 py-5 sticky top-0 z-20 border-b border-[#88888830] bg-[var(--white)]" style={{ background: brandStyles.topbar_background, color: brandStyles.topbar_text }}>
         <div className="mx-auto flex items-center justify-between">
           <div className="flex items-center gap-4">
             <h1 className="text-2xl font-semibold" style={{ fontFamily: brandStyles.title, color: brandStyles.brandname_text }}>{vendor.title}</h1>
           </div>
           <div className="hidden sm:flex items-center gap-4">
+            {isVendor && <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
+              {vendor.visits} Visit{vendor.visits !== 1 ? 's' : ''}
+            </span>}
             <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
               {(vendor.loyalists ?? []).length} Loyalist{(vendor.loyalists ?? []).length !== 1 ? 's' : ''}
             </span>
-            <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
+            <span className="text-sm flex items-center gap-1" style={{ fontFamily: brandStyles.body }}>
               {vendor.ispremium ? <><IoIosPricetag className='text-[var(--accent)]' /> VIP</> : <><GrStatusGood /> Basic</>}
             </span>
             {!isVendor ? (
@@ -989,7 +1051,7 @@ const handleFileUpload = async (index: number, file: File) => {
               <button
                 onClick={() => setIsEditing(!isEditing)}
                 className="p-2 px-4 text-sm hover:opacity-80 transition font-medium cursor-pointer"
-                style={{ color: isEditing? brandStyles.topbar_text : brandStyles.button_text, background: isEditing ? 'transparent' : brandStyles.primary, fontFamily: brandStyles.action, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px`, border: isEditing? `1px solid ${brandStyles.accent}` : '0px' }}
+                style={{ color: isEditing ? brandStyles.topbar_text : brandStyles.button_text, background: isEditing ? 'transparent' : brandStyles.primary, fontFamily: brandStyles.action, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px`, border: isEditing ? `1px solid ${brandStyles.accent}` : '0px' }}
               >
                 {isEditing ? 'Close' : 'Customize'}
               </button>
@@ -1010,10 +1072,13 @@ const handleFileUpload = async (index: number, file: File) => {
         </div>
         {isMenuOpen && (
           <div className="sm:hidden mt-4 flex flex-col gap-4 p-4 bg-[#88888810] rounded-lg">
+            {isVendor && <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
+              {vendor.visits} Visit{vendor.visits !== 1 ? 's' : ''}
+            </span>}
             <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
               {(vendor.loyalists ?? []).length} Loyalist{(vendor.loyalists ?? []).length !== 1 ? 's' : ''}
             </span>
-            <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
+            <span className="text-sm flex items-center gap-1" style={{ fontFamily: brandStyles.body }}>
               {vendor.ispremium ? <><IoIosPricetag className='text-[var(--accent)]' /> VIP</> : <><GrStatusGood /> Basic</>}
             </span>
             {isVendor && isEditing && (
@@ -1025,7 +1090,7 @@ const handleFileUpload = async (index: number, file: File) => {
                 {isLoadingSave ? 'Saving..' : 'Save'}
               </button>
             )}
-             {!isVendor ? (
+            {!isVendor ? (
               <button
                 onClick={handlePatronize}
                 className="p-2 px-4 text-sm hover:opacity-80 transition font-medium w-full cursor-pointer flex items-center justify-center gap-2"
@@ -1038,7 +1103,7 @@ const handleFileUpload = async (index: number, file: File) => {
               <button
                 onClick={() => setIsEditing(!isEditing)}
                 className="p-2 px-4 text-sm hover:opacity-80 transition font-medium w-full cursor-pointer"
-                style={{ background: isEditing ? 'transparent' : brandStyles.primary, fontFamily: brandStyles.action,border: isEditing? `1px solid ${brandStyles.accent}` : '0px' , color: isEditing? brandStyles.topbar_text : brandStyles.button_text, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
+                style={{ background: isEditing ? 'transparent' : brandStyles.primary, fontFamily: brandStyles.action, border: isEditing ? `1px solid ${brandStyles.accent}` : '0px', color: isEditing ? brandStyles.topbar_text : brandStyles.button_text, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
               >
                 {isEditing ? 'Close' : 'Customize'}
               </button>
@@ -1051,7 +1116,7 @@ const handleFileUpload = async (index: number, file: File) => {
         <section style={{ background: brandStyles.hero_background }}>
           {vendor.hero?.layout === 'split' ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center md:py-12">
-              <div className="space-y-5 order-2 md:order-1 max-md:px-5 md:pl-25 max-md:flex max-md:flex-col max-md:items-center max-md:pb-5">
+              <div className="space-y-5 order-2 md:order-1 max-sm:px-5 sm:pl-20 lg:pl-40 max-md:flex max-md:flex-col max-md:items-center max-md:pb-5">
                 <h2 className="text-4xl font-bold max-md:text-center" style={{ fontFamily: brandStyles.heading, color: brandStyles.primary }}>{vendor.hero.title}</h2>
                 <p className="text-lg max-md:text-center max-w-lg" style={{ fontFamily: brandStyles.body }}>{vendor.hero.description}</p>
                 <Link
@@ -1087,33 +1152,33 @@ const handleFileUpload = async (index: number, file: File) => {
         </section>
 
         <section id='about' className="py-12 max-w-4xl w-full mx-auto px-5">
-         {vendor.about? formattedText(vendor.about, brandStyles.accent)
-         :
-          <>
-        <p className="font-semibold">Craft Your About Section</p>
-        <p className="mt-2">Add a description to showcase your brand! Use these simple formatting options:</p>
-        <ul className="list-disc list-inside text-left mt-2">
-          <li><strong>Bold</strong>: Wrap text with **, e.g., **bold text**</li>
-          <li><em>Italic</em>: Wrap text with *, e.g., *italic text*</li>
-          <li><u>Underline</u>: Wrap text with _, e.g., _underline text_</li>
-          <li><s>Strikethrough</s>: Wrap text with ~, e.g., ~strike text~</li>
-          <li>Links: Add URLs, e.g., https://example.com</li>
-          <li>Bullet lists: Start lines with -, e.g., - Item</li>
-          <li>Numbered lists: Start lines with 1., 2., etc., e.g., 1. Step</li>
-          <li>Alignment: Start with -center-, -left-, or -right- on a new line</li>
-          <li>Indent: Use spaces or tabs before lines for nested content</li>
-          <li>Headers: Use # for larger text, ## for 2x larger, ... , ... , ##### for largest, e.g., # Heading</li>
-        </ul>
-        <p className="mt-2">Example: -center-<br /># **Welcome** to our *brand*!<br />- Item 1<br />- Item 2</p>
-      </>
-         }
+          {vendor.about ? formattedText(vendor.about, brandStyles.accent)
+            :
+            <>
+              <p className="font-semibold">Craft Your About Section</p>
+              <p className="mt-2">Add a description to showcase your brand! Use these simple formatting options:</p>
+              <ul className="list-disc list-inside text-left mt-2">
+                <li><strong>Bold</strong>: Wrap text with **, e.g., **bold text**</li>
+                <li><em>Italic</em>: Wrap text with *, e.g., *italic text*</li>
+                <li><u>Underline</u>: Wrap text with _, e.g., _underline text_</li>
+                <li><s>Strikethrough</s>: Wrap text with ~, e.g., ~strike text~</li>
+                <li>Links: Add URLs, e.g., https://example.com</li>
+                <li>Bullet lists: Start lines with -, e.g., - Item</li>
+                <li>Numbered lists: Start lines with 1., 2., etc., e.g., 1. Step</li>
+                <li>Alignment: Start with -center-, -left-, or -right- on a new line</li>
+                <li>Indent: Use spaces or tabs before lines for nested content</li>
+                <li>Headers: Use # for larger text, ## for 2x larger, ... , ... , ##### for largest, e.g., # Heading</li>
+              </ul>
+              <p className="mt-2">Example: -center-<br /># **Welcome** to our *brand*!<br />- Item 1<br />- Item 2</p>
+            </>
+          }
         </section>
 
         {isVendor && isEditing && (
           <div className='h-[600px] max-sm:h-[400px] top-[50%] max-sm:top-[70%] border-2 border-[var(--dark)] transition-all w-full duration-300 ease-in-out left-[50%] fixed rounded-2xl overflow-y-auto max-w-[70%] z-10 flex justify-center max-sm:max-w-full bg-[var(--white)]' style={{ transform: 'translate(-50%, -50%)' }}>
             <CustomizeCard
               isChangesMade={isChangesMade}
-              setIsChangesMade={setIsChangesMade} 
+              setIsChangesMade={setIsChangesMade}
               vendor={vendor}
               setVendor={setVendor}
               brandStyles={brandStyles}
@@ -1125,8 +1190,8 @@ const handleFileUpload = async (index: number, file: File) => {
               updateSocialMedia={updateSocialMedia}
               removeSocialMedia={removeSocialMedia}
               addBankAccount={addBankAccount} // Add this
-      updateBankAccount={updateBankAccount} // Add this
-      removeBankAccount={removeBankAccount} // Add this
+              updateBankAccount={updateBankAccount} // Add this
+              removeBankAccount={removeBankAccount} // Add this
               handleBannerUpload={handleBannerUpload}
               selectedThemeName={selectedThemeName}
               setSelectedThemeName={setSelectedThemeName}
@@ -1136,8 +1201,8 @@ const handleFileUpload = async (index: number, file: File) => {
           </div>
         )}
 
-         <section id='offers' className="py-12 px-5 sm:px-25">
-           {!isEditing && !isCreatingOffer && <div className="flex gap-4 mb-8 w-full mx-auto sticky z-1 top-20">
+        <section id='offers' className="py-12 px-5 sm:px-20 lg:px-40">
+          {!isEditing && !isCreatingOffer && <div className="flex gap-4 mb-8 w-full mx-auto flex-wrap sticky z-1 top-20">
             <input
               type="text"
               id="search-bar"
@@ -1167,7 +1232,7 @@ const handleFileUpload = async (index: number, file: File) => {
               mediaPreviews={mediaPreviews}
               handleFileUpload={handleFileUpload}
               removeMedia={removeMedia}
-              addMedia={addMedia} 
+              addMedia={addMedia}
               saveNewOffer={saveNewOffer}
               isProcessingVideo={isProcessingVideo}
               cancelCreateOffer={cancelCreateOffer}
@@ -1175,28 +1240,28 @@ const handleFileUpload = async (index: number, file: File) => {
             />
           )}
 
-        {!isCreatingOffer && <OfferList
-  offers={filteredOffers}
-  isLoading={isLoading}
-  deleteOffer={deleteOffer}
-  brandStyles={brandStyles}
-  vendor={vendor}
-/>}
+          {!isCreatingOffer && <OfferList
+            offers={filteredOffers}
+            isLoading={isLoading}
+            deleteOffer={deleteOffer}
+            brandStyles={brandStyles}
+            vendor={vendor}
+          />}
         </section>
       </main>
 
-        <footer className="py-12 pb-20 px-5 sm:px-25" style={{ background: brandStyles.topbar_background || '#1a1a1a', color: brandStyles.topbar_text || '#ffffff' }}>
+      <footer className="py-12 pb-20 px-5 sm:px-20 lg:px-40" style={{ background: brandStyles.topbar_background || '#1a1a1a', color: brandStyles.topbar_text || '#ffffff' }}>
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className='flex flex-col gap-5'>
-          <div>
-            <h3 className="text-xl font-bold mb-4">Contact</h3>
-            <p className="text-sm" style={{ fontFamily: brandStyles.body }}>Email: <a href={`mailto:${vendor.footer?.email}`} className="hover:underline">{vendor.footer?.email}</a></p>
-            <p className="text-sm" style={{ fontFamily: brandStyles.body }}>Phone: <a href={`tel:${vendor.footer?.phone}`} className="hover:underline">{vendor.footer?.phone}</a></p>
-          </div>
             <div>
-            <h3 className="text-xl font-bold mb-4">{vendor.title}</h3>
-            <p className="text-sm" style={{ fontFamily: brandStyles.body }}>© {moment(vendor.createdat).format('MMMM D, YYYY')}</p>
-          </div>
+              <h3 className="text-xl font-bold mb-4">Contact</h3>
+              <p className="text-sm" style={{ fontFamily: brandStyles.body }}>Email: <a href={`mailto:${vendor.footer?.email}`} className="hover:underline">{vendor.footer?.email}</a></p>
+              <p className="text-sm" style={{ fontFamily: brandStyles.body }}>Phone: <a href={`tel:${vendor.footer?.phone}`} className="hover:underline">{vendor.footer?.phone}</a></p>
+            </div>
+            <div>
+              <h3 className="text-xl font-bold mb-4">{vendor.title}</h3>
+              <p className="text-sm" style={{ fontFamily: brandStyles.body }}>© {moment(vendor.createdat).format('MMMM D, YYYY')}</p>
+            </div>
           </div>
           <div>
             <h3 className="text-xl font-bold mb-4">Follow Us</h3>
@@ -1209,26 +1274,26 @@ const handleFileUpload = async (index: number, file: File) => {
             </div>
           </div>
           <div>
-           <h3 className="text-xl font-bold mb-4">Bank Accounts</h3>
-      <div className="flex items-center gap-2 flex-wrap shadow-lg p-3" style={{border: `1px solid ${brandStyles.secondary}`, borderRadius: `${vendor.hero?.buttonStyle}px`}}>
-        {(vendor.footer?.bankAccounts?? []).map((account: z.infer<typeof BankAccountSchema>, index: number) => {
-          const bankImage = getBankImage(account.bank);
-          return (
-            <div key={index} className="flex items-center gap-2 text-sm rounded-xl w-fit" style={{ fontFamily: brandStyles.body }}>
-              {bankImage.includes('/banks/') ? (
-                <Image src={bankImage} alt={account.bank} width={100} height={100} className="w-10 h-10 object-contain" />
-              ) : (
-                <span className='font-semibold'>{account.bank}</span>
+            <h3 className="text-xl font-bold mb-4">Bank Accounts</h3>
+            <div className="flex items-center gap-2 flex-wrap shadow-lg p-3" style={{ border: `1px solid ${brandStyles.secondary}`, borderRadius: `${vendor.hero?.buttonStyle}px` }}>
+              {(vendor.footer?.bankAccounts ?? []).map((account: z.infer<typeof BankAccountSchema>, index: number) => {
+                const bankImage = getBankImage(account.bank);
+                return (
+                  <div key={index} className="flex items-center gap-2 text-sm rounded-xl w-fit" style={{ fontFamily: brandStyles.body }}>
+                    {bankImage.includes('/banks/') ? (
+                      <Image src={bankImage} alt={account.bank} width={100} height={100} className="w-10 h-10 object-contain" />
+                    ) : (
+                      <span className='font-semibold'>{account.bank}</span>
+                    )}
+                    <span>- <i style={{ color: brandStyles.topbar_text }}>{account.name}</i> ({account.number})</span>
+                  </div>
+                );
+              })}
+              {(vendor.footer?.bankAccounts ?? []).length === 0 && (
+                <p className="text-sm" style={{ fontFamily: brandStyles.body }}>No bank accounts added.</p>
               )}
-              <span>- <i style={{color: brandStyles.topbar_text}}>{account.name}</i> ({account.number})</span>
             </div>
-          );
-        })}
-        {(vendor.footer?.bankAccounts ?? []).length === 0 && (
-          <p className="text-sm" style={{ fontFamily: brandStyles.body }}>No bank accounts added.</p>
-        )}
-      </div>
-      </div>
+          </div>
         </div>
       </footer>
       <Confirm

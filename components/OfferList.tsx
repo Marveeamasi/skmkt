@@ -45,7 +45,7 @@ const GridCard = ({ offer, deleteOffer, brandStyles, vendor }: { offer: Offer; d
 
   return (
   <div className={`w-full overflow-hidden ${vendor.offerhover?? 'bend'}`}
-   style={{ background: brandStyles.secondary, borderRadius: `${vendor.hero?.buttonStyle}px` }}
+   style={{ background: vendor.offerhover!=='highlight'? brandStyles.secondary :'', border: vendor.offerhover!=='highlight'? '0px' : `1px solid ${brandStyles.secondary}`, borderRadius: `${vendor.hero?.buttonStyle}px` }}
   >
     {offer.media?.[0]?.type === 'video' ? (
       <video src={offer.media[0].url} autoPlay loop className="h-40 w-full object-cover z-0" style={{ borderTopLeftRadius: `${vendor.hero?.buttonStyle}px`, borderTopRightRadius: `${vendor.hero?.buttonStyle}px` }} />
@@ -61,11 +61,11 @@ const GridCard = ({ offer, deleteOffer, brandStyles, vendor }: { offer: Offer; d
       />
     )}
     <div className="p-3">
-      <Link href={`/offer/${offer.id}`} className="text-sm truncate font-bold group" style={{ color: brandStyles.body_text }}>
+      <Link href={`/offer/${offer.id}`} className="text-sm truncate font-semibold group" style={{ color: brandStyles.body_text }}>
         {offer.title ?? 'Untitled'}
       </Link>
       <div className="flex items-center gap-1 flex-wrap">
-        <p className="text-xs font-bold flex items-center gap-1" style={{ color: brandStyles.accent }}>
+        <p className="text-xs font-semibold flex items-center gap-1" style={{ color: brandStyles.accent }}>
           <span className="rounded-3xl px-1" style={{ background: brandStyles.body_background }}>
             {getCurrencySymbol(offer.currency ?? 'NGN')} {formatNumber(offer.price ?? 0)}
           </span>
@@ -99,7 +99,7 @@ const ListSkeleton = ({ brandStyles }: { brandStyles: BrandStyle }) => (
 );
 
 const ListCard = ({ offer, deleteOffer, brandStyles, vendor }: { offer: Offer; deleteOffer: (offerId: string | null) => void; brandStyles: BrandStyle; vendor: User }) => (
-  <div className={`w-full overflow-hidden ${vendor.offerhover?? 'bend'}`} style={{ background: brandStyles.secondary, borderRadius: `${vendor.hero?.buttonStyle}px` }}>
+  <div className={`w-full overflow-hidden ${vendor.offerhover?? 'bend'}`} style={{  background: vendor.offerhover!=='highlight'? brandStyles.secondary :'', border: vendor.offerhover!=='highlight'? '0px' : `1px solid ${brandStyles.secondary}`, borderRadius: `${vendor.hero?.buttonStyle}px` }}>
     <div className="flex items-center p-3">
       {offer.media?.[0]?.type === 'video' ? (
         <video src={offer.media[0].url} autoPlay loop className="h-[50px] w-[50px] object-cover rounded" />
@@ -114,11 +114,11 @@ const ListCard = ({ offer, deleteOffer, brandStyles, vendor }: { offer: Offer; d
         />
       )}
       <div className="ml-3 flex-1">
-        <Link href={`/offer/${offer.id}`} className="text-sm truncate font-bold group" style={{ color: brandStyles.body_text }}>
+        <Link href={`/offer/${offer.id}`} className="text-sm truncate font-semibold group" style={{ color: brandStyles.body_text }}>
           {offer.title ?? 'Untitled'}
         </Link>
         <div className="flex items-center gap-1 flex-wrap">
-          <p className="text-xs font-bold flex items-center gap-1" style={{ color: brandStyles.accent }}>
+          <p className="text-xs font-semibold flex items-center gap-1" style={{ color: brandStyles.accent }}>
             <span className="rounded-3xl px-1" style={{ background: brandStyles.body_background }}>
               {getCurrencySymbol(offer.currency ?? 'NGN')} {formatNumber(offer.price ?? 0)}
             </span>
@@ -189,7 +189,7 @@ const MasonryCard = ({ offer, deleteOffer, brandStyles, vendor }: { offer: Offer
     )}
     {isShow && 
       <>
-          <Link href={`/offer/${offer.id}`} className="rounded-3xl px-1 absolute" style={{ background: brandStyles.body_background }}>
+          <Link href={`/offer/${offer.id}`} className="rounded-3xl px-1 absolute" style={{ background: brandStyles.primary, color: brandStyles.button_text }}>
             {getCurrencySymbol(offer.currency ?? 'NGN')} {formatNumber(offer.price ?? 0)}
           </Link>
         <IoIosRemoveCircleOutline onClick={() => deleteOffer(offer.id)} className="text-2xl cursor-pointer absolute top-1 left-1" style={{ color: brandStyles.accent, background: brandStyles.body_background, borderRadius: '50%' }} />
@@ -236,12 +236,12 @@ const TableCard = ({ offer, deleteOffer, brandStyles, vendor }: { offer: Offer; 
       )}
     </td>
     <td className="p-3">
-      <Link href={`/offer/${offer.id}`} className="text-sm font-bold group" style={{ color: brandStyles.body_text }}>
+      <Link href={`/offer/${offer.id}`} className="text-sm font-semibold group" style={{ color: brandStyles.body_text }}>
         {offer.title ?? 'Untitled'}
       </Link>
     </td>
     <td className="p-3">
-      <p className="text-xs font-bold" style={{ color: brandStyles.accent }}>
+      <p className="text-xs font-semibold" style={{ color: brandStyles.accent }}>
         <span className="rounded-3xl px-1" style={{ background: brandStyles.body_background }}>
           {getCurrencySymbol(offer.currency ?? 'NGN')} {formatNumber(offer.price ?? 0)}
         </span>
@@ -331,11 +331,11 @@ export const OfferList = ({
           <table className="w-full border-collapse">
             <thead>
               <tr className="border-b" style={{ background: brandStyles.secondary, borderColor: `${brandStyles.primary}20` }}>
-                <th className="p-3 text-left text-sm font-bold" style={{ color: brandStyles.body_text }}>Media</th>
-                <th className="p-3 text-left text-sm font-bold" style={{ color: brandStyles.body_text }}>Title</th>
-                <th className="p-3 text-left text-sm font-bold" style={{ color: brandStyles.body_text }}>Price</th>
-                <th className="p-3 text-left text-sm font-bold" style={{ color: brandStyles.body_text }}>Category</th>
-                <th className="p-3 text-left text-sm font-bold" style={{ color: brandStyles.body_text }}>Location</th>
+                <th className="p-3 text-left text-sm font-semibold" style={{ color: brandStyles.body_text }}>Media</th>
+                <th className="p-3 text-left text-sm font-semibold" style={{ color: brandStyles.body_text }}>Title</th>
+                <th className="p-3 text-left text-sm font-semibold" style={{ color: brandStyles.body_text }}>Price</th>
+                <th className="p-3 text-left text-sm font-semibold" style={{ color: brandStyles.body_text }}>Category</th>
+                <th className="p-3 text-left text-sm font-semibold" style={{ color: brandStyles.body_text }}>Location</th>
               </tr>
             </thead>
             <tbody>

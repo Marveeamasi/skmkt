@@ -152,7 +152,7 @@ const Showcase = ({ isOnline, setToast }: { isOnline: boolean; setToast: (toast:
       const { data, error } = await supabase
         .from("users")
         .select(
-          "id, email, title, banner, fonts, colors, about, otp, sub, subbed, loyalists, offers, ispremium, country, createdat, updatedat, hero, footer, offerhover, offerdisplay"
+          "id, email, title, banner, fonts, colors, about, otp, sub, subbed, loyalists, visits, offers, ispremium, country, createdat, updatedat, hero, footer, offerhover, offerdisplay"
         )
         .eq("ispremium", true)
         .limit(200);

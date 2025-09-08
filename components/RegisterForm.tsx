@@ -22,7 +22,7 @@ interface FieldErrors {
 }
 
 const RegisterSchema = z.object({
-  email: z.string().email('Invalid email address'),
+  email: z.email('Invalid email address'),
   password: z.string().min(8, 'Password must be at least 8 characters'),
   country: z.string().min(1, 'Please select a country').refine((val) => val !== 'country', 'Please select a valid country'),
 });
@@ -302,6 +302,11 @@ export default function RegisterForm() {
     validateField(field, value);
   };
 
+    // Generate 6-digit OTP
+  const generateOtp = () => {
+    return Math.floor(100000 + Math.random() * 900000).toString();
+  };
+
   // Handle registration
   const handleRegister = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -327,6 +332,8 @@ export default function RegisterForm() {
         throw { type: 'error', message: authError?.message || 'Registration failed' } as KnownError;
       }
 
+      const otp = generateOtp();
+
       // Insert user into users table
       setCurrentStep('Setting up DB...');
       const { error: userError } = await supabase.from('users').insert({
@@ -342,7 +349,7 @@ export default function RegisterForm() {
       }
 
       // Insert welcome notification
-      setCurrentStep('Adding notification...');
+      setCurrentStep('A moment...');
       const { error: notificationError } = await supabase.from('notifications').insert({
         userid: authData.user.id,
         type: 'welcome',
@@ -375,6 +382,16 @@ Welcome aboard — people are already looking. Let’s get your first listing li
        console.log(notificationError, { context: 'RegisterForm', action: 'insert_notification' });
       }
 
+      setCurrentStep('A moment...');
+      const { error: updateError } = await supabase
+        .from('users')
+        .update({ otp, updatedat: new Date().toISOString() })
+        .eq('id', authData.user.id);
+
+      if (updateError) {
+        throw { type: 'error', message: 'Failed to store OTP' } as KnownError;
+      }
+
       // Send welcome email via API route
       setCurrentStep('Sending email...');
       const emailResponse = await fetch('/api/send-email', {
@@ -384,13 +401,7 @@ Welcome aboard — people are already looking. Let’s get your first listing li
   to: email,
   subject: '🎉 Welcome to Skwermkt — Where Your Brand Finally Belongs!',
   text: `Hi ${email.split('@')[0]}! 
-You’ve just unlocked Skwermkt — the place where your needs get solved and your offers get seen. 
-
-✨ Create your free brand page at skmkt.com/you-brand-name  
-📢 Post offers that reach loyal customers  
-🛒 Share your needs and let the market come to you  
-
-Your journey starts today. Let’s build something amazing together.  
+Welcome to SkwerMkt! Your OTP for verifying your email is ${otp}. Please visit ${process.env.NEXT_PUBLIC_APP_URL}/verify-email?to=${email} to enter this OTP and verify your email. If you didn't register, please ignore this email. 
 
 — The Skwermkt Team`,
   html: `
@@ -409,9 +420,9 @@ Your journey starts today. Let’s build something amazing together.
         <li>🛒 Share your needs & let brands come to you</li>
       </ul>
     </p>
-    <p style="font-size: 16px; line-height: 1.6; margin-top: 20px;">
-      This is where your journey begins — we’re thrilled to have you with us 🚀
-    </p>
+    <p>Your OTP for verifying your email is <strong>${otp}</strong>.</p>
+        <p>Please <a href="${process.env.NEXT_PUBLIC_APP_URL}/verify-email?to=${email}">click here</a> to enter this OTP and complete your registration.</p>
+        <p>If you didn't register, please ignore this email.</p>
     <p style="margin-top: 24px;">— The Skwermkt Team</p>
   </div>
   `
@@ -426,13 +437,13 @@ Your journey starts today. Let’s build something amazing together.
       setCurrentStep('Redirecting...');
       setMessage({
         type: 'success',
-        message: 'Registration successful! Redirecting to login...',
+        message: 'Registration successful! You are already there, just visit your mail to verify email account...',
       });
 
       // Redirect to login after 2 seconds
       setTimeout(() => {
         router.push('/login');
-      }, 2000);
+      }, 5000);
     } catch (error: unknown) {
       console.log(error, { context: 'RegisterForm', email, country });
       const allowedTypes: MessageType[] = ['success', 'error', 'warning'];

@@ -285,6 +285,14 @@ textarea {
               0 10px 15px -5px rgba(0, 0, 0, 0.1);
 }
 
+.highlight {
+  transition: all 0.2s ease-in-out;
+}
+
+.highlight:hover {
+  background: #88888820;
+}
+
 .tilt {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }

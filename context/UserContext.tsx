@@ -34,6 +34,7 @@ export interface CurrentUser {
   offerhover?: string;
   sub?: string;
   subbed?: boolean;
+  visits?: number;
 }
 
 interface UserContextType {

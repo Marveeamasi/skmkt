@@ -117,6 +117,7 @@ export interface User {
   footer: z.infer<typeof FooterSchema> | null;
   offerdisplay: string | null;
   offerhover: string | null;
+  visits: number | null;
 }
 
 export interface Offer {
@@ -329,14 +330,14 @@ export const themes = [
     colors: {
       primary: '#1d3e87',
       accent: '#48737a',
-      secondary: '#ededed',
-      topbar_background: '#020303',
+      secondary: '#c7c7c7',
+      topbar_background: '#2e2f33',
       topbar_text: '#ffffff',
-      body_background: '#020303',
-      body_text: '#ffffff',
-      hero_background: '#000000',
-      hero_text: '#ffffff',
-      brandname_text: '#48737a',
+      body_background: '#ffffff',
+      body_text: '#000000',
+      hero_background: '#f2f2f2',
+      hero_text: '#1d3e87',
+      brandname_text: '#ffffff',
       button_text: '#FFFFFF',
     },
     fonts: { title: 'caveat', heading: 'montserrat', body: 'inter', action: 'poppins' },
@@ -383,19 +384,19 @@ export const themes = [
   {
     name: 'Vibrant',
     colors: {
-      primary: '#F97316',
-      accent: '#FACC15',
-      secondary: '#515a6c',
-      topbar_background: '#020203',
+      primary: '#Ff7b00',
+      accent: '#ffffff',
+      secondary: '#0a0a0a',
+      topbar_background: '#010101',
       topbar_text: '#FFFFFF',
-      body_background: '#020203',
+      body_background: '#010101',
       body_text: '#F9FAFB',
-      hero_background: '#1E293B',
+      hero_background: '#010101',
       hero_text: '#FFFFFF',
       brandname_text: '#F97316',
       button_text: '#FFFFFF',
     },
-    fonts: { title: 'bungee', heading: 'poppins', body: 'lexend', action: 'lexend' },
+    fonts: { title: 'bubbles', heading: 'poppins', body: 'lexend', action: 'lexend' },
     hero: {
       layout: 'split',
       title: 'Unleash Your Creativity',
