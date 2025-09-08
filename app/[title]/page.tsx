@@ -360,7 +360,7 @@ export default function BrandPage() {
     if (error) {
       setIsLoadingPatronize(false);
       setVendor((prev: User | null) => prev ? { ...prev, loyalists: prevLoyalists } : null);
-      setToast({ message: 'Patronization did not work, please try again' + normalizedTitle, type: 'success' })
+      setToast({ message: 'Following failed, please try again' + normalizedTitle, type: 'success' })
       console.error(error);
     } else {
       setIsLoadingPatronize(false);
@@ -1044,7 +1044,7 @@ export default function BrandPage() {
                 className="p-2 px-4 text-sm hover:opacity-80 transition font-medium cursor-pointer flex items-center justify-center gap-2"
                 style={{ color: isEditing ? brandStyles.topbar_text : brandStyles.button_text, background: (vendor.loyalists ?? []).includes(currentUserId ?? '') ? '#88888820' : brandStyles.primary, fontFamily: brandStyles.action, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
               >
-                {(vendor.loyalists ?? []).includes(currentUserId ?? '') ? 'Unpatronize' : 'Patronize'}
+                {(vendor.loyalists ?? []).includes(currentUserId ?? '') ? 'Unfollow' : 'Follow'}
                 {isLoadingPatronize && '..'}
               </button>
             ) : (
@@ -1096,7 +1096,7 @@ export default function BrandPage() {
                 className="p-2 px-4 text-sm hover:opacity-80 transition font-medium w-full cursor-pointer flex items-center justify-center gap-2"
                 style={{ background: (vendor.loyalists ?? []).includes(currentUserId ?? '') ? '#88888820' : brandStyles.primary, color: isEditing ? brandStyles.topbar_text : brandStyles.button_text, fontFamily: brandStyles.action, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
               >
-                {(vendor.loyalists ?? []).includes(currentUserId ?? '') ? 'Unpatronize' : 'Patronize'}
+                {(vendor.loyalists ?? []).includes(currentUserId ?? '') ? 'Unfollow' : 'Follow'}
                 {isLoadingPatronize && '..'}
               </button>
             ) : (
