@@ -353,9 +353,8 @@ export default function RegisterForm() {
       const { error: notificationError } = await supabase.from('notifications').insert({
         userid: authData.user.id,
         type: 'welcome',
-        message: `
-        -left-
-Welcome to Skwermkt — finally, a platform built for sellers, creators and everyone who wants to be found.
+        message:
+`Welcome to Skwermkt — finally, a platform built for sellers, creators and everyone who wants to be found.
 
 You now have a free website at skmkt.com/your-brandname that makes you look professional in seconds:
 
