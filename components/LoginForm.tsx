@@ -58,7 +58,7 @@ export default function LoginForm() {
   const [touchedFields, setTouchedFields] = useState<{ [key: string]: boolean }>({ email: false, password: false });
   const [currentStep, setCurrentStep] = useState<string>('Login');
   const router = useRouter();
-  const { user, login } = useUser();
+  const { login } = useUser();
   const searchParams = useSearchParams();
 
   const queryEntries = Array.from(searchParams.entries());
@@ -72,7 +72,6 @@ export default function LoginForm() {
       const decodedEmail = decodeURIComponent(emailFromQuery);
       setEmail(decodedEmail);
       setTouchedFields((prev) => ({ ...prev, email: true }));
-      validateField('email', decodedEmail);
     }
   }, [searchParams]);
 

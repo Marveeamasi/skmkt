@@ -78,7 +78,6 @@ export default function VerifyEmailForm() {
       const decodedEmail = decodeURIComponent(emailFromQuery);
       setEmail(decodedEmail);
       setTouchedFields((prev) => ({ ...prev, email: true }));
-      validateField('email', decodedEmail);
     }
   }, [searchParams]);
 
