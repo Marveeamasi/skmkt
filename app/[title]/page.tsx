@@ -1072,6 +1072,7 @@ export default function BrandPage() {
         </div>
         {isMenuOpen && (
           <div className="sm:hidden mt-4 flex flex-col gap-4 p-4 bg-[#88888810] rounded-lg">
+            <div className="flex gap-5 flex-wrap items-center">
             {isVendor && <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
               {vendor.visits} Visit{vendor.visits !== 1 ? 's' : ''}
             </span>}
@@ -1081,6 +1082,7 @@ export default function BrandPage() {
             <span className="text-sm flex items-center gap-1" style={{ fontFamily: brandStyles.body }}>
               {vendor.ispremium ? <><IoIosPricetag className='text-[var(--accent)]' /> VIP</> : <><GrStatusGood /> Basic</>}
             </span>
+              </div>
             {isVendor && isEditing && (
               <button
                 onClick={handleSave}

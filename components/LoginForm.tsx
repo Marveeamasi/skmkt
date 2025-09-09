@@ -180,8 +180,10 @@ export default function LoginForm() {
 
       // Redirect to dashboard after 2 seconds
      setTimeout(() => {
-        if (redirectKey || redirectValue && redirectKey !== "to") {
+        if (redirectKey || redirectValue || redirectKey !== "to") {
           router.push(`/${redirectKey}${redirectValue && `/${encodeURIComponent(redirectValue)}`}`);
+        } else if(redirectKey === "to"){
+          router.push('/');
         } else {
           router.push('/');
         }
@@ -302,7 +304,7 @@ export default function LoginForm() {
                 </h3>
                 <p className="text-sm text-[var(--black)]">{message.message}</p>
                 <Link
-                  href={`/${redirectKey}${redirectValue && `/${redirectValue}`}`}
+                  href={redirectKey==='to'? '/':`/${redirectKey}${redirectValue && `/${redirectValue}`}`}
                   className="mt-2 inline-block text-sm text-[var(--primary)] hover:underline"
                 >
                   Go to {redirectKey?? 'Market Updates'}

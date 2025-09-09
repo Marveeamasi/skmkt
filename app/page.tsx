@@ -263,7 +263,7 @@ const Showcase = ({ isOnline, setToast }: { isOnline: boolean; setToast: (toast:
       ) : premiumItems.length > 0 ? (
         <div className="relative w-full">
           {/* Scrollable container */}
-          <div ref={scrollRef} className="flex overflow-x-hidden space-x-2 scrollbar-hide scroll-smooth">
+          <div ref={scrollRef} className="flex overflow-x-hidden max-sm:overflow-x-auto space-x-2 scrollbar-hide scroll-smooth">
             {premiumItems.map((item) => (
               <div key={item.id} className="inline-block px-2 max-sm:px-1 flex-shrink-0">
                 <ShowcaseCard item={item} />
