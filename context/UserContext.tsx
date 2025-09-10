@@ -2,8 +2,6 @@
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { supabase } from '@/lib/supabase';
-import { uploadMedia } from '@/utils/fileUpload';
-import { MediaSchema } from '@/types';
 
 // Define User type based on Supabase users table
 export interface CurrentUser {
@@ -92,21 +90,6 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       if (!user) throw new Error('No user logged in');
 
       const updatedFields: Partial<CurrentUser> = { ...updates };
-
-      // Handle banner upload if file provided
-      if (updates.banner instanceof File) {
-        const bannerUrl = await uploadMedia(updates.banner);
-        const bannerMedia = MediaSchema.parse({ type: 'image', url: bannerUrl });
-        updatedFields.banner = bannerMedia;
-      } else if (
-        typeof updates.banner === 'object' &&
-        updates.banner?.file instanceof File
-      ) {
-        // If banner is an object containing a file
-        const bannerUrl = await uploadMedia(updates.banner.file);
-        const bannerMedia = MediaSchema.parse({ type: 'image', url: bannerUrl });
-        updatedFields.banner = bannerMedia;
-      }
 
       // Update in Supabase
       const { data, error } = await supabase

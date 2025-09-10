@@ -13,7 +13,6 @@ import CustomizeCard from '@/components/CustomizeCard';
 import OffersEditCard from '@/components/OffersEditCard';
 import { useSupabaseQuery } from '@/hooks/useSupabaseQuery';
 import { supabase } from '@/lib/supabase';
-import { removeMediaFromStorage, uploadMedia } from '@/utils/fileUpload';
 import { CurrentUser, useUser } from '@/context/UserContext';
 import Confirm from '@/components/Confirm';
 import ToastNote from '@/components/ToastNote';
@@ -631,9 +630,24 @@ export default function BrandPage() {
     const uploadedMedia = await Promise.all(
       newOffer.media?.map(async (m, i) => {
         if (mediaFiles[i]) {
-          const url = await uploadMedia(mediaFiles[i]);
-          return { type: m.type as 'image' | 'video', url };
+        const formData = new FormData();
+        formData.append('file', mediaFiles[i]);
+        try {
+          const response = await fetch('/api/upload', {
+            method: 'POST',
+            body: formData,
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.error || 'Failed to upload media');
+          }
+          return { type: m.type as 'image' | 'video', url: data.url };
+        } catch (error) {
+          console.error('Media upload error:', error);
+          setToast({ message: `Failed to upload media: ${(error as Error).message}`, type: 'error' });
+          throw error; // Stop execution if upload fails
         }
+      }
         return { ...m, type: m.type as 'image' | 'video' };
       }) ?? []
     );
@@ -737,11 +751,19 @@ export default function BrandPage() {
           offer.media.map(async (media: Media) => {
             if (media.url && media.url !== '/dummy.webp') {
               try {
-                await removeMediaFromStorage(media.url);
-              } catch (error) {
-                console.error('Error removing media:', error);
-                // Continue with deletion even if a media file fails to delete
+              const response = await fetch('/api/upload', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: media.url }),
+              });
+              const data = await response.json();
+              if (!response.ok) {
+                throw new Error(data.error || 'Failed to delete media');
               }
+            } catch (error) {
+              console.error('Error removing media:', error);
+              // Continue with deletion even if a media file fails to delete
+            }
             }
           })
         );
@@ -951,8 +973,23 @@ export default function BrandPage() {
         offerhover: vendor?.offerhover ?? undefined,
       };
       if (bannerFile) {
-        const uploadedUrl = await uploadMedia(bannerFile);
-        updates.banner = { type: 'image' as const, url: uploadedUrl };
+        const formData = new FormData();
+      formData.append('file', bannerFile);
+      try {
+        const response = await fetch('/api/upload', {
+          method: 'POST',
+          body: formData,
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || 'Failed to upload banner');
+        }
+        updates.banner = { type: 'image' as const, url: data.url };
+      } catch (error) {
+        console.error('Banner upload error:', error);
+        setToast({ message: `Failed to upload banner: ${(error as Error).message}`, type: 'error' });
+        return;
+      }
       } else if (vendor?.banner) {
         updates.banner = vendor.banner ?? undefined; // Convert null to undefined
       }

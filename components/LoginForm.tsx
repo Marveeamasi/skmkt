@@ -233,7 +233,7 @@ export default function LoginForm() {
           className="text-2xl font-bold text-center mb-6 flex w-full items-center justify-center"
         >
           <div className="flex max-sm:justify-center items-center">
-            <Image width={50} height={50} className="w-7 h-auto" src="/logo.webp" alt="logo" />
+            <Image width={50} height={50} className="w-7 h-auto" src="/logo.svg" alt="logo" />
           </div> Login to Skwermkt
         </h2>
         <form onSubmit={handleLogin} className="space-y-4">

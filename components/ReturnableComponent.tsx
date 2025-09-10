@@ -43,7 +43,7 @@ export default function ReturnableComponent() {
       <div className="text-center p-8 max-w-lg bg-[var(--white)] rounded-xl shadow-md">
         <div className="relative w-16 h-16 mx-auto mb-6">
           <Image
-            src="/logo.webp"
+            src="/logo.svg"
             alt="Loading"
             width={64}
             height={64}

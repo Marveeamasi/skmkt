@@ -38,7 +38,7 @@ export default function Loader() {
         {/* Loading Animation */}
         <div className="relative w-16 h-16 mx-auto mb-6">
           <Image
-            src="/logo.webp" // Replace with your preferred spinner SVG or animation
+            src="/logo.svg" // Replace with your preferred spinner SVG or animation
             alt="Loading"
             width={64}
             height={64}

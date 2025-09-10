@@ -11,7 +11,6 @@ import moment from 'moment';
 import { supabase } from '@/lib/supabase';
 import { useSupabaseQuery } from '@/hooks/useSupabaseQuery';
 import { useUser } from '@/context/UserContext';
-import { removeMediaFromStorage, uploadMedia } from '@/utils/fileUpload';
 import ToastNote from '@/components/ToastNote';
 import { emailToName, formatNumber, truncateText } from '@/utils/charFormatter';
 import LogoutBtn from '@/components/LogoutBtn';
@@ -586,18 +585,18 @@ export default function OfferPage() {
         .insert([notification]);
       if (notificationError) throw notificationError;
 
-if (isRecipientOnline === false) {
-  const { data: recipientData, error: recipientError } = await supabase
-    .from('users')
-    .select('email')
-    .eq('id', newMessage.receiverid)
-    .single();
-  if (recipientError) {
-    throw recipientError;
-  }
+      if (isRecipientOnline === false) {
+        const { data: recipientData, error: recipientError } = await supabase
+          .from('users')
+          .select('email')
+          .eq('id', newMessage.receiverid)
+          .single();
+        if (recipientError) {
+          throw recipientError;
+        }
 
-  const emailText = `You have a new message from ${emailToName(user?.email || 'Someone')} regarding the offer "${offer.title}": "${contentToSend}". View it at ${process.env.NEXT_PUBLIC_APP_URL}/notifications.`;
-  const emailHtml = `
+        const emailText = `You have a new message from ${emailToName(user?.email || 'Someone')} regarding the offer "${offer.title}": "${contentToSend}". View it at ${process.env.NEXT_PUBLIC_APP_URL}/notifications.`;
+        const emailHtml = `
     <div style="font-family: Arial, sans-serif; padding: 20px;">
       <h1>New Message Notification</h1>
       <p>You have a new message from <strong>${emailToName(user?.email || 'Someone')}</strong> regarding the offer "<strong>${offer.title}</strong>":</p>
@@ -611,22 +610,22 @@ if (isRecipientOnline === false) {
     </div>
   `;
 
-  try {
-    await fetch('/api/send-email', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        to: recipientData.email,
-        subject: `New Message Regarding Offer: ${offer.title}`,
-        text: emailText,
-        html: emailHtml,
-      }),
-    });
-  } catch (emailError) {
-    console.log(emailError);
-    setToast({ message: 'Message sent, but user is offline.', type: 'info' });
-  }
-}
+        try {
+          await fetch('/api/send-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              to: recipientData.email,
+              subject: `New Message Regarding Offer: ${offer.title}`,
+              text: emailText,
+              html: emailHtml,
+            }),
+          });
+        } catch (emailError) {
+          console.log(emailError);
+          setToast({ message: 'Message sent, but user is offline.', type: 'info' });
+        }
+      }
 
       mutateMessages();
     } catch (error) {
@@ -759,14 +758,40 @@ if (isRecipientOnline === false) {
           // Delete old media file if it exists
           if (mediaFiles[index].oldUrl) {
             try {
-              await removeMediaFromStorage(mediaFiles[index].oldUrl);
+              const response = await fetch('/api/upload', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: mediaFiles[index].oldUrl }),
+              });
+              const data = await response.json();
+              if (!response.ok) {
+                console.error('Error removing old media:', data.error || 'Failed to delete media');
+                // Continue even if deletion fails to avoid blocking the update
+              }
             } catch (error) {
               console.error('Error removing old media:', error);
               // Continue even if deletion fails to avoid blocking the update
             }
           }
-          const uploadedUrl = await uploadMedia(mediaFiles[index].file);
-          return { type: media.type, url: uploadedUrl };
+
+          // Upload new media file
+          const formData = new FormData();
+          formData.append('file', mediaFiles[index].file);
+          try {
+            const response = await fetch('/api/upload', {
+              method: 'POST',
+              body: formData,
+            });
+            const data = await response.json();
+            if (!response.ok) {
+              throw new Error(data.error || 'Failed to upload media');
+            }
+            return { type: media.type, url: data.url };
+          } catch (error) {
+            console.error('Media upload error:', error);
+            setToast({ message: `Failed to upload media: ${(error as Error).message}`, type: 'error' });
+            throw error; // Stop execution if upload fails
+          }
         }
         return media;
       })
@@ -833,11 +858,20 @@ if (isRecipientOnline === false) {
     }
     if (editedOffer?.media?.[index]?.url && !editedOffer.media[index].url.startsWith('/card-')) {
       try {
-        await removeMediaFromStorage(editedOffer.media[index].url);
-      } catch (error) {
-        console.error('Error removing media from storage:', error);
-        setToast({ message: 'Failed to remove media from storage, but it will be removed from the offer.', type: 'error' });
-      }
+            const response = await fetch('/api/upload', {
+              method: 'DELETE',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ url: editedOffer.media[index].url }),
+            });
+            const data = await response.json();
+            if (!response.ok) {
+              console.error('Error removing old media:', data.error || 'Failed to delete media');
+              // Continue even if deletion fails to avoid blocking the update
+            }
+          } catch (error) {
+            console.error('Error removing old media:', error);
+            // Continue even if deletion fails to avoid blocking the update
+          }
     }
     setEditedOffer((prev) => {
       if (!prev || !prev.media) return prev;
