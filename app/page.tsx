@@ -962,7 +962,11 @@ const filteredNeeds = useMemo(() => {
   }
 }, [user, getUserInteraction]);
 
-useEffect(()=> {isPoorNetwork? console.log('your nework is poor right now') : 'enjoy skwermkt'},[isPoorNetwork])
+useEffect(()=> {
+ if(isPoorNetwork){
+  console.log('your nework is poor right now') : 'enjoy skwermkt'
+ }
+},[isPoorNetwork])
 
   const debouncedSearch = useDebounce(setSearchQuery, 300);
 
