@@ -212,7 +212,7 @@ const FeaturesSection = () => {
               key={index}
               initial={{ opacity: 0, scale: 0.8 }}
               animate={controls}
-              className="p-6 bg-[var(--white)] rounded-xl shadow-md text-center"
+              className="p-6 bg-[var(--white)] swing rounded-xl shadow-md text-center"
             >
               <div className="mb-4">{feature.icon}</div>
               <h3 className="text-lg font-semibold mb-2 text-[var(--black)]">{feature.title}</h3>
