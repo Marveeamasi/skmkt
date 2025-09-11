@@ -964,7 +964,7 @@ const filteredNeeds = useMemo(() => {
 
 useEffect(()=> {
  if(isPoorNetwork){
-  console.log('your nework is poor right now') : 'enjoy skwermkt'
+  console.log('your nework is poor right now');
  }
 },[isPoorNetwork])
 
