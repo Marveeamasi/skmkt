@@ -13,7 +13,7 @@ interface DropdownProps {
 }
 
 const categoryHierarchy = {
-  'Food & Groceries': {
+  'Food': {
     services: [
       Category.FoodDelivery,
       Category.Catering,
@@ -59,6 +59,28 @@ const categoryHierarchy = {
       Category.Smartphones,
       Category.HomeElectronics,
       Category.AccessoriesGadgets,
+    ],
+  },
+  'Skills & Pros': {
+    services: [
+      Category.GraphicDesign,
+      Category.EventPlanning,
+      Category.Printing,
+      Category.Logistics,
+    ],
+    products: [
+      Category.Art,
+    ],
+  },
+  'Automobiles': {
+    services: [
+      Category.CarRepairs,
+      Category.CarWash,
+      Category.Rentals,
+    ],
+    products: [
+      Category.Cars,
+      Category.SpareParts,
     ],
   },
 };

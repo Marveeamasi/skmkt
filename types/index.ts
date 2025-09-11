@@ -94,6 +94,16 @@ export enum Category {
   Smartphones = 'Smartphones & Tablets',
   HomeElectronics = 'TV / AC / Sound Systems',
   AccessoriesGadgets = 'Chargers, Earphones & Power Banks',
+  Art= 'Art work & crafts',
+  GraphicDesign = 'Graphic Design & Digital services',
+  EventPlanning = 'Event Planning',
+  Printing = 'Printing & Branding',
+  Logistics = 'Logistics & Delivery',
+  Cars = 'Cars & Vehicles',
+  SpareParts = 'Spare Parts & Accessories',
+  CarRepairs = 'Car Repairs / Mechanics',
+  CarWash = 'Car Wash / Detailing',
+  Rentals = 'Event Rentals / Equipment Hire',
 }
 
 export interface User {

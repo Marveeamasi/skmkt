@@ -26,6 +26,7 @@ import { useDebounce } from '@/utils/useDebounce';
 import { FaRegUserCircle } from 'react-icons/fa';
 import { IoIosPricetag } from 'react-icons/io';
 import { TbArrowBadgeLeft, TbArrowBadgeRight } from 'react-icons/tb';
+import InfoMenu from '@/components/InfoMenu';
 
 // Showcase Skeleton Component
 const ShowcaseSkeleton = () => (
@@ -961,6 +962,8 @@ const filteredNeeds = useMemo(() => {
   }
 }, [user, getUserInteraction]);
 
+useEffect(()=> {isPoorNetwork? console.log('your nework is poor right now') : 'enjoy skwermkt'},[isPoorNetwork])
+
   const debouncedSearch = useDebounce(setSearchQuery, 300);
 
   return (
@@ -968,7 +971,7 @@ const filteredNeeds = useMemo(() => {
       <ToastNote toast={toast} setToast={setToast} />
       <div className='flex items-center justify-center max-w-7xl mx-auto py-2 max-sm:px-0'>
           <div className='flex items-center justify-between rounded-4xl w-full px-3 py-2 gap-5 bg-[var(--secondary)]'>
-        <span className='dirt flex items-center gap-2 text-[var(--black)]'>SkwerMkt{isPoorNetwork && <span className='text-[10px] manrope text-[var(--accent)]'>(2G)</span>} </span>
+        <span className='dirt flex items-center gap-2 text-[var(--black)]'><Image src={'/logo.svg'} width={30} height={30} alt='logo'/> <InfoMenu/> </span>
         <span className='flex items-center gap-2 md:gap-5'>
           <p className='text-sm font-light flex items-center gap-1 text-[var(--dark)]'>{user?.email && <FaRegUserCircle className='text-lg text-[var(--primary)]' />} {truncateText(emailToName(user?.email ?? ''), 8)}</p>
           <LogoutBtn setToast={setToast} redirect='' />

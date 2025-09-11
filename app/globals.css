@@ -149,6 +149,7 @@
   --white: #ffffff;
   --secondary: #f5fff3;
   --danger: #ff6347;
+  --bg-grad: radial-gradient(#07ffde30 0%, #f5fff300 30%);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -160,12 +161,17 @@
     --black: #ffffff;
     --white: #040703;
     --secondary: #090f06;
-    --danger: #ff6347
+    --danger: #ff6347;
+    --bg-grad: radial-gradient(#ffc50730 0%, #090f0600 30%);
   }
 }
 
 button {
   cursor: pointer;
+}
+
+.bggrad{
+  background: var(--bg-grad);
 }
 
 button:hover {
