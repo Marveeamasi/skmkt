@@ -62,8 +62,8 @@ export default function LoginForm() {
   const searchParams = useSearchParams();
 
   const queryEntries = Array.from(searchParams.entries());
-  const redirectKey = queryEntries.length > 0 ? queryEntries[0][0] : null;
-  const redirectValue = queryEntries.length > 0 ? decodeURIComponent(queryEntries[0][1]) : null;
+  const redirectKey = queryEntries.length > 0 ? queryEntries[0][0] : searchParams.get('to')? null :  null;
+  const redirectValue = queryEntries.length > 0 ? decodeURIComponent(queryEntries[0][1]) : searchParams.get('to')? null :  null;
 
     // NEW: Pre-fill email from 'to' query parameter if present
   useEffect(() => {
@@ -180,10 +180,8 @@ export default function LoginForm() {
 
       // Redirect to dashboard after 2 seconds
      setTimeout(() => {
-        if (redirectKey || redirectValue || redirectKey !== "to") {
+        if (redirectKey || redirectValue) {
           router.push(`/${redirectKey}${redirectValue && `/${encodeURIComponent(redirectValue)}`}`);
-        } else if(redirectKey === "to"){
-          router.push('/');
         } else {
           router.push('/');
         }
@@ -304,7 +302,7 @@ export default function LoginForm() {
                 </h3>
                 <p className="text-sm text-[var(--black)]">{message.message}</p>
                 <Link
-                  href={redirectKey==='to'? '/':`/${redirectKey}${redirectValue && `/${redirectValue}`}`}
+                  href={!redirectKey && !redirectValue ? '/':`/${redirectKey}${redirectValue && `/${redirectValue}`}`}
                   className="mt-2 inline-block text-sm text-[var(--primary)] hover:underline"
                 >
                   Go to {redirectKey?? 'Market Updates'}

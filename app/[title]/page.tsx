@@ -153,10 +153,10 @@ export default function BrandPage() {
   }, [vendor, currentUserId, isOnline, isLoading, mutateVendor, setToast]);
 
   useEffect(() => {
-    if (isNewBrand && !currentUserId) {
+    if (isNewBrand && !currentUserId && isOnline) {
       router.push(`/login?${encodeURIComponent(normalizedTitle)}`);
     }
-  }, [isNewBrand, currentUserId, router, normalizedTitle]);
+  }, [isNewBrand, currentUserId, router, normalizedTitle, isOnline]);
 
   useEffect(() => {
     if (fetchedVendor) {
@@ -183,11 +183,53 @@ export default function BrandPage() {
           button_text: "#ffffff"
         },
         fonts: { title: 'dirt', heading: 'bubbles', body: 'manrope', action: 'manrope' },
-        about: `-center-
-### **Welcome** to our *Elegant press*!
-- Best offers there is
-- Quality materials to use
-- Best services`,
+        about: 
+        ` -center-
+##### **About Us**
+# **Welcome** to our *brand*!
+
+At _Our Place_, we believe in **designing spaces** that inspire people to live better.  
+We started with one goal: to make stylish living accessible for everyone.  
+
+-right-
+~Overpriced luxury should not define good design.~  
+Instead, we focus on **affordable elegance** and timeless quality.  
+
+-left-
+## Our Values  
+- **Creativity**: We bring fresh ideas to every product.  
+- *Sustainability*: We care about the planet.  
+- _Integrity_: We do what we promise.  
+
+### What We Offer
+1. **Furniture Collections**  
+   - Sofas  
+   - Tables  
+   - Chairs  
+   - Lighting  
+
+   (Yes, even custom designs if you ask nicely!)  
+
+2. **Interior Design Services**  
+   - From small apartments to large offices.  
+   - Personal consultations with our experts.  
+
+3. **Community Workshops**  
+   - Learn DIY hacks.  
+   - Meet other design lovers.  
+
+-center-
+## Why Choose Us?
+Because your home deserves more than just furniture — it deserves a *story*.  
+
+-left-
+### Get Connected
+Check out our work at ${process.env.NEXT_PUBLIC_APP_URL}  
+Or reach us anytime at _hello@email.com_ ✨  
+
+-right-
+##### Thank you for trusting **us** — where style meets comfort.
+`,
         otp: null,
         loyalists: [],
         offers: [],
@@ -248,10 +290,50 @@ export default function BrandPage() {
         },
         fonts: { title: 'dirt', heading: 'bubbles', body: 'manrope', action: 'manrope' },
         about: `-center-
-### **Welcome** to our *Elegant press*!
-- Best offers there is
-- Quality materials to use
-- Best services`,
+##### **About Us**
+# **Welcome** to our *brand*!
+
+At _Our Place_, we believe in **designing spaces** that inspire people to live better.  
+We started with one goal: to make stylish living accessible for everyone.  
+
+-right-
+~Overpriced luxury should not define good design.~  
+Instead, we focus on **affordable elegance** and timeless quality.  
+
+-left-
+## Our Values  
+- **Creativity**: We bring fresh ideas to every product.  
+- *Sustainability*: We care about the planet.  
+- _Integrity_: We do what we promise.  
+
+### What We Offer
+1. **Furniture Collections**  
+   - Sofas  
+   - Tables  
+   - Chairs  
+   - Lighting  
+
+   (Yes, even custom designs if you ask nicely!)  
+
+2. **Interior Design Services**  
+   - From small apartments to large offices.  
+   - Personal consultations with our experts.  
+
+3. **Community Workshops**  
+   - Learn DIY hacks.  
+   - Meet other design lovers.  
+
+-center-
+## Why Choose Us?
+Because your home deserves more than just furniture — it deserves a *story*.  
+
+-left-
+### Get Connected
+Check out our work at ${process.env.NEXT_PUBLIC_APP_URL}  
+Or reach us anytime at _hello@email.com_ ✨  
+
+-right-
+##### Thank you for trusting **us** — where style meets comfort.`,
         otp: null,
         loyalists: [],
         offers: [],
@@ -1060,7 +1142,7 @@ export default function BrandPage() {
   return (
     <div className="min-h-screen w-full flex flex-col max-w-[1600px]" style={{ fontFamily: brandStyles.body, background: brandStyles.body_background, color: brandStyles.body_text }}>
       <ToastNote toast={toast} setToast={setToast} />
-      <nav className="px-5 sm:px-20 lg:px-40 py-5 sticky top-0 z-20 border-b border-[#88888830] bg-[var(--white)]" style={{ background: brandStyles.topbar_background, color: brandStyles.topbar_text }}>
+      <nav className="px-5 sm:px-20 lg:px-40 py-5 sticky top-0 z-20 border-b transition-all duration-500 ease-in-out  border-[#88888830] bg-[var(--white)]" style={{ background: brandStyles.topbar_background, color: brandStyles.topbar_text }}>
         <div className="mx-auto flex items-center justify-between">
           <div className="flex items-center gap-4">
             <h1 className="text-2xl font-semibold" style={{ fontFamily: brandStyles.title, color: brandStyles.brandname_text }}>{vendor.title}</h1>
@@ -1151,7 +1233,7 @@ export default function BrandPage() {
         )}
       </nav>
 
-      <main className="flex-1 mx-auto w-full" style={{ background: brandStyles.body_background, color: brandStyles.body_text }}>
+      <main onClick={() => setIsMenuOpen(false)} className="flex-1 mx-auto w-full" style={{ background: brandStyles.body_background, color: brandStyles.body_text }}>
         <section style={{ background: brandStyles.hero_background }}>
           {vendor.hero?.layout === 'split' ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center md:py-12">
@@ -1206,7 +1288,7 @@ export default function BrandPage() {
                 <li>Numbered lists: Start lines with 1., 2., etc., e.g., 1. Step</li>
                 <li>Alignment: Start with -center-, -left-, or -right- on a new line</li>
                 <li>Indent: Use spaces or tabs before lines for nested content</li>
-                <li>Headers: Use # for larger text, ## for 2x larger, ... , ... , ##### for largest, e.g., # Heading</li>
+                <li>Headers: Use # for larger text, ## for 2x larger, ... , ... , ##### for largest, e.g., # Heading (ensure to start from extreme left)</li>
               </ul>
               <p className="mt-2">Example: -center-<br /># **Welcome** to our *brand*!<br />- Item 1<br />- Item 2</p>
             </>

@@ -47,7 +47,7 @@ const socialMediaPlaceholders: Record<string, string> = {
   Facebook: "https://facebook.com/username",
   LinkedIn: "https://linkedin.com/in/username",
   TikTok: "https://tiktok.com/@username",
-  WhatsApp: "https://wa.me/1234567890",
+  WhatsApp: "https://wa.me/2348043789023",
   Snapchat: "https://snapchat.com/add/username",
   YouTube: "https://youtube.com/@username",
   Twitter: "https://twitter.com/username",
@@ -332,7 +332,7 @@ export default function CustomizeCard({
               {(vendor.footer?.socialMedia ?? []).map((sm: SocialMedia, index: number) => (
                 <div key={index} className="flex gap-4 mb-4 items-center max-sm:flex-wrap">
                   <Dropdown
-                    label={`Social Media Platform ${index + 1}`}
+                    label={sm.platform}
                     options={socialMediaPlatforms}
                     onSelect={(val) => updateSocialMedia(index, 'platform', val)}
                   />
@@ -355,8 +355,8 @@ export default function CustomizeCard({
               ))}
               <button
                 onClick={addSocialMedia}
-                className="p-3 px-5 text-sm font-medium hover:opacity-80 transition mb-5"
-                style={{ background: 'transparent', border: `1px solid var(--black)`, color: brandStyles.button_text, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
+                className="p-3 px-5 text-sm font-medium hover:opacity-80 transition mb-5 border border-[var(--black) text-[var(--black)]"
+                style={{ background: 'transparent', borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
                 aria-label="Add Social Media Link"
               >
                 + Add Social Media
@@ -404,8 +404,8 @@ export default function CustomizeCard({
               ))}
               <button
                 onClick={addBankAccount}
-                className="p-3 px-5 text-sm font-medium hover:opacity-80 transition"
-                style={{ background: 'transparent', border: `1px solid var(--black)`, color: brandStyles.button_text, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
+                className="p-3 px-5 text-sm font-medium hover:opacity-80 transition border border-[var(--black) text-[var(--black)]"
+                style={{ background: 'transparent', borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
                 aria-label="Add Bank Account"
               >
                 + Add Bank Account

@@ -374,8 +374,8 @@ export default function InfoPage() {
 
   return (
     <div className="w-full bg-[var(--white)] text-[var(--black)]">
-      <nav className="flex items-center justify-center px-5 py-4 bg-[var(--white)] sticky top-0 z-10">
-        <div className='max-w-7xl flex items-center w-full justify-between mx-auto'>
+      <nav className="flex items-center justify-center py-4 bg-[var(--white)] sticky top-0 z-10">
+        <div className='max-w-7xl flex items-center w-full px-5 justify-between mx-auto'>
           <span className='flex items-center text-[var(--black)] font-semibold'> Skwer<Image width={30} height={30} src={'/logo.svg'} alt='logo' /></span>
           <div className="flex items-center gap-4">
             <Link
