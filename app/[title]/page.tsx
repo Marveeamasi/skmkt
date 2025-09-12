@@ -22,6 +22,7 @@ import z from 'zod';
 import { processVideo } from '@/utils/videoUtils';
 import { OfferList } from '@/components/OfferList';
 import { IoIosPricetag } from 'react-icons/io';
+import PremiumUserBtn from '@/components/PremiumUserBtn';
 
 export default function BrandPage() {
   const { title } = useParams();
@@ -254,8 +255,12 @@ Or reach us anytime at _hello@email.com_ ✨
         offerdisplay: 'grid',
         offerhover: 'none',
         sub: 'weekly',
-        subbed: true,
+              subbed: false,
         visits: 0,
+         sub_type: "gifted",
+  sub_expiry: "",
+  payment_status:  "pending",
+  payment_ref: "",
       } : fetchedVendor;
       setVendor(vendorToSet);
       setOldVendor(vendorToSet);
@@ -360,8 +365,12 @@ Or reach us anytime at _hello@email.com_ ✨
         offerdisplay: 'grid',
         offerhover: 'none',
         sub: 'weekly',
-        subbed: true,
+        subbed: false,
         visits: 0,
+         sub_type: "gifted",
+  sub_expiry: "",
+  payment_status:  "pending",
+  payment_ref: "",
       } : null;
       setVendor(vendorToSet);
       setOldVendor(vendorToSet);
@@ -742,7 +751,7 @@ Or reach us anytime at _hello@email.com_ ✨
 
     const offerToInsert: Omit<Offer, 'id' | 'createdat' | 'updatedat'> = {
       vendorid: vendor.id,
-      title: newOffer.title ?? 'New Offer',
+      title: newOffer.title ?? 'My offer',
       description: newOffer.description ?? '',
       category: newOffer.category ?? Category.Accessories,
       price: newOffer.price ?? 0,
@@ -754,6 +763,9 @@ Or reach us anytime at _hello@email.com_ ✨
       disapprovals: newOffer.disapprovals ?? [],
       commentlength: newOffer.commentlength ?? 0,
       tags: newOffer.tags ?? [],
+      is_premium: newOffer.is_premium ?? false,
+        premium_features: newOffer.premium_features ?? {},
+        premium_payment_ref: newOffer.premium_payment_ref?? '',
     };
 
     const { data: insertedOffer, error: insertError } = await supabase.from('offers').insert(offerToInsert).select().single();
@@ -1322,8 +1334,8 @@ Or reach us anytime at _hello@email.com_ ✨
           </div>
         )}
 
-        <section id='offers' className="py-12 px-5 sm:px-20 lg:px-40">
-          {!isEditing && !isCreatingOffer && <div className="flex gap-4 mb-8 w-full mx-auto flex-wrap sticky z-1 top-20">
+        <section id='offers' className="py-12 sm:px-20 lg:px-40">
+          {!isEditing && !isCreatingOffer && <div className="flex px-5 gap-4 mb-8 w-full mx-auto flex-wrap sticky z-1 top-20">
             <input
               type="text"
               id="search-bar"
@@ -1372,7 +1384,7 @@ Or reach us anytime at _hello@email.com_ ✨
       </main>
 
       <footer className="py-12 pb-20 px-5 sm:px-20 lg:px-40" style={{ background: brandStyles.topbar_background || '#1a1a1a', color: brandStyles.topbar_text || '#ffffff' }}>
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 mb-5">
           <div className='flex flex-col gap-5'>
             <div>
               <h3 className="text-xl font-bold mb-4">Contact</h3>
@@ -1416,6 +1428,17 @@ Or reach us anytime at _hello@email.com_ ✨
             </div>
           </div>
         </div>
+         {isVendor && 
+      <PremiumUserBtn
+          user={vendor}
+          brandStyles={{
+            accent: brandStyles.accent,
+            button_text: brandStyles.body_text,
+            action: brandStyles.action,
+            buttonStyle: vendor.hero?.buttonStyle,
+          }}
+        />
+        }
       </footer>
       <Confirm
         isOpen={isConfirm}

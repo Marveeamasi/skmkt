@@ -279,7 +279,7 @@ export const OfferList = ({
   return (
     <>
       {vendor.offerdisplay === 'grid' ? (
-        <div className="grid max-sm:grid-cols-1 gap-5 grid-cols-4 max-lg:grid-cols-2 max-h-[700px] overflow-x-hidden py-5 overflow-y-auto">
+        <div className="grid max-sm:grid-cols-1 gap-5 px-5 grid-cols-4 max-lg:grid-cols-2 max-h-[700px] overflow-x-hidden py-5 overflow-y-auto">
           {isLoading ? (
             Array.from({ length: 4 }).map((_, i) => <GridSkeleton key={i} brandStyles={brandStyles} />)
           ) : offers.length > 0 ? (
@@ -295,7 +295,7 @@ export const OfferList = ({
           )}
         </div>
       ) : vendor.offerdisplay === 'list' ? (
-        <div className="grid max-sm:grid-cols-1 gap-5 grid-cols-2 max-lg:grid-cols-2 max-h-[700px] overflow-x-hidden py-5 overflow-y-auto">
+        <div className="grid px-5 max-sm:grid-cols-1 gap-5 grid-cols-2 max-lg:grid-cols-2 max-h-[700px] overflow-x-hidden py-5 overflow-y-auto">
           {isLoading ? (
             Array.from({ length: 4 }).map((_, i) => <ListSkeleton key={i} brandStyles={brandStyles} />)
           ) : offers.length > 0 ? (
@@ -311,7 +311,7 @@ export const OfferList = ({
           )}
         </div>
       ) : vendor.offerdisplay === 'masonry' ? (
-        <div className="max-h-[700px] masonry justify-center overflow-x-hidden overflow-y-auto">
+        <div className="max-h-[700px] px-5 masonry justify-center overflow-x-hidden overflow-y-auto">
           {isLoading ? (
             Array.from({ length: 4 }).map((_, i) => <MasonrySkeleton key={i} brandStyles={brandStyles} />)
           ) : offers.length > 0 ? (
@@ -327,7 +327,7 @@ export const OfferList = ({
           )}
         </div>
       ) : vendor.offerdisplay === 'table' ? (
-        <div className="max-h-[700px] overflow-x-auto py-5">
+        <div className="max-h-[700px] px-5 overflow-x-auto py-5">
           <table className="w-full border-collapse">
             <thead>
               <tr className="border-b" style={{ background: brandStyles.secondary, borderColor: `${brandStyles.primary}20` }}>
@@ -364,7 +364,7 @@ export const OfferList = ({
           </table>
         </div>
       ) : (
-        <div className="grid max-sm:grid-cols-1 gap-5 grid-cols-4 max-lg:grid-cols-2 max-h-[700px] overflow-x-hidden py-5 overflow-y-auto">
+        <div className="grid px-5 max-sm:grid-cols-1 gap-5 grid-cols-4 max-lg:grid-cols-2 max-h-[700px] overflow-x-hidden py-5 overflow-y-auto">
           {isLoading ? (
             Array.from({ length: 4 }).map((_, i) => <GridSkeleton key={i} brandStyles={brandStyles} />)
           ) : offers.length > 0 ? (

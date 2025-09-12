@@ -33,6 +33,10 @@ export interface CurrentUser {
   sub?: string;
   subbed?: boolean;
   visits?: number;
+         sub_type?: string,
+  sub_expiry?: string,
+  payment_status?:  string,
+  payment_ref?: string,
 }
 
 interface UserContextType {

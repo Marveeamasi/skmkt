@@ -1,3 +1,4 @@
+import { bool } from 'sharp';
 import { z } from 'zod';
 
 export type Json =
@@ -128,6 +129,10 @@ export interface User {
   offerdisplay: string | null;
   offerhover: string | null;
   visits: number | null;
+  sub_type: string | null,
+  sub_expiry: string | null,
+  payment_status:  string | null,
+  payment_ref: string | null,
 }
 
 export interface Offer {
@@ -147,6 +152,9 @@ export interface Offer {
   createdat: string;
   updatedat: string;
   tags: string[] | null;
+  is_premium: boolean,
+  premium_features: Json,
+  premium_payment_ref: string | null,
 }
 
 export interface Need {

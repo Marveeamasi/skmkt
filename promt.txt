@@ -21,6 +21,10 @@ CREATE TABLE users (
   updatedat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
   hero JSONB,
   footer JSONB,
+  sub_type TEXT,  -- e.g., '24h', '3d', 'week', 'gifted'
+  sub_expiry TIMESTAMP WITH TIME ZONE,  -- Expiry timestamp; NULL for gifted
+  payment_status TEXT DEFAULT 'pending',  -- 'pending', 'paid', 'failed'
+  payment_ref TEXT;
   visits INTEGER DEFAULT 0,
   interactions JSONB DEFAULT '{"recentCategory": null, "recentPrice": null, "recentLocation": null, "recentCurrency": null, "recentTags": []}'::jsonb
 );
@@ -43,6 +47,9 @@ CREATE TABLE offers (
   createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
   updatedat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
   tags TEXT[]
+  is_premium BOOLEAN DEFAULT false,
+  premium_features JSONB DEFAULT '{}'::jsonb,  -- e.g., {"video_duration": 120, "media_limit": 10, "theme": "premium1"}
+  premium_payment_ref TEXT;
 );
 
 -- Create needs table for customer needs

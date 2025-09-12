@@ -23,6 +23,7 @@ import { BsHandThumbsDown, BsHandThumbsDownFill } from 'react-icons/bs';
 import { processVideo } from '@/utils/videoUtils';
 import { useUserPresence } from '@/hooks/useUserPresence';
 import Link from 'next/link';
+import PremiumOfferBtn from '@/components/PremiumOfferBtn';
 
 export default function OfferPage() {
   const { id } = useParams();
@@ -1161,6 +1162,15 @@ export default function OfferPage() {
         {/* Offer Info Card */}
         <div className='flex max-md:flex-col gap-5 pt-5' style={{ maxWidth: isEditing ? '40rem' : '100%' }}>
           <section className="rounded-lg border border-[var(--light)] w-full h-fit p-6 max-sm:px-5 bg-[var(--white)]">
+           {isEditing && <div className='my-5'>
+                             <PremiumOfferBtn
+                                       offer={editedOffer}
+                                       brandStyles={{
+                                         accent: 'var(--accent)',
+                                         buttonStyle: '12',
+                                       }}
+                                     />
+                                     </div>}
             <h1 className="text-2xl max-sm:text-center font-bold font-poppins mb-4 text-[var(--primary)]">
               {isEditing ? (
                 <input
