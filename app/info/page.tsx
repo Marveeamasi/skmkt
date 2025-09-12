@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion, useAnimation } from 'framer-motion';
+import { AnimatePresence, motion, useAnimation } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
 import { CurrentUser, useUser } from '@/context/UserContext';
@@ -33,16 +33,22 @@ const HeroSection = ({ user }: { user: User | CurrentUser | null }) => {
     setGreeting(getTimeBasedGreeting());
     controls.start({ opacity: 1, y: 0, transition: { duration: 1, ease: 'easeOut' } });
 
-    // Cycle through hero texts every 5 seconds
-    const interval = setInterval(() => {
-      setCurrentTextIndex((prevIndex) => (prevIndex + 1) % heroTexts.length);
-    }, 5000);
+    let timeout: NodeJS.Timeout;
 
-    return () => clearInterval(interval);
+    const cycleText = () => {
+      timeout = setTimeout(() => {
+        setCurrentTextIndex((prev) => (prev + 1) % heroTexts.length);
+        cycleText(); // re-run for the next one
+      }, 10000); // 10s including enter + exit time
+    };
+
+    cycleText();
+
+    return () => clearTimeout(timeout);
   }, [controls]);
 
   return (
-    <section className="relative bggrad text-[var(--black)] py-20 max-sm:py-10 poppins rounded-b-3xl">
+    <section className="relative bggrad text-[var(--black)] py-20 max-sm:py-10 rounded-b-3xl">
       <div className="max-w-7xl mx-auto px-5 flex flex-col items-center text-center">
         <motion.h1
           initial={{ opacity: 0, y: 50 }}
@@ -51,16 +57,30 @@ const HeroSection = ({ user }: { user: User | CurrentUser | null }) => {
         >
           {greeting}, <span className='text-[var(--black)]'>Do you know?</span>
         </motion.h1>
-        <motion.p
-          key={currentTextIndex} // Key to trigger animation on text change
-          initial={{ opacity: 0, x: 50 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -50 }}
-          transition={{ duration: 0.5, ease: 'easeInOut' }}
-          className="text-lg max-sm:text-sm font-light max-w-2xl mb-8 text-[var(--black)]"
-        >
-          {heroTexts[currentTextIndex]}
-        </motion.p>
+<AnimatePresence mode="wait">
+  <motion.p
+    key={currentTextIndex}
+    initial={{ opacity: 0, scale: 0.5 }}
+    animate={{
+      opacity: 1,
+      scale: 1,
+      transition: {
+        type: "spring",
+        stiffness: 400,
+        damping: 15,
+        duration: 1,
+      },
+    }}
+    exit={{
+      opacity: 0,
+      scale: 0.5,
+      transition: { duration: 0.3 },
+    }}
+    className="text-lg max-sm:text-sm font-light max-w-xl mb-8 text-[var(--black)]"
+  >
+    {heroTexts[currentTextIndex]}
+  </motion.p>
+</AnimatePresence>
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           animate={controls}
@@ -70,13 +90,13 @@ const HeroSection = ({ user }: { user: User | CurrentUser | null }) => {
             href={user?.title ?? 'new'}
             className="px-6 py-3 rounded-3xl bg-[var(--primary)] max-sm:w-full text-[var(--white)] hover:bg-[var(--black)] font-semibold transition-colors text-sm"
           >
-            Create Your Simple Website, No stress
+            Create Your Simple Website
           </Link>
           <Link
             href="/#search-bar"
             className="px-6 py-3 rounded-3xl border border-[var(--primary)] max-sm:w-full text-[var(--black)] hover:bg-[var(--primary)] hover:text-[var(--white)] transition-colors text-sm font-semibold"
           >
-            Explore Market Needs ~ Offers
+            Explore Market Needs & Offers
           </Link>
         </motion.div>
       </div>
@@ -247,7 +267,7 @@ const CommunitySection = () => {
   }, [controls]);
 
   return (
-    <section id="community" className="py-20 max-sm:py-10 bg-[url('/community.webp')] dark:bg-[#0000005d] dark:bg-blend-darken bg-contain bg-no-repeat max-sm:bg-center">
+    <section id="community" className="py-20 max-sm:py-10 bg-[url('/community.webp')] bg-[#ffffffe1] lg:bg-[#ffffff69] bg-blend-lighten dark:lg:bg-[#00000096] dark:bg-[#000000e1] dark:bg-blend-darken bg-contain bg-no-repeat max-sm:bg-center">
       <div className="max-w-7xl mx-auto px-5 flex flex-col items-center sm:items-end">
         <motion.h2
           initial={{ opacity: 0, y: 50 }}
