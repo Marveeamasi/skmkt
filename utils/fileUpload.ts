@@ -26,7 +26,8 @@ export async function uploadMedia(file: File): Promise<string> {
       throw new Error('Only image or video files are supported');
     }
 
-    const fileExt = isImage ? 'webp' : file.type.split('/')[1];
+    const originalExt = file.name.split('.').pop()?.toLowerCase();
+    const fileExt = isImage ? 'webp' : originalExt || file.type.split('/')[1];
     const fileName = `${uuidv4()}.${fileExt}`;
     const fileToUpload = isImage ? await compressImageToWebP(file) : file;
     const mimeType = isImage ? 'image/webp' : file.type;
@@ -166,14 +167,15 @@ export async function removeMediaFromStorage(url: string): Promise<void> {
     // Try Cloudinary first if USE_CLOUDINARY is true
     if (USE_CLOUDINARY && typeof window === 'undefined') {
       try {
-        const match = url.match(/\/media\/(.+?)\.(webp|mp4|avi|mov)/i);
+        const match = url.match(/\/media\/([^/.]+)(?:\.[a-z0-9]+)+$/i);
         if (match) {
           const publicId = `media/${match[1]}`;
           await cloudinary.uploader.destroy(publicId, {
             resource_type: url.includes('.webp') ? 'image' : 'video',
           });
-          return; // Success, no need to try Supabase
+          return;
         }
+        console.log("Delete attempt", { url, match });
       } catch (cError) {
         console.warn('Cloudinary deletion failed, attempting Supabase', {
           context: 'removeMedia',

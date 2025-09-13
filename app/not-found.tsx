@@ -52,11 +52,11 @@ export default function NotFound() {
         {/* Action Buttons */}
         <div className="flex justify-center gap-3 mb-6">
           <Link
-            href={'/info'}
+            href={'/new'}
             className="bg-[var(--primary)] text-[var(--white)] px-5 py-2 rounded-full hover:bg-[var(--accent)] transition-colors text-sm font-medium"
             aria-label="Try again"
           >
-            Lost? See home
+           Create web page
           </Link>
           <button
             onClick={() => router.back()}

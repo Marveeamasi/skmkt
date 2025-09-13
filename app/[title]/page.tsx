@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect, ReactNode, useRef } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { notFound, useParams, useRouter } from 'next/navigation';
 import { User, Offer, Media, SocialMedia, HeroSection, Footer, Category, Toast, NetworkInformation, NavigatorNetwork, getBankImage, BankAccountSchema, BankAccount, themes } from '@/types/index';
 import { IoMenu } from 'react-icons/io5';
 import moment from 'moment';
@@ -63,6 +63,7 @@ export default function BrandPage() {
   const [isChangesMade, setIsChangesMade] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
   const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
+  const [userLoaded, setUserLoaded] = useState<boolean>(false);
   const [isPoorNetwork, setIsPoorNetwork] = useState<boolean>(false);
   const prevNetworkStatus = useRef<'online' | 'poor' | 'offline'>(
     navigator.onLine ? 'online' : 'offline'
@@ -98,9 +99,10 @@ export default function BrandPage() {
     }
   );
 
+  // UPDATED: Improved visit counting logic to ensure it only runs after vendor and user are fully loaded, preventing issues on poor network
   useEffect(() => {
-    // Only proceed if vendor exists and visit hasn't been counted
-    if (!vendor || visitCounted.current || isLoading) return;
+    // Only proceed if vendor exists, visit hasn't been counted, and user is loaded
+    if (!vendor || visitCounted.current || isLoading || !userLoaded) return;
 
     // Check if current user is not the vendor (or user is not logged in)
     if (currentUserId !== vendor.id) {
@@ -118,10 +120,9 @@ export default function BrandPage() {
 
           if (fetchError) {
             console.error('Error fetching visits:', fetchError);
-            setToast({ message: 'Error occured, check your internet connection.', type: 'error' });
+            setToast({ message: 'Error occurred, check your internet connection.', type: 'error' });
             return;
           }
-
           const newVisits = (currentVendor.visits || 0) + 1;
           // Update visits in Supabase
           const { error: updateError } = await supabase
@@ -131,7 +132,7 @@ export default function BrandPage() {
 
           if (updateError) {
             console.error('Error updating visits:', updateError);
-            setToast({ message: 'Error occured, check your internet connection.', type: 'error' });
+            setToast({ message: 'Error occurred, check your internet connection.', type: 'error' });
             return;
           }
 
@@ -151,13 +152,23 @@ export default function BrandPage() {
         setToast({ message: 'Offline: Visit will be tracked when online.', type: 'info' });
       }
     }
-  }, [vendor, currentUserId, isOnline, isLoading, mutateVendor, setToast]);
+    }, [vendor, currentUserId, isOnline, isLoading, userLoaded, mutateVendor, setToast]); // UPDATED: Added userLoaded to dependencies to wait for user load
 
+  // ADDED: New useEffect to detect when currentUser has fully loaded (settled state, whether null or object) to improve UX and prevent premature redirects on slow networks
   useEffect(() => {
-    if (isNewBrand && !currentUserId && isOnline) {
+    // Assume currentUser starts as undefined during loading; once it changes to null or an object, it's loaded
+    if (currentUser !== undefined) {
+      setUserLoaded(true);
+    }
+  }, [currentUser]);
+
+  // UPDATED: Improved redirect logic for new brand creation - now waits for userLoaded to confirm if user exists before redirecting, preventing bad UX on slow loads/poor network
+  useEffect(() => {
+    if (isNewBrand && userLoaded && !currentUserId && isOnline) {
       router.push(`/login?${encodeURIComponent(normalizedTitle)}`);
     }
-  }, [isNewBrand, currentUserId, router, normalizedTitle, isOnline]);
+  }, [isNewBrand, userLoaded, currentUserId, router, normalizedTitle, isOnline]); // UPDATED: Replaced !currentUserId dependency with userLoaded to wait for load
+
 
   useEffect(() => {
     if (fetchedVendor) {
@@ -272,7 +283,10 @@ Or reach us anytime at _hello@email.com_ ✨
       });
       setIsVendor(currentUserId ? fetchedVendor.id === currentUserId : false); // Check isVendor safely
       setOriginalTitle(fetchedVendor.title);
-    }
+    } // ADDED: 404 handling - if no vendor found for existing title (not new brand), trigger Next.js notFound() for proper 404 page
+        else if (!isNewBrand && fetchedVendor === null && userLoaded) {
+          notFound();
+        }
     else {
       const vendorToSet = (isNewBrand) ? {
         id: currentUserId || '',
@@ -413,6 +427,7 @@ Or reach us anytime at _hello@email.com_ ✨
     }
   }, [fetchedOffers]);
 
+  // UPDATED: Improved error handling for vendor query - now integrates with 404 logic and reduces toast spam on poor network by checking userLoaded
   useEffect(() => {
     if (vendorQueryError) {
       setError(vendorQueryError.message);
@@ -421,16 +436,18 @@ Or reach us anytime at _hello@email.com_ ✨
         if (cachedOffers) {
           setVendorOffers(JSON.parse(cachedOffers));
         }
-        if (!isOnline) {
+        if (!isOnline && userLoaded) { // UPDATED: Added userLoaded to prevent toast on initial load
           setToast({ message: 'You are offline, check internet connection to get real time update.', type: 'info' });
         }
       } catch (e) {
         console.error('Failed to parse cached data:', e);
-        setToast({ message: 'Error occured, please check internet connection.', type: 'error' });
+        if (userLoaded) { // UPDATED: Added userLoaded to prevent toast on initial load
+          setToast({ message: 'Error occurred, please check internet connection.', type: 'error' });
+        }
       }
     }
     setIsLoading(false);
-  }, [vendorQueryError, isOnline, vendor?.id, currentUserId]);
+  }, [vendorQueryError, isOnline, vendor?.id, currentUserId, userLoaded]); // UPDATED: Added userLoaded to dependencies
 
   // Handle patronize/unpatronize action
   const handlePatronize = async (): Promise<void> => {
@@ -514,8 +531,8 @@ Or reach us anytime at _hello@email.com_ ✨
       setIsOnline(online);
       setIsPoorNetwork(poor);
 
-      const currentStatus = !online ? 'offline' : poor ? 'poor' : 'online';
-      if (currentStatus !== prevNetworkStatus.current) {
+         const currentStatus = !online ? 'offline' : poor ? 'poor' : 'online';
+      if (currentStatus !== prevNetworkStatus.current && userLoaded) { // UPDATED: Added userLoaded to prevent network toasts during initial user load
         if (currentStatus === 'offline') {
           setToast({ message: 'You are currently offline, please check your internet connection.', type: 'info' });
         } else if (currentStatus === 'poor') {
@@ -541,7 +558,7 @@ Or reach us anytime at _hello@email.com_ ✨
         connection.removeEventListener('change', updateNetworkStatus);
       }
     };
-  }, [setToast]);
+  }, [setToast, userLoaded]);
 
   useEffect(() => {
     if (isPoorNetwork) {
@@ -1107,8 +1124,9 @@ Or reach us anytime at _hello@email.com_ ✨
 
   if (!vendor) {
     if (error) console.log(error);
+    // REMOVED: Infinite ReturnableComponent for not-found cases; now handled by notFound() earlier
     return (
-      <ReturnableComponent />
+      <ReturnableComponent /> // This now only shows for transient errors like offline, not permanent 404s
     )
   }
 
