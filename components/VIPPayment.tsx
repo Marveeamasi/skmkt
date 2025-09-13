@@ -3,12 +3,6 @@
 import { useState, useEffect } from 'react';
 import { useUser } from '@/context/UserContext';
 
-interface PaystackMetadata {
-  user_id: string;
-  sub_type: SubType;
-  [key: string]: string | number | boolean | null | undefined;
-}
-
 // Define PaystackPop type
 interface PaystackPop {
   setup: (config: {

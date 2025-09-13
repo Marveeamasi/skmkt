@@ -2,13 +2,6 @@ import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import axios from 'axios';
 
-// Define premium features type
-interface PremiumFeatures {
-  video_duration?: number;
-  media_limit?: number;
-  theme?: string;
-}
-
 export async function POST(req: Request) {
   try {
     const { ref, offerId, feature, userId } = await req.json();

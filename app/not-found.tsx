@@ -1,6 +1,6 @@
 'use client'; // Required for Client Component
 
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { MdOutlineScubaDiving } from 'react-icons/md';
 import Link from 'next/link';
