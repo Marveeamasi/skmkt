@@ -153,7 +153,7 @@ const Showcase = ({ isOnline, setToast }: { isOnline: boolean; setToast: (toast:
       const { data, error } = await supabase
         .from("users")
         .select(
-          "id, email, title, banner, fonts, colors, about, otp, sub, subbed, loyalists, visits, offers, ispremium, country, createdat, updatedat, hero, footer, offerhover, offerdisplay"
+          "id, email, title, banner, fonts, colors, about, otp, sub, subbed, sub_type, sub_expiry, payment_status, payment_ref, loyalists, visits, offers, ispremium, country, createdat, updatedat, hero, footer, offerhover, offerdisplay"
         )
         .eq("ispremium", true)
         .limit(200);
@@ -625,7 +625,7 @@ const { data: offersData, error: offersError, mutate: mutateOffers } = useSupaba
     async () => {
       let query = supabase
         .from('offers')
-        .select('id, vendorid, title, description, category, price, priceunit, currency, location, media, approvals, disapprovals, commentlength, createdat, updatedat, tags')
+        .select('id, vendorid, title, description, category, price, is_premium, premium_features, premium_payment_ref, priceunit, currency, location, media, approvals, disapprovals, commentlength, createdat, updatedat, tags')
         .order('updatedat', { ascending: false })
         .order('createdat', { ascending: false })
         .limit(100);
