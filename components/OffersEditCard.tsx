@@ -239,7 +239,7 @@ export default function OffersEditCard({
                 <button
                   onClick={saveNewOffer}
                   className="p-3 px-5 text-sm font-medium hover:opacity-80 transition"
-                  style={{ background: brandStyles.accent, color: '#ffffff', borderRadius: `${vendor?.hero?.buttonStyle ?? '0'}px` }}
+                  style={{ background: brandStyles.accent, color: '#000000', borderRadius: `${vendor?.hero?.buttonStyle ?? '0'}px` }}
                 >
                   {loading? 'Saving offer..':'Save Offer'}
                 </button>

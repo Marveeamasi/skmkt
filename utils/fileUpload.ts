@@ -3,21 +3,20 @@ import { supabase } from '../lib/supabase';
 import { v4 as uuidv4 } from 'uuid';
 import { MediaSchema } from '../types';
 import sharp from 'sharp';
-import { google } from 'googleapis';
+import { v2 as cloudinary } from 'cloudinary';
 import { Readable } from 'stream';
 
-const FOLDER_ID = '1PAso0lk3t-7XzEc7oUKO9rNq4F-K3fOO'; // Replace with your Google Drive folder ID
-const USE_GOOGLE_DRIVE = process.env.USE_GOOGLE_DRIVE === 'true';
+// Configure Cloudinary (server-side only)
+const USE_CLOUDINARY = process.env.USE_CLOUDINARY === 'true';
 
-// Initialize Google Drive (server-side only)
-const auth =
-  typeof window === 'undefined' && USE_GOOGLE_DRIVE
-    ? new google.auth.GoogleAuth({
-        scopes: ['https://www.googleapis.com/auth/drive'],
-        // Uses GOOGLE_APPLICATION_CREDENTIALS or GOOGLE_CREDENTIALS from env
-      })
-    : null;
-const drive = auth ? google.drive({ version: 'v3', auth }) : null;
+if (USE_CLOUDINARY && typeof window === 'undefined') {
+  cloudinary.config({
+    cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
+    secure: true,
+  });
+}
 
 export async function uploadMedia(file: File): Promise<string> {
   try {
@@ -32,50 +31,37 @@ export async function uploadMedia(file: File): Promise<string> {
     const fileToUpload = isImage ? await compressImageToWebP(file) : file;
     const mimeType = isImage ? 'image/webp' : file.type;
 
-    // Attempt Google Drive upload if enabled and running server-side
-    if (
-      USE_GOOGLE_DRIVE &&
-      typeof window === 'undefined' &&
-      drive &&
-      (process.env.GOOGLE_APPLICATION_CREDENTIALS || process.env.GOOGLE_CREDENTIALS)
-    ) {
+    // Attempt Cloudinary upload if enabled and running server-side
+    if (USE_CLOUDINARY && typeof window === 'undefined') {
       try {
-        const stream = await blobToStream(fileToUpload);
-        const response = await drive.files.create({
-          requestBody: {
-            name: fileName,
-            parents: [FOLDER_ID],
-          },
-          media: {
-            mimeType,
-            body: stream,
-          },
-          fields: 'id',
+        const arrayBuffer = await fileToUpload.arrayBuffer();
+        const buffer = Buffer.from(arrayBuffer);
+
+        const uploadResult = await new Promise((resolve, reject) => {
+          const stream = cloudinary.uploader.upload_stream(
+            {
+              folder: 'media',
+              public_id: fileName,
+              resource_type: isImage ? 'image' : 'video',
+              upload_preset: process.env.NEXT_PUBLIC_CLOUDINARY_PRESET_NAME,
+            },
+            (error, result) => {
+              if (error) reject(error);
+              else resolve(result);
+            }
+          );
+          Readable.from(buffer).pipe(stream);
         });
 
-        const fileId = response.data.id;
-        if (!fileId) throw new Error('Upload failed: No file ID returned');
-
-        await drive.permissions.create({
-          fileId,
-          requestBody: {
-            role: 'reader',
-            type: 'anyone',
-          },
-        });
-
-        const { data: fileDetails } = await drive.files.get({
-          fileId,
-          fields: 'webViewLink',
-        });
-        const publicUrl = fileDetails.webViewLink || `https://drive.google.com/file/d/${fileId}/view`;
+        const publicUrl = (uploadResult as any).secure_url;
+        if (!publicUrl) throw new Error('Cloudinary upload failed: No URL returned');
 
         MediaSchema.parse({ type: isImage ? 'image' : 'video', url: publicUrl });
         return publicUrl;
-      } catch (gError) {
-        console.warn('Google Drive upload failed, falling back to Supabase', {
+      } catch (cError) {
+        console.warn('Cloudinary upload failed, falling back to Supabase', {
           context: 'uploadMedia',
-          error: gError,
+          error: cError,
           fileName: file.name,
         });
       }
@@ -110,17 +96,6 @@ async function uploadToSupabase(fileToUpload: File | Blob, fileName: string, mim
   } catch (error) {
     console.error('Supabase upload failed', { context: 'uploadToSupabase', fileName, error });
     throw error;
-  }
-}
-
-async function blobToStream(blob: Blob | File): Promise<Readable> {
-  try {
-    const arrayBuffer = await blob.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-    return Readable.from(buffer);
-  } catch (error) {
-    console.error('Failed to convert blob to stream', { context: 'blobToStream', type: blob.type, error });
-    throw new Error('Failed to convert blob to stream');
   }
 }
 
@@ -173,7 +148,7 @@ async function compressImageToWebP(file: File): Promise<Blob> {
 
     return new Blob([new Uint8Array(compressedBuffer)], { type: 'image/webp' });
   } catch (error) {
-   const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     console.error('Image compression failed', {
       context: 'compressImageToWebP',
       fileName: file.name,
@@ -185,26 +160,84 @@ async function compressImageToWebP(file: File): Promise<Blob> {
 
 export async function removeMediaFromStorage(url: string): Promise<void> {
   try {
-    if (USE_GOOGLE_DRIVE && typeof window === 'undefined' && drive) {
-      try {
-        const match = url.match(/\/d\/([a-zA-Z0-9-_]+)/);
-        if (!match) throw new Error('Invalid Google Drive media URL');
-        const fileId = match[1];
+    let cloudinaryAttempted = false;
+    let supabaseAttempted = false;
 
-        await drive.files.delete({ fileId });
-        return;
-      } catch (gError) {
-        console.warn('Google Drive deletion failed, attempting Supabase', { context: 'removeMedia', url, error: gError });
+    // Try Cloudinary first if USE_CLOUDINARY is true
+    if (USE_CLOUDINARY && typeof window === 'undefined') {
+      try {
+        const match = url.match(/\/media\/(.+?)\.(webp|mp4|avi|mov)/i);
+        if (match) {
+          const publicId = `media/${match[1]}`;
+          await cloudinary.uploader.destroy(publicId, {
+            resource_type: url.includes('.webp') ? 'image' : 'video',
+          });
+          return; // Success, no need to try Supabase
+        }
+      } catch (cError) {
+        console.warn('Cloudinary deletion failed, attempting Supabase', {
+          context: 'removeMedia',
+          url,
+          error: cError,
+        });
+        cloudinaryAttempted = true;
       }
     }
 
-    // Fallback to Supabase deletion
-    const urlParts = url.split('/storage/v1/object/public/media/');
-    if (urlParts.length < 2) throw new Error('Invalid Supabase media URL');
-    const filePath = urlParts[1];
+    // Try Supabase
+    try {
+      const urlParts = url.split('/storage/v1/object/public/media/');
+      if (urlParts.length > 1) {
+        const filePath = urlParts[1];
+        const { error } = await supabase.storage.from('media').remove([filePath]);
+        if (error) throw new Error(`Supabase deletion failed: ${error.message}`);
+        return; // Success
+      }
+    } catch (sError) {
+      console.warn('Supabase deletion failed', { context: 'removeMedia', url, error: sError });
+      supabaseAttempted = true;
+    }
 
-    const { error } = await supabase.storage.from('media').remove([filePath]);
-    if (error) throw new Error(`Supabase deletion failed: ${error.message}`);
+    // If Cloudinary wasn't attempted and Supabase failed, try Cloudinary
+    if (!cloudinaryAttempted && typeof window === 'undefined') {
+      try {
+        const match = url.match(/\/media\/(.+?)\.(webp|mp4|avi|mov)/i);
+        if (match) {
+          const publicId = `media/${match[1]}`;
+          await cloudinary.uploader.destroy(publicId, {
+            resource_type: url.includes('.webp') ? 'image' : 'video',
+          });
+          return; // Success
+        }
+      } catch (cError) {
+        console.warn('Cloudinary fallback deletion failed', {
+          context: 'removeMedia',
+          url,
+          error: cError,
+        });
+      }
+    }
+
+    // If Supabase wasn't attempted and Cloudinary failed, try Supabase
+    if (!supabaseAttempted) {
+      try {
+        const urlParts = url.split('/storage/v1/object/public/media/');
+        if (urlParts.length > 1) {
+          const filePath = urlParts[1];
+          const { error } = await supabase.storage.from('media').remove([filePath]);
+          if (error) throw new Error(`Supabase deletion failed: ${error.message}`);
+          return; // Success
+        }
+      } catch (sError) {
+        console.warn('Supabase fallback deletion failed', {
+          context: 'removeMedia',
+          url,
+          error: sError,
+        });
+      }
+    }
+
+    throw new Error('Media not found in Cloudinary or Supabase');
   } catch (error) {
     console.error('Failed to remove media', { context: 'removeMedia', url, error });
     throw new Error('Failed to remove media from storage');

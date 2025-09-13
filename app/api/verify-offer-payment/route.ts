@@ -1,14 +1,20 @@
-// app/api/verify-offer-payment/route.ts
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import axios from 'axios';
 
+// Define premium features type
+interface PremiumFeatures {
+  video_duration?: number;
+  media_limit?: number;
+  theme?: string;
+}
+
 export async function POST(req: Request) {
   try {
-    const { ref, offerId, features } = await req.json();
+    const { ref, offerId, feature, userId } = await req.json();
 
     // Validate input
-    if (!ref || !offerId || !features) {
+    if (!ref || !offerId || !feature || !userId) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
@@ -21,10 +27,10 @@ export async function POST(req: Request) {
 
     if (response.data.status && response.data.data.status === 'success') {
       // Construct premium features
-      const premiumFeatures: Record<string, any> = {};
-      if (features.video2min) premiumFeatures.video_duration = 120;
-      if (features.media10) premiumFeatures.media_limit = 10;
-      if (features.premiumTheme) premiumFeatures.theme = 'premium1';
+      const premiumFeatures: Record<string, string | number | boolean> = {};
+      if (feature === 'video') premiumFeatures.video_duration = 120;
+      if (feature === 'images') premiumFeatures.media_limit = 10;
+      if (feature === 'alert') premiumFeatures.theme = 'premium1';
 
       // Update offer in Supabase
       const { error } = await supabase
@@ -34,7 +40,8 @@ export async function POST(req: Request) {
           premium_features: premiumFeatures,
           premium_payment_ref: ref,
         })
-        .eq('id', offerId);
+        .eq('id', offerId)
+        .eq('user_id', userId); // Add userId check for security
 
       if (error) {
         console.error('Supabase update error:', error);

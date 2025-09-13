@@ -35,7 +35,7 @@ const PremiumOfferBtn = ({ offer, brandStyles }: PremiumOfferBtnProps) => {
         {showOfferPremium ? 'Close' : 'Add Premium Features'}
       </button>
       {showOfferPremium && (
-        <div className="mt-2 w-full max-w-md">
+        <div className="absolute bottom-full mb-2  w-full max-w-md">
           <OfferPremium offerId={offer?.id || ''} />
         </div>
       )}

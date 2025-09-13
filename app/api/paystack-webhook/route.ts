@@ -1,4 +1,3 @@
-// app/api/paystack-webhook/route.ts
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { createHmac } from 'crypto';
@@ -10,7 +9,11 @@ export async function POST(req: Request) {
     const secret = process.env.PAYSTACK_SECRET_KEY;
 
     // Verify signature
-    const hash = createHmac('sha512', secret!).update(body).digest('hex');
+    if (!secret) {
+      console.error('PAYSTACK_SECRET_KEY is not set');
+      return NextResponse.json({ error: 'Server configuration error' }, { status: 500 });
+    }
+    const hash = createHmac('sha512', secret).update(body).digest('hex');
     if (hash !== signature) {
       return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
     }

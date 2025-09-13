@@ -3,6 +3,12 @@
 import { useState, useEffect } from 'react';
 import { useUser } from '@/context/UserContext';
 
+interface PaystackMetadata {
+  user_id: string;
+  sub_type: SubType;
+  [key: string]: string | number | boolean | null | undefined;
+}
+
 // Define PaystackPop type
 interface PaystackPop {
   setup: (config: {
@@ -10,7 +16,7 @@ interface PaystackPop {
     email: string;
     amount: number;
     currency: string;
-    metadata?: Record<string, any>;
+    metadata?: Record<string, string | number | boolean>;
     channels?: string[];
     onClose: () => void;
     callback: (response: { reference: string; status: string }) => void;
@@ -32,11 +38,11 @@ const VIPPayment = () => {
   const [loading, setLoading] = useState(false);
   const [scriptLoaded, setScriptLoaded] = useState(false);
 
-  const pricesNGN: Record<SubType, number> = { '24h': 500, '3d': 1200, 'week': 3000 }; // In Naira
-  const pricesUSD: Record<SubType, number> = { '24h': 0.5, '3d': 1.2, 'week': 3 }; // Approx USD
+  const pricesNGN: Record<SubType, number> = { '24h': 300, '3d': 500, 'week': 1000 }; // In Naira
+  const pricesUSD: Record<SubType, number> = { '24h': 0.3, '3d': 0.5, 'week': 1 }; // In USD
   const isNigeria = user?.country === 'Nigeria';
   const currency = isNigeria ? 'NGN' : 'USD';
-  const amount = isNigeria ? pricesNGN[selectedType] * 100 : pricesUSD[selectedType] * 100; // Paystack uses kobo/cents
+  const amount = Math.round((isNigeria ? pricesNGN[selectedType] : pricesUSD[selectedType]) * 100); // Paystack uses kobo/cents
 
   // Load Paystack script
   useEffect(() => {
@@ -68,13 +74,13 @@ const VIPPayment = () => {
       const result = await response.json();
       console.log('Verify payment result:', result);
       if (result.error) {
-        alert('Payment verification failed. Try again.');
-        console.error(result.error);
+        alert(`Payment verification failed: ${result.error}`);
+        console.error('Verification error:', result.error);
       } else {
         alert('VIP activated! You’ll be featured at the top.');
       }
     } catch (error) {
-      alert('Error verifying payment.');
+      alert('Error verifying payment. Please contact support.');
       console.error('Verification error:', error);
     }
     setLoading(false);
@@ -97,12 +103,12 @@ const VIPPayment = () => {
 
     setLoading(true);
     const payment = window.PaystackPop.setup({
-      key: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY!, // Test Public Key
+      key: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY!,
       email: user.email,
       amount,
       currency,
       metadata: { user_id: user.id, sub_type: selectedType },
-      channels: isNigeria ? ['card', 'bank_transfer'] : ['card'],
+      channels: isNigeria ? ['card', 'bank', 'bank_transfer'] : ['card'],
       callback: (response: { reference: string; status: string }) => {
         console.log('Paystack callback response:', response);
         if (response.status !== 'success') {
@@ -110,7 +116,6 @@ const VIPPayment = () => {
           setLoading(false);
           return;
         }
-        // Call async verification outside the callback
         verifyPayment(response.reference, selectedType, user.id);
       },
       onClose: () => {
@@ -149,7 +154,7 @@ const VIPPayment = () => {
       </button>
       {isNigeria && (
         <p className="text-xs text-[var(--dark)] mt-2">
-          Pay via card or bank transfer to a virtual account (details shown in popup).
+          Pay via card, bank, or bank transfer to a virtual account (details shown in popup).
         </p>
       )}
     </div>

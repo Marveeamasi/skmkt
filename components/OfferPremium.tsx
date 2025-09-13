@@ -11,7 +11,7 @@ interface PaystackPop {
     email: string;
     amount: number;
     currency: string;
-    metadata?: Record<string, any>;
+    metadata?: Record<string, string | number | boolean>;
     channels?: string[];
     onClose: () => void;
     callback: (response: { reference: string; status: string }) => void;
@@ -32,23 +32,21 @@ const OfferPremium = ({ offerId }: OfferPremiumProps) => {
   const { user } = useUser();
   const [loading, setLoading] = useState(false);
   const [scriptLoaded, setScriptLoaded] = useState(false);
-  const [premiumFeature, setPremiumFeature] = useState<string>('highlight');
+  const [premiumFeature, setPremiumFeature] = useState<string>('images');
 
   const pricesNGN: Record<string, number> = {
-    highlight: 1000,
-    top: 2000,
-    urgent: 1500,
+    images: 100,
+    video: 300,
+    alert: 500,
   }; // In Naira
   const pricesUSD: Record<string, number> = {
-    highlight: 1,
-    top: 2,
-    urgent: 1.5,
-  }; // Approx USD
+    images: 0.1,
+    video: 0.3,
+    alert: 0.5,
+  }; // In USD
   const isNigeria = user?.country === 'Nigeria';
   const currency = isNigeria ? 'NGN' : 'USD';
-  const amount = isNigeria
-    ? pricesNGN[premiumFeature] * 100
-    : pricesUSD[premiumFeature] * 100; // Paystack uses kobo/cents
+  const amount = Math.round((isNigeria ? pricesNGN[premiumFeature] : pricesUSD[premiumFeature]) * 100); // Paystack uses kobo/cents
 
   // Load Paystack script
   useEffect(() => {
@@ -80,8 +78,8 @@ const OfferPremium = ({ offerId }: OfferPremiumProps) => {
       const result = await response.json();
       console.log('Verify offer payment result:', result);
       if (result.error) {
-        alert('Payment verification failed. Try again.');
-        console.error(result.error);
+        alert(`Payment verification failed: ${result.error}`);
+        console.error('Verification error:', result.error);
       } else {
         alert('Premium feature activated for your offer!');
         await supabase
@@ -94,7 +92,7 @@ const OfferPremium = ({ offerId }: OfferPremiumProps) => {
           .eq('id', offerId);
       }
     } catch (error) {
-      alert('Error verifying payment.');
+      alert('Error verifying payment. Please contact support.');
       console.error('Verification error:', error);
     }
     setLoading(false);
@@ -121,12 +119,12 @@ const OfferPremium = ({ offerId }: OfferPremiumProps) => {
 
     setLoading(true);
     const payment = window.PaystackPop.setup({
-      key: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY!, // Test Public Key
+      key: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY!,
       email: user.email,
       amount,
       currency,
       metadata: { user_id: user.id, offer_id: offerId, premium_feature: premiumFeature },
-      channels: isNigeria ? ['card', 'bank_transfer'] : ['card'],
+      channels: isNigeria ? ['card', 'bank', 'bank_transfer'] : ['card'],
       callback: (response: { reference: string; status: string }) => {
         console.log('Paystack callback response:', response);
         if (response.status !== 'success') {
@@ -159,14 +157,14 @@ const OfferPremium = ({ offerId }: OfferPremiumProps) => {
         onChange={(e) => setPremiumFeature(e.target.value)}
         className="w-full p-2 mb-4 rounded-lg bg-[var(--white)] text-[var(--black)]"
       >
-        <option value="highlight">
-          Highlight ({isNigeria ? `₦${pricesNGN.highlight}` : `$${pricesUSD.highlight}`})
+        <option value="images">
+          More images 5+ ({isNigeria ? `₦${pricesNGN.images}` : `$${pricesUSD.images}`})
         </option>
-        <option value="top">
-          Top Listing ({isNigeria ? `₦${pricesNGN.top}` : `$${pricesUSD.top}`})
+        <option value="video">
+          Up to 2mins video ({isNigeria ? `₦${pricesNGN.video}` : `$${pricesUSD.video}`})
         </option>
-        <option value="urgent">
-          Urgent ({isNigeria ? `₦${pricesNGN.urgent}` : `$${pricesUSD.urgent}`})
+        <option value="alert">
+          Place needs alert ({isNigeria ? `₦${pricesNGN.alert}` : `$${pricesUSD.alert}`})
         </option>
       </select>
       <button
@@ -178,7 +176,7 @@ const OfferPremium = ({ offerId }: OfferPremiumProps) => {
       </button>
       {isNigeria && (
         <p className="text-xs text-[var(--dark)] mt-2">
-          Pay via card or bank transfer to a virtual account (details shown in popup).
+          Pay via card, bank, or bank transfer to a virtual account (details shown in popup).
         </p>
       )}
     </div>

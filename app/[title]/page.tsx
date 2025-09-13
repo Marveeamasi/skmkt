@@ -168,7 +168,7 @@ export default function BrandPage() {
       }
       const vendorToSet = (isNewBrand && !fetchedVendor.title) ? {
         ...fetchedVendor,
-        title: 'New Brand',
+        title: 'My Brand',
         banner: { type: 'image' as const, url: '/dummy.webp' },
         colors: {
           primary: '#4F7942',
@@ -276,7 +276,7 @@ Or reach us anytime at _hello@email.com_ ✨
     else {
       const vendorToSet = (isNewBrand) ? {
         id: currentUserId || '',
-        title: 'New Brand',
+        title: 'My Brand',
         email: currentUser?.email || '',
         createdat: new Date().toISOString(),
         banner: { type: 'image' as const, url: '/dummy.webp' },
