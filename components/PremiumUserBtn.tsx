@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import VIPPayment from './VIPPayment';
 import { User } from '@/types/index';
-import { IoIosPricetag, IoIosRemoveCircleOutline } from 'react-icons/io';
+import { IoIosPricetag } from 'react-icons/io';
 
 interface PremiumUserBtnProps {
   user: User | null;
@@ -25,7 +25,7 @@ const PremiumUserBtn = ({ user, brandStyles }: PremiumUserBtnProps) => {
 
   return (
     <div className="relative">
-      {showVIPPayment ? <IoIosRemoveCircleOutline className='absolute' style={{color: brandStyles.button_text}}/> : <IoIosPricetag className='absolute' style={{color: brandStyles.button_text}}/>}
+      {showVIPPayment && <IoIosPricetag className='absolute' style={{color: brandStyles.button_text}}/>}
       <button
         onClick={() => setShowVIPPayment(!showVIPPayment)}
         className="p-2 px-4 text-sm font-medium hover:opacity-80 transition cursor-pointer flex items-center justify-center gap-2"

@@ -1446,7 +1446,7 @@ Or reach us anytime at _hello@email.com_ ✨
             </div>
           </div>
         </div>
-         {isVendor && 
+         {isVendor && !vendor.ispremium &&
       <PremiumUserBtn
           user={vendor}
           brandStyles={{

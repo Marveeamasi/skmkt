@@ -20,10 +20,10 @@ export async function POST(req: Request) {
 
     if (response.data.status && response.data.data.status === 'success') {
       // Construct premium features
-      const premiumFeatures: Record<string, string | number | boolean> = {};
-      if (feature === 'video') premiumFeatures.video_duration = 120;
-      if (feature === 'images') premiumFeatures.media_limit = 10;
-      if (feature === 'alert') premiumFeatures.theme = 'premium1';
+      const premiumFeatures: Record<string, boolean> = {};
+      if (feature === 'video') premiumFeatures.longer_video = true;
+      if (feature === 'images') premiumFeatures.more_images = true;
+      if (feature === 'alert') premiumFeatures.alert_on_relivant_needs = true;
 
       // Update offer in Supabase
       const { error } = await supabase
@@ -34,7 +34,7 @@ export async function POST(req: Request) {
           premium_payment_ref: ref,
         })
         .eq('id', offerId)
-        .eq('user_id', userId); // Add userId check for security
+        .eq('vendorid', userId); // Add userId check for security
 
       if (error) {
         console.error('Supabase update error:', error);
