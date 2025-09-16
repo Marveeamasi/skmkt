@@ -10,6 +10,8 @@ interface DropdownProps {
   isSearchable?: boolean;
   placeholder?: string;
   font?: string;
+  bg?: string;
+  color?: string;
 }
 
 const categoryHierarchy = {
@@ -93,10 +95,13 @@ export default function Dropdown({
   onSelect,
   isSearchable = false,
   placeholder,
-  font
+  font,
+  bg,
+  color,
 }: DropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
+ const [hovered, setHovered] = useState<string | null>(null);
   const [selectedParent, setSelectedParent] = useState<ParentCategory | null>(
     null
   );
@@ -106,25 +111,25 @@ export default function Dropdown({
 
   const dropdownRef = useRef<HTMLDivElement>(null);
 
- useEffect(() => {
-  const handleClickOutside = (event: MouseEvent) => {
-    if (
-      dropdownRef.current &&
-      !dropdownRef.current.contains(event.target as Node)
-    ) {
-      if (label === 'Category') {
-        // ✅ reset category state when clicking out
-        setSelectedParent(null);
-        setSelectedType(null);
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        if (label === 'Category') {
+          // ✅ reset category state when clicking out
+          setSelectedParent(null);
+          setSelectedType(null);
+        }
+        setIsOpen(false);
+        setSearch('');
       }
-      setIsOpen(false);
-      setSearch('');
-    }
-  };
+    };
 
-  document.addEventListener('mousedown', handleClickOutside);
-  return () => document.removeEventListener('mousedown', handleClickOutside);
-}, [label]);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [label]);
 
 
   // ✅ category-specific logic
@@ -144,8 +149,8 @@ export default function Dropdown({
 
   const filteredOptions = isSearchable
     ? displayOptions.filter((option) =>
-        option.toLowerCase().includes(search.toLowerCase())
-      )
+      option.toLowerCase().includes(search.toLowerCase())
+    )
     : displayOptions;
 
   const handleClick = (option: string) => {
@@ -179,11 +184,9 @@ export default function Dropdown({
       </button>
       {isOpen && (
         <div
-          className={`absolute ${
-            label === 'Category' && 'left-[auto] w-56'
-          } ${label === 'Price' && 'left-[-100%] w-30'} ${
-            label === 'Location' && 'left-[-125%] w-56'
-          }  z-1 mt-2 rounded-xl border border-[var(--light)] shadow-xl bg-[var(--white)] max-h-60 overflow-y-auto font-semibold`}
+          className={`absolute ${label === 'Category' && 'left-[auto] w-56'
+            } ${label === 'Price' && 'left-[-100%] w-30'} ${label === 'Location' && 'left-[-125%] w-56'
+            }  z-1 mt-2 rounded-xl border border-[var(--light)] shadow-xl bg-[var(--white)] max-h-60 overflow-y-auto font-semibold`}
         >
           {isSearchable && (
             <input
@@ -195,16 +198,18 @@ export default function Dropdown({
             />
           )}
           <ul>
-            {filteredOptions.map((option) => (
-              <li
-                key={option}
-                onClick={() =>handleClick(option)}
-                className="cursor-pointer px-4 py-2 text-xs hover:bg-[var(--primary)] hover:text-[var(--black)] capitalize"
-                style={{fontFamily: font? option : 'manrope'}}
-              >
-                {option}
-              </li>
-            ))}
+            {filteredOptions.map((option) =>  (
+                <li
+                  onPointerEnter={() => setHovered(option)}
+                  onPointerLeave={() => setHovered(null)}
+                  key={option}
+                  onClick={() => handleClick(option)}
+                  className={`cursor-pointer px-4 py-2 text-xs hover:bg-[var(--primary)] hover:text-[var(--black)] capitalize`}
+                  style={{ fontFamily: font ? option : "manrope", background: hovered === option ? bg : '', color: hovered === option ? color : '' }}
+                >
+                  {option}
+                </li>
+              ))}
           </ul>
         </div>
       )}

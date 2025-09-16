@@ -23,6 +23,7 @@ import { processVideo } from '@/utils/videoUtils';
 import { OfferList } from '@/components/OfferList';
 import { IoIosPricetag } from 'react-icons/io';
 import PremiumUserBtn from '@/components/PremiumUserBtn';
+import { useUserPresence } from '@/hooks/useUserPresence'; // Added: Import useUserPresence for checking user online status
 
 export default function BrandPage() {
   const { title } = useParams();
@@ -152,7 +153,7 @@ export default function BrandPage() {
         setToast({ message: 'Offline: Visit will be tracked when online.', type: 'info' });
       }
     }
-    }, [vendor, currentUserId, isOnline, isLoading, userLoaded, mutateVendor, setToast]); // UPDATED: Added userLoaded to dependencies to wait for user load
+  }, [vendor, currentUserId, isOnline, isLoading, userLoaded, mutateVendor, setToast]);
 
   // ADDED: New useEffect to detect when currentUser has fully loaded (settled state, whether null or object) to improve UX and prevent premature redirects on slow networks
   useEffect(() => {
@@ -167,8 +168,7 @@ export default function BrandPage() {
     if (isNewBrand && userLoaded && !currentUserId && isOnline) {
       router.push(`/login?${encodeURIComponent(normalizedTitle)}`);
     }
-  }, [isNewBrand, userLoaded, currentUserId, router, normalizedTitle, isOnline]); // UPDATED: Replaced !currentUserId dependency with userLoaded to wait for load
-
+  }, [isNewBrand, userLoaded, currentUserId, router, normalizedTitle, isOnline]);
 
   useEffect(() => {
     if (fetchedVendor) {
@@ -179,7 +179,7 @@ export default function BrandPage() {
       }
       const vendorToSet = (isNewBrand && !fetchedVendor.title) ? {
         ...fetchedVendor,
-        title: 'My Brand',
+       title: 'My Brand',
         banner: { type: 'image' as const, url: '/dummy.webp' },
         colors: {
           primary: '#4F7942',
@@ -284,9 +284,9 @@ Or reach us anytime at _hello@email.com_ ✨
       setIsVendor(currentUserId ? fetchedVendor.id === currentUserId : false); // Check isVendor safely
       setOriginalTitle(fetchedVendor.title);
     } // ADDED: 404 handling - if no vendor found for existing title (not new brand), trigger Next.js notFound() for proper 404 page
-        else if (!isNewBrand && fetchedVendor === null && userLoaded) {
-          notFound();
-        }
+    else if (!isNewBrand && fetchedVendor === null && userLoaded) {
+      notFound();
+    }
     else {
       const vendorToSet = (isNewBrand) ? {
         id: currentUserId || '',
@@ -447,7 +447,7 @@ Or reach us anytime at _hello@email.com_ ✨
       }
     }
     setIsLoading(false);
-  }, [vendorQueryError, isOnline, vendor?.id, currentUserId, userLoaded]); // UPDATED: Added userLoaded to dependencies
+  }, [vendorQueryError, isOnline, vendor?.id, currentUserId, userLoaded]);
 
   // Handle patronize/unpatronize action
   const handlePatronize = async (): Promise<void> => {
@@ -504,7 +504,7 @@ Or reach us anytime at _hello@email.com_ ✨
       setVendor((prev: User | null) => prev && prev.colors ? { ...prev, colors: { ...prev.colors, [colorKey]: value } } : null);
     } else if (field.startsWith('font')) {
       const fontKey = field.split('-')[1] as keyof User['fonts'];
-      setVendor((prev: User | null) => prev && prev.fonts ? { ...prev, fonts: { ...prev.fonts, [fontKey]: value } } : null);
+      setVendor((prev: User | null) => prev && prev.fonts ? { ...prev, fonts: { ...prev.fonts, [field]: value } } : null);
     } else if (field === 'hero') {
       setVendor((prev: User | null) => prev ? { ...prev, hero: value as HeroSection } : null);
     } else if (field === 'footer') {
@@ -531,8 +531,8 @@ Or reach us anytime at _hello@email.com_ ✨
       setIsOnline(online);
       setIsPoorNetwork(poor);
 
-         const currentStatus = !online ? 'offline' : poor ? 'poor' : 'online';
-      if (currentStatus !== prevNetworkStatus.current && userLoaded) { // UPDATED: Added userLoaded to prevent network toasts during initial user load
+      const currentStatus = !online ? 'offline' : poor ? 'poor' : 'online';
+      if (currentStatus !== prevNetworkStatus.current && userLoaded) {
         if (currentStatus === 'offline') {
           setToast({ message: 'You are currently offline, please check your internet connection.', type: 'info' });
         } else if (currentStatus === 'poor') {
@@ -565,7 +565,6 @@ Or reach us anytime at _hello@email.com_ ✨
       console.log('you are on 2g network');
     }
   }, [isPoorNetwork]);
-
 
   const handleColorChange = (key: string, value: string) => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
@@ -670,22 +669,53 @@ Or reach us anytime at _hello@email.com_ ✨
     setIsCreatingOffer(true);
   };
 
-  const createNotificationsForLoyalists = async (itemId: string, itemTitle: string, itemType: 'offer' | 'need', action: 'created' | 'updated') => {
+  // Modified: Renamed createNotificationsForLoyalists to createNotifications and expanded it to handle loyalists, matched users, and matched needs for premium users
+  const createNotifications = async (itemId: string, itemTitle: string, itemType: 'offer' | 'need', action: 'created' | 'updated', offerCategory: string, offerTags: string[], offerLocation: string) => {
     try {
-      // Fetch the current user's loyalists from the users table
+      // Fetch the current user's data to check ispremium and subbed status
       const { data: userData, error: userError } = await supabase
         .from('users')
-        .select('loyalists')
+        .select('loyalists, ispremium, subbed')
         .eq('id', vendor?.id)
         .single();
       if (userError) throw userError;
 
       const loyalists = userData?.loyalists || [];
-      if (loyalists.length === 0) return; // No loyalists to notify
+      let targetUsers: string[] = [...loyalists];
 
-      // Create notification for each loyalist
-      const notifications = loyalists.map((loyalistId: string) => ({
-        userid: loyalistId,
+      // Added: If user is premium and subbed, fetch additional users based on interactions and needs
+      if (userData?.ispremium && userData?.subbed) {
+        // Fetch users with matching interactions.recentCategory or overlapping recentTags
+        const { data: matchedUsers, error: interactionError } = await supabase
+          .from('users')
+          .select('id')
+          .or(`recentCategory.eq.${offerCategory},recentTags.ov.{${offerTags.join(',')}}`, { referencedTable: 'interactions' });
+
+        if (interactionError) throw interactionError;
+
+        // Fetch needs with matching category, overlapping tags, and partial location match
+        const { data: matchedNeeds, error: needsError } = await supabase
+          .from('needs')
+          .select('customerid')
+          .eq('category', offerCategory)
+          .containedBy('tags', offerTags) // Checks for overlap
+          .ilike('location', `%${offerLocation}%`); // Partial match for location
+
+        if (needsError) throw needsError;
+
+        // Combine unique user IDs from interactions and needs, excluding the current user
+        const matchedUserIds = matchedUsers?.map((u) => u.id) || [];
+        const matchedNeedCustomerIds = matchedNeeds?.map((n) => n.customerid) || [];
+        targetUsers = [...new Set([...targetUsers, ...matchedUserIds, ...matchedNeedCustomerIds])].filter(
+          (id) => id !== vendor?.id
+        );
+      }
+
+      if (targetUsers.length === 0) return; // No users to notify
+
+      // Create notifications for all target users
+      const notifications = targetUsers.map((userId: string) => ({
+        userid: userId,
         type: 'others',
         itemid: itemId,
         senderid: vendor?.id,
@@ -700,10 +730,56 @@ Or reach us anytime at _hello@email.com_ ✨
         .insert(notifications);
       if (notificationError) throw notificationError;
 
-      console.log('Notifications created for loyalists');
+      // Added: Send email notifications to offline users
+      for (const userId of targetUsers) {
+        const isUserOnline = useUserPresence(userId);
+        if (isUserOnline === false) {
+          const { data: recipientData, error: recipientError } = await supabase
+            .from('users')
+            .select('email')
+            .eq('id', userId)
+            .single();
+          if (recipientError) {
+            console.error(`Error fetching email for user ${userId}:`, recipientError);
+            continue;
+          }
+
+          const emailText = `An offer you might be interested in, "${itemTitle}", has been ${action} by ${vendor?.title || 'Someone'}. View it at ${process.env.NEXT_PUBLIC_APP_URL}/offer/${itemId}.`;
+          const emailHtml = `
+            <div style="font-family: Arial, sans-serif; padding: 20px;">
+              <h1>Offer ${action.charAt(0).toUpperCase() + action.slice(1)} Notification</h1>
+              <p>An offer you might be interested in, "<strong>${itemTitle}</strong>", has been ${action} by <strong>${vendor?.title || 'Someone'}</strong>.</p>
+              <p>
+                <a href="${process.env.NEXT_PUBLIC_APP_URL}/offer/${itemId}" style="display: inline-block; padding: 10px 20px; background-color: #4F7942; color: #ffffff; text-decoration: none; border-radius: 5px;">
+                  View Offer
+                </a>
+              </p>
+              <p>Best regards,<br>SkwerMkt Team</p>
+            </div>
+          `;
+
+          try {
+            await fetch('/api/send-email', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                to: recipientData.email,
+                subject: `Offer ${action.charAt(0).toUpperCase() + action.slice(1)}: ${itemTitle}`,
+                text: emailText,
+                html: emailHtml,
+              }),
+            });
+          } catch (emailError) {
+            console.error(`Error sending email to ${recipientData.email}:`, emailError);
+            setToast({ message: `Notification sent, but email to ${recipientData.email} failed.`, type: 'info' });
+          }
+        }
+      }
+
+      console.log('Notifications created for target users');
     } catch (error) {
-      console.error('Error creating notifications for loyalists:', error);
-      setToast({ message: 'Error creating notifications for loyalists.', type: 'error' });
+      console.error('Error creating notifications:', error);
+      setToast({ message: 'Error creating notifications.', type: 'error' });
     }
   };
 
@@ -738,24 +814,24 @@ Or reach us anytime at _hello@email.com_ ✨
     const uploadedMedia = await Promise.all(
       newOffer.media?.map(async (m, i) => {
         if (mediaFiles[i]) {
-        const formData = new FormData();
-        formData.append('file', mediaFiles[i]);
-        try {
-          const response = await fetch('/api/upload', {
-            method: 'POST',
-            body: formData,
-          });
-          const data = await response.json();
-          if (!response.ok) {
-            throw new Error(data.error || 'Failed to upload media');
+          const formData = new FormData();
+          formData.append('file', mediaFiles[i]);
+          try {
+            const response = await fetch('/api/upload', {
+              method: 'POST',
+              body: formData,
+            });
+            const data = await response.json();
+            if (!response.ok) {
+              throw new Error(data.error || 'Failed to upload media');
+            }
+            return { type: m.type as 'image' | 'video', url: data.url };
+          } catch (error) {
+            console.error('Media upload error:', error);
+            setToast({ message: `Failed to upload media: ${(error as Error).message}`, type: 'error' });
+            throw error; // Stop execution if upload fails
           }
-          return { type: m.type as 'image' | 'video', url: data.url };
-        } catch (error) {
-          console.error('Media upload error:', error);
-          setToast({ message: `Failed to upload media: ${(error as Error).message}`, type: 'error' });
-          throw error; // Stop execution if upload fails
         }
-      }
         return { ...m, type: m.type as 'image' | 'video' };
       }) ?? []
     );
@@ -766,7 +842,7 @@ Or reach us anytime at _hello@email.com_ ✨
       return;
     }
 
-    const offerToInsert: Omit<Offer, 'id' | 'createdat' | 'updatedat'> = {
+    const offerToInsert: Omit<Offer, 'id' | 'createdat' | 'updatedat' | 'old_price'> = {
       vendorid: vendor.id,
       title: newOffer.title ?? 'My offer',
       description: newOffer.description ?? '',
@@ -781,8 +857,8 @@ Or reach us anytime at _hello@email.com_ ✨
       commentlength: newOffer.commentlength ?? 0,
       tags: newOffer.tags ?? [],
       is_premium: newOffer.is_premium ?? false,
-        premium_features: newOffer.premium_features ?? {},
-        premium_payment_ref: newOffer.premium_payment_ref?? '',
+      premium_features: newOffer.premium_features ?? [],
+      premium_payment_ref: newOffer.premium_payment_ref ?? '',
     };
 
     const { data: insertedOffer, error: insertError } = await supabase.from('offers').insert(offerToInsert).select().single();
@@ -802,23 +878,26 @@ Or reach us anytime at _hello@email.com_ ✨
       setToast({ message: 'Error occurred while saving offer, try again', type: 'error' });
       return;
     }
-    // Add notifications for loyalists
-    await createNotificationsForLoyalists(
+    // Modified: Replaced createNotificationsForLoyalists with createNotifications, passing offer category, tags, and location
+    await createNotifications(
       insertedOffer.id,
       insertedOffer.title,
       'offer',
-      'created'
+      'created',
+      offerToInsert.category || '',
+      offerToInsert.tags || [],
+      offerToInsert.location || ''
     );
     try {
       await getUserInteraction({ recentPrice: newOffer.price, recentCurrency: newOffer.currency, recentCategory: newOffer.category, recentLocation: newOffer.location, recentTags: newOffer.tags || [] });
     } catch (error) {
-      setToast({ message: 'A slight error occured.', type: 'error' });
+      setToast({ message: 'A slight error occurred.', type: 'error' });
       console.log('Failed to update user interactions.', error);
     }
     setIsLoadingOfferSave(false);
     setToast({ message: 'Offer has been saved successfully', type: 'success' });
     setVendor((prev) => prev ? { ...prev, offers: updatedVendorOffers } : null);
-    setVendorOffers((prev) => [...prev, { ...offerToInsert, id: newOfferId, createdat: new Date().toISOString(), updatedat: new Date().toISOString() }]);
+    setVendorOffers((prev) => [...prev, { ...offerToInsert, id: newOfferId, createdat: new Date().toISOString(), old_price: null, updatedat: new Date().toISOString() }]);
     mutateOffers();
     setIsCreatingOffer(false);
     setNewOffer(null);
@@ -862,19 +941,19 @@ Or reach us anytime at _hello@email.com_ ✨
           offer.media.map(async (media: Media) => {
             if (media.url && media.url !== '/dummy.webp') {
               try {
-              const response = await fetch('/api/upload', {
-                method: 'DELETE',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ url: media.url }),
-              });
-              const data = await response.json();
-              if (!response.ok) {
-                throw new Error(data.error || 'Failed to delete media');
+                const response = await fetch('/api/upload', {
+                  method: 'DELETE',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ url: media.url }),
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                  throw new Error(data.error || 'Failed to delete media');
+                }
+              } catch (error) {
+                console.error('Error removing media:', error);
+                // Continue with deletion even if a media file fails to delete
               }
-            } catch (error) {
-              console.error('Error removing media:', error);
-              // Continue with deletion even if a media file fails to delete
-            }
             }
           })
         );
@@ -1049,7 +1128,7 @@ Or reach us anytime at _hello@email.com_ ✨
         setToast({ message: 'Title cannot be "new".', type: 'error' });
         return;
       }
-        if (sanitizedTitle.length<3) {
+      if (sanitizedTitle.length < 3) {
         setToast({ message: 'Title must be at least 3 words.', type: 'error' });
         return;
       }
@@ -1085,22 +1164,22 @@ Or reach us anytime at _hello@email.com_ ✨
       };
       if (bannerFile) {
         const formData = new FormData();
-      formData.append('file', bannerFile);
-      try {
-        const response = await fetch('/api/upload', {
-          method: 'POST',
-          body: formData,
-        });
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error || 'Failed to upload banner');
+        formData.append('file', bannerFile);
+        try {
+          const response = await fetch('/api/upload', {
+            method: 'POST',
+            body: formData,
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.error || 'Failed to upload banner');
+          }
+          updates.banner = { type: 'image' as const, url: data.url };
+        } catch (error) {
+          console.error('Banner upload error:', error);
+          setToast({ message: `Failed to upload banner: ${(error as Error).message}`, type: 'error' });
+          return;
         }
-        updates.banner = { type: 'image' as const, url: data.url };
-      } catch (error) {
-        console.error('Banner upload error:', error);
-        setToast({ message: `Failed to upload banner: ${(error as Error).message}`, type: 'error' });
-        return;
-      }
       } else if (vendor?.banner) {
         updates.banner = vendor.banner ?? undefined; // Convert null to undefined
       }
@@ -1115,7 +1194,7 @@ Or reach us anytime at _hello@email.com_ ✨
       }
     } catch (e) {
       console.error(e);
-      setToast({ message: 'Error occured while saving brand page design, try again', type: 'error' })
+      setToast({ message: 'Error occurred while saving brand page design, try again', type: 'error' })
     }
     finally {
       setIsLoadingSave(false);
@@ -1171,7 +1250,7 @@ Or reach us anytime at _hello@email.com_ ✨
 
   return (
     <div className="min-h-screen w-full flex flex-col max-w-[1600px]" style={{ fontFamily: brandStyles.body, background: brandStyles.body_background, color: brandStyles.body_text }}>
-      <ToastNote toast={toast} setToast={setToast} />
+           <ToastNote toast={toast} setToast={setToast} />
       <nav className="px-5 sm:px-20 lg:px-40 py-5 sticky top-0 z-20 border-b transition-all duration-500 ease-in-out  border-[#88888830] bg-[var(--white)]" style={{ background: brandStyles.topbar_background, color: brandStyles.topbar_text }}>
         <div className="mx-auto flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -1446,7 +1525,7 @@ Or reach us anytime at _hello@email.com_ ✨
             </div>
           </div>
         </div>
-         {isVendor && !vendor.ispremium &&
+         {isVendor &&
       <PremiumUserBtn
           user={vendor}
           brandStyles={{
@@ -1471,4 +1550,3 @@ Or reach us anytime at _hello@email.com_ ✨
     </div>
   );
 }
-

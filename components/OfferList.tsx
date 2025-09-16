@@ -4,6 +4,7 @@ import moment from "moment";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { AiFillMinusCircle } from "react-icons/ai";
 import { BsClock } from "react-icons/bs";
 import { IoIosRemoveCircleOutline } from "react-icons/io";
 
@@ -47,8 +48,9 @@ const GridCard = ({ offer, deleteOffer, brandStyles, vendor }: { offer: Offer; d
   <div className={`w-full overflow-hidden ${vendor.offerhover?? 'bend'}`}
    style={{ background: vendor.offerhover!=='highlight'? brandStyles.secondary :'', border: vendor.offerhover!=='highlight'? '0px' : `1px solid ${brandStyles.secondary}`, borderRadius: `${vendor.hero?.buttonStyle}px` }}
   >
+    <Link href={`/offer/${offer.id}`}>
     {offer.media?.[0]?.type === 'video' ? (
-      <video src={offer.media[0].url} autoPlay loop className="h-40 w-full object-cover z-0" style={{ borderTopLeftRadius: `${vendor.hero?.buttonStyle}px`, borderTopRightRadius: `${vendor.hero?.buttonStyle}px` }} />
+      <video src={offer.media[0].url} autoPlay loop muted className="h-40 w-full object-cover z-0" style={{ borderTopLeftRadius: `${vendor.hero?.buttonStyle}px`, borderTopRightRadius: `${vendor.hero?.buttonStyle}px` }} />
     ) : (
       <Image
         width={500}
@@ -61,19 +63,26 @@ const GridCard = ({ offer, deleteOffer, brandStyles, vendor }: { offer: Offer; d
       />
     )}
     <div className="p-3">
-      <Link href={`/offer/${offer.id}`} className="text-sm truncate font-semibold group" style={{ color: brandStyles.body_text }}>
+      <div className="text-sm truncate font-semibold group mb-2" style={{ color: brandStyles.body_text }}>
         {offer.title ?? 'Untitled'}
-      </Link>
-      <div className="flex items-center gap-1 flex-wrap">
-        <p className="text-xs font-semibold flex items-center gap-1" style={{ color: brandStyles.accent }}>
-          <span className="rounded-3xl px-1" style={{ background: brandStyles.body_background }}>
-            {getCurrencySymbol(offer.currency ?? 'NGN')} {formatNumber(offer.price ?? 0)}
+      </div>
+        <div className="text-xs flex flex-col w-full">
+           {offer.old_price && offer.old_price === `${getCurrencySymbol(offer.currency ?? 'NGN')}${offer.price} ${offer.priceunit}` ? (
+                  <></>
+                ) : offer.old_price ? (
+                  <span className="text-[10px] flex gap-1" style={{ color: brandStyles.body_text }}>Was <i className="line-through">{offer.old_price}</i></span>
+                ) : null}
+                <div className="flex w-full gap-1 font-semibold">
+                  Now
+          <span className="px-1" style={{ background: brandStyles.body_background ,color: brandStyles.accent, borderRadius: `${vendor.hero?.buttonStyle}px` }} >
+           {getCurrencySymbol(offer.currency ?? 'NGN')} {formatNumber(offer.price ?? 0)}
           </span>
           <span className="font-light" style={{ color: brandStyles.body_text }}>{offer.priceunit ?? ''}</span>
-        </p>
-      </div>
-    </div>
-    <div className="flex items-center justify-between gap-2 px-3 pb-3">
+          </div>
+        </div>
+    </div> 
+    </Link>
+    <div className="flex items-center justify-between gap-2 px-3 pb-2">
       <span className="flex items-center gap-2">
         <IoIosRemoveCircleOutline onClick={() => deleteOffer(offer.id)} className="text-3xl cursor-pointer" style={{ color: brandStyles.accent }} />
       </span>
@@ -100,37 +109,47 @@ const ListSkeleton = ({ brandStyles }: { brandStyles: BrandStyle }) => (
 
 const ListCard = ({ offer, deleteOffer, brandStyles, vendor }: { offer: Offer; deleteOffer: (offerId: string | null) => void; brandStyles: BrandStyle; vendor: User }) => (
   <div className={`w-full overflow-hidden ${vendor.offerhover?? 'bend'}`} style={{  background: vendor.offerhover!=='highlight'? brandStyles.secondary :'', border: vendor.offerhover!=='highlight'? '0px' : `1px solid ${brandStyles.secondary}`, borderRadius: `${vendor.hero?.buttonStyle}px` }}>
-    <div className="flex items-center p-3">
+    <div className="flex items-center justify-between p-2">
+      <Link href={`/offer/${offer.id}`} className="flex items-center">
       {offer.media?.[0]?.type === 'video' ? (
-        <video src={offer.media[0].url} autoPlay loop className="h-[50px] w-[50px] object-cover rounded" />
+        <video src={offer.media[0].url} autoPlay loop muted className="h-[60px] w-[60px] object-cover rounded" />
       ) : (
         <Image
-          width={50}
-          height={50}
+          width={60}
+          height={60}
           src={offer.media?.[0]?.url ?? '/dummy.webp'}
           alt={offer.title ?? 'Offer'}
-          className="h-[50px] w-[50px] object-cover rounded"
+          className="h-[60px] w-[60px] object-cover rounded"
           priority
         />
       )}
       <div className="ml-3 flex-1">
-        <Link href={`/offer/${offer.id}`} className="text-sm truncate font-semibold group" style={{ color: brandStyles.body_text }}>
+        <div className="text-sm truncate font-semibold group mb-2" style={{ color: brandStyles.body_text }}>
           {offer.title ?? 'Untitled'}
-        </Link>
-        <div className="flex items-center gap-1 flex-wrap">
-          <p className="text-xs font-semibold flex items-center gap-1" style={{ color: brandStyles.accent }}>
-            <span className="rounded-3xl px-1" style={{ background: brandStyles.body_background }}>
-              {getCurrencySymbol(offer.currency ?? 'NGN')} {formatNumber(offer.price ?? 0)}
-            </span>
-            <span className="font-light" style={{ color: brandStyles.body_text }}>{offer.priceunit ?? ''}</span>
-          </p>
         </div>
-        <div className="flex items-center gap-1 text-[10px]" style={{ color: brandStyles.body_text }}>
+        <div className="text-xs flex flex-col w-full">
+           {offer.old_price && offer.old_price === `${getCurrencySymbol(offer.currency ?? 'NGN')}${offer.price} ${offer.priceunit}` ? (
+                  <></>
+                ) : offer.old_price ? (
+                  <span className="text-[10px] flex gap-1" style={{ color: brandStyles.body_text }}>Was <i className="line-through">{offer.old_price}</i></span>
+                ) : null}
+                <div className="flex w-full gap-1 font-semibold">
+                  Now
+          <span className="px-1" style={{ background: brandStyles.body_background ,color: brandStyles.accent, borderRadius: `${vendor.hero?.buttonStyle}px` }} >
+           {getCurrencySymbol(offer.currency ?? 'NGN')} {formatNumber(offer.price ?? 0)}
+          </span>
+          <span className="font-light" style={{ color: brandStyles.body_text }}>{offer.priceunit ?? ''}</span>
+          </div>
+        </div>
+      </div>
+      </Link>
+      <div className="flex flex-col items-end">
+      <IoIosRemoveCircleOutline onClick={() => deleteOffer(offer.id)} className="text-2xl cursor-pointer" style={{ color: brandStyles.accent }} />
+         <div className="flex items-center gap-1 text-[10px]" style={{ color: brandStyles.body_text }}>
           <BsClock />
           {moment(offer.updatedat).fromNow()}
         </div>
-      </div>
-      <IoIosRemoveCircleOutline onClick={() => deleteOffer(offer.id)} className="text-2xl cursor-pointer" style={{ color: brandStyles.accent }} />
+    </div>
     </div>
   </div>
 );
@@ -175,7 +194,7 @@ const MasonryCard = ({ offer, deleteOffer, brandStyles, vendor }: { offer: Offer
       onClick={() => setIsShow((prev) => !prev)} // mobile toggle
    className={`overflow-hidden w-full relative flex items-center justify-center ${vendor.offerhover?? 'bend'}`} style={{ borderRadius: `${vendor.hero?.buttonStyle}px` }}>
     {offer.media?.[0]?.type === 'video' ? (
-      <video src={offer.media[0].url} autoPlay loop className="w-full rounded object-contain" style={{ borderRadius: `${vendor.hero?.buttonStyle}px` }} />
+      <video src={offer.media[0].url} autoPlay muted loop className="w-full rounded object-contain" style={{ borderRadius: `${vendor.hero?.buttonStyle}px` }} />
     ) : (
       <Image
         width={500}
@@ -189,10 +208,17 @@ const MasonryCard = ({ offer, deleteOffer, brandStyles, vendor }: { offer: Offer
     )}
     {isShow && 
       <>
-          <Link href={`/offer/${offer.id}`} className="rounded-3xl px-1 absolute" style={{ background: brandStyles.primary, color: brandStyles.button_text }}>
+          <Link href={`/offer/${offer.id}`} className="p-3 absolute backdrop:blur-[5px]" style={{ background: `${brandStyles.secondary}ea`, color: brandStyles.body_text }}>
+           <div>
             {getCurrencySymbol(offer.currency ?? 'NGN')} {formatNumber(offer.price ?? 0)}
+            </div>
+            {offer.old_price && offer.old_price === `${getCurrencySymbol(offer.currency ?? 'NGN')}${offer.price} ${offer.priceunit}` ? (
+                  <></>
+                ) : offer.old_price ? (
+                <i className="text-[10px] line-through">{offer.old_price}</i>
+                ) : null}
           </Link>
-        <IoIosRemoveCircleOutline onClick={() => deleteOffer(offer.id)} className="text-2xl cursor-pointer absolute top-1 left-1" style={{ color: brandStyles.accent, background: brandStyles.body_background, borderRadius: '50%' }} />
+        <AiFillMinusCircle onClick={() => deleteOffer(offer.id)} className="text-2xl cursor-pointer shadow-lg hover:scale-110 transition-all duration-300 ease-in-out absolute top-1 left-1" style={{ color: brandStyles.secondary, borderRadius: '50%' }} />
       </>
   }
   </div>
@@ -201,7 +227,7 @@ const MasonryCard = ({ offer, deleteOffer, brandStyles, vendor }: { offer: Offer
 
 const TableSkeleton = ({ brandStyles }: { brandStyles: BrandStyle }) => (
   <tr className="border-b animate-pulse" style={{ borderColor: `${brandStyles.primary}20` }}>
-    <td className="p-3">
+    <td className="p-3"> 
       <div className="h-[50px] w-[50px] bg-[var(--light)] rounded" />
     </td>
     <td className="p-3">
@@ -222,8 +248,9 @@ const TableSkeleton = ({ brandStyles }: { brandStyles: BrandStyle }) => (
 const TableCard = ({ offer, deleteOffer, brandStyles, vendor }: { offer: Offer; deleteOffer: (offerId: string | null) => void; brandStyles: BrandStyle; vendor: User }) => (
   <tr className={`border-b ${vendor.offerhover?? 'bend'}`} style={{ borderColor: `${brandStyles.primary}20` }}>
     <td className="p-3">
+      <Link href={`/offer/${offer.id}`}>
       {offer.media?.[0]?.type === 'video' ? (
-        <video src={offer.media[0].url} autoPlay loop className="h-[50px] w-[50px] object-cover rounded" />
+        <video src={offer.media[0].url} autoPlay loop muted className="h-[50px] w-[50px] object-cover rounded" />
       ) : (
         <Image
           width={50}
@@ -234,6 +261,7 @@ const TableCard = ({ offer, deleteOffer, brandStyles, vendor }: { offer: Offer; 
           priority
         />
       )}
+      </Link>
     </td>
     <td className="p-3">
       <Link href={`/offer/${offer.id}`} className="text-sm font-semibold group" style={{ color: brandStyles.body_text }}>
@@ -241,12 +269,21 @@ const TableCard = ({ offer, deleteOffer, brandStyles, vendor }: { offer: Offer; 
       </Link>
     </td>
     <td className="p-3">
-      <p className="text-xs font-semibold" style={{ color: brandStyles.accent }}>
+       <Link href={`/offer/${offer.id}`} className="flex gap-2 flex-wrap">
+        {offer.old_price && offer.old_price === `${getCurrencySymbol(offer.currency ?? 'NGN')}${offer.price} ${offer.priceunit}` ? (
+                  <></>
+                ) : offer.old_price ? (
+                <i className="text-[10px]">{offer.old_price}</i>
+                ) : null}
+                <span className="">is now
+      <span className="text-xs font-semibold" style={{ color: brandStyles.accent }}>
         <span className="rounded-3xl px-1" style={{ background: brandStyles.body_background }}>
-          {getCurrencySymbol(offer.currency ?? 'NGN')} {formatNumber(offer.price ?? 0)}
+         {getCurrencySymbol(offer.currency ?? 'NGN')} {formatNumber(offer.price ?? 0)}
         </span>
         <span className="font-light" style={{ color: brandStyles.body_text }}>{offer.priceunit ?? ''}</span>
-      </p>
+      </span>
+      </span>
+      </Link>
     </td>
     <td className="p-3 text-sm" style={{ color: brandStyles.body_text }}>{offer.category ?? 'N/A'}</td>
     <td className="p-3 text-sm" style={{ color: brandStyles.body_text }}>

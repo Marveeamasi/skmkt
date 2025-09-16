@@ -54,7 +54,7 @@ export default function OffersEditCard({
 
   return (
     <div className="bg-[var(--white)] text-[var(--black)] p-8 rounded-xl border border-[#88888830] max-w-4xl mx-auto mb-8">
-              <h2 className="text-2xl font-bold mb-5 text-center" style={{ fontFamily: brandStyles.heading, color: brandStyles.accent }}>Create New Offer</h2>
+              <h2 className="text-3xl font-bold mb-5 text-center" style={{ fontFamily: brandStyles.heading }}>Create New Offer</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm">
                 <div>
                   <label className="block text-sm font-medium mb-2">Title</label>
@@ -145,7 +145,7 @@ export default function OffersEditCard({
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-sm font-medium mb-2">Media (3-5 items, 15 secs quality video)</label>
+                  <label className="block text-sm font-medium mb-2">{true? `Media (5+ images, up to 2 mins quality video)`:`Media (3-5 images, 15 secs quality video)`}</label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                  {(newOffer?.media ?? []).map((media, index) => (
   <div key={index} className="flex items-center p-4 gap-4 justify-between bg-[#88888810] rounded-lg">
@@ -191,8 +191,8 @@ export default function OffersEditCard({
     <div className="flex flex-col gap-2">
       <label
         htmlFor={`upload-new-${index}`}
-        className="p-2 px-4 text-sm font-medium hover:opacity-80 transition text-center cursor-pointer"
-        style={{ background: brandStyles.primary, color: brandStyles.button_text, borderRadius: `${vendor?.hero?.buttonStyle ?? '0'}px` }}
+        className="p-2 px-4 text-sm font-medium hover:opacity-80 transition text-center cursor-pointer bg-[var(--light)]"
+        style={{ borderRadius: `${vendor?.hero?.buttonStyle ?? '0'}px` }}
       >
         Upload
       </label>
@@ -218,8 +218,8 @@ export default function OffersEditCard({
                   </div>
                   <button
                     onClick={addMedia}
-                    className="mt-4 p-3 px-5 text-sm font-medium hover:opacity-80 transition flex items-center gap-2"
-                    style={{ border: `1px solid ${brandStyles.primary}`, color: brandStyles.primary, borderRadius: `${vendor?.hero?.buttonStyle ?? '0'}px` }}
+                    className="mt-4 p-3 border border-[var(--dark)] text-[var(--black)] px-5 text-sm font-medium hover:opacity-80 transition flex items-center gap-2"
+                    style={{ borderRadius: `${vendor?.hero?.buttonStyle ?? '0'}px` }}
                   >
                     <FaPlus/> Media
                   </button>

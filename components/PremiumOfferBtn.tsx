@@ -17,7 +17,7 @@ const PremiumOfferBtn = ({ offer, brandStyles }: PremiumOfferBtnProps) => {
   const [showOfferPremium, setShowOfferPremium] = useState(false);
 
   // Don't show button if offer is already premium
-  if (offer?.is_premium) {
+  if (offer?.is_premium && offer.premium_features?.length === 2) {
     return null;
   }
 
@@ -36,7 +36,7 @@ const PremiumOfferBtn = ({ offer, brandStyles }: PremiumOfferBtnProps) => {
       </button>
       {showOfferPremium && (
         <div className="absolute bottom-full mb-2  w-full max-w-md">
-          <OfferPremium offerId={offer?.id || ''} />
+          <OfferPremium offer={offer || {}} />
         </div>
       )}
     </div>

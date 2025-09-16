@@ -90,7 +90,7 @@ const HeroSection = ({ user }: { user: User | CurrentUser | null }) => {
             href={user?.title ?? 'new'}
             className="px-6 py-3 rounded-3xl bg-[var(--primary)] max-sm:w-full text-[var(--white)] hover:bg-[var(--black)] font-semibold transition-colors text-sm"
           >
-            Create Your Simple Website
+            Create Your Website
           </Link>
           <Link
             href="/#search-bar"
@@ -127,9 +127,9 @@ const WhatYouCanDoSection = () => {
 
   const features = [
     {
-      title: 'Build Your Website ~ Brand',
+      title: 'Brand page: your mini website that sells for you.',
       description:
-        'Create a fully customizable website for your business in minutes, no coding, no stress, no cost! Add your hero banner, about section, social links, bank details, and choose from stunning themes like Minimal, Vibrant, Modern, or Elegant.',
+        'Create a fully customizable sales page for your business in minutes, no coding, no stress, no cost! Add your hero banner, about section, social links, bank details, and choose from stunning themes like Minimal, Vibrant, Modern, or Elegant.',
       video: '/demo.mp4',
     },
     {

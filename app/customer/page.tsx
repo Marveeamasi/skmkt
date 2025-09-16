@@ -184,41 +184,168 @@ export default function CustomerNeedsPage() {
     };
   }, [setToast]);
 
+  // Create notifications for users who have the current user in their loyalists (MODIFIED: Now also sends emails to loyalists unconditionally, as batch offline check via useUserPresence hook is not feasible in async functions without per-user channels; this approximates "if offline" by always sending for alert importance, similar to chat but without realtime check)
   const createNotificationsForLoyalists = async (itemId: string, itemTitle: string, itemType: 'offer' | 'need', action: 'created' | 'updated') => {
-     try {
-       // Fetch users who have the current user in their loyalists array
-       const { data: usersWithLoyalists, error: userError } = await supabase
-         .from('users')
-         .select('id')
-         .contains('loyalists', [user?.id]);
-       if (userError) throw userError;
+    try {
+      // Fetch users who have the current user in their loyalists array, now including email for batch email sending
+      const { data: usersWithLoyalists, error: userError } = await supabase
+        .from('users')
+        .select('id, email')
+        .contains('loyalists', [user?.id]);
+      if (userError) throw userError;
 
-       const loyalistUserIds = usersWithLoyalists?.map((u) => u.id) || [];
-       if (loyalistUserIds.length === 0) return; // No users to notify
+      const loyalistUserIds = usersWithLoyalists?.map((u) => u.id) || [];
+      if (loyalistUserIds.length === 0) return; // No users to notify
 
-       // Create notification for each loyalist user
-       const notifications = loyalistUserIds.map((loyalistId: string) => ({
-         userid: loyalistId,
-         type: 'others',
-         itemid: itemId,
-         senderid: user?.id,
-         message: `${itemType === 'offer' ? 'Offer' : 'Need'} ${action}: ${itemTitle}`,
-         isread: false,
-         createdat: new Date().toISOString(),
-         itemtype: itemType,
-       }));
+      // Create notification for each loyalist user
+      const notifications = loyalistUserIds.map((loyalistId: string) => ({
+        userid: loyalistId,
+        type: 'others',
+        itemid: itemId,
+        senderid: user?.id,
+        message: `${itemType === 'offer' ? 'Offer' : 'Need'} ${action}: ${itemTitle}`,
+        isread: false,
+        createdat: new Date().toISOString(),
+        itemtype: itemType,
+      }));
 
-       const { error: notificationError } = await supabase
-         .from('notifications')
-         .insert(notifications);
-       if (notificationError) throw notificationError;
+      const { error: notificationError } = await supabase
+        .from('notifications')
+        .insert(notifications);
+      if (notificationError) throw notificationError;
 
-       console.log('Notifications created for users with current user in their loyalists');
-     } catch (error) {
-       console.error('Error creating notifications for loyalists:', error);
-       setToast({ message: 'Error creating notifications for loyalists.', type: 'error' });
-     }
-   };
+      // ADDED: Send emails to all loyalists (always, as offline check not implemented for batch; see comment above)
+      for (const loyalist of usersWithLoyalists) {
+        const emailText = `${action.charAt(0).toUpperCase() + action.slice(1)} ${itemType} from ${emailToName(user?.email || 'Someone')}: "${itemTitle}". View it at ${process.env.NEXT_PUBLIC_APP_URL}/need/${itemId}.`;
+        const emailHtml = `
+          <div style="font-family: Arial, sans-serif; padding: 20px;">
+            <h1>${action.charAt(0).toUpperCase() + action.slice(1)} ${itemType} Notification</h1>
+            <p>You have a ${action} ${itemType} from <strong>${emailToName(user?.email || 'Someone')}</strong>:</p>
+            <p>"<strong>${itemTitle}</strong>"</p>
+            <p>
+              <a href="${process.env.NEXT_PUBLIC_APP_URL}/need/${itemId}" style="display: inline-block; padding: 10px 20px; background-color: #4F7942; color: #ffffff; text-decoration: none; border-radius: 5px;">
+                View ${itemType}
+              </a>
+            </p>
+            <p>Best regards,<br>SkwerMkt Team</p>
+          </div>
+        `;
+
+        try {
+          await fetch('/api/send-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              to: loyalist.email,
+              subject: `${action.charAt(0).toUpperCase() + action.slice(1)} ${itemType}: ${itemTitle}`,
+              text: emailText,
+              html: emailHtml,
+            }),
+          });
+        } catch (emailError) {
+          console.log('Failed to send email to loyalist:', emailError);
+        }
+      }
+
+      console.log('Notifications and emails sent for users with current user in their loyalists');
+    } catch (error) {
+      console.error('Error creating notifications for loyalists:', error);
+      setToast({ message: 'Error creating notifications for loyalists.', type: 'error' });
+    }
+  };
+
+  // ADDED: New function to create notifications (and emails) for premium offer owners with "alert on relevant needs" feature
+  const createNotificationsForPremiumOffers = async (need: Need, action: 'created' | 'updated') => {
+    try {
+      // Helper to check tag overlap
+      const hasTagOverlap = (offerTags: string[] | null, needTags: string[] | null): boolean => {
+        if (!offerTags || !needTags) return false;
+        return offerTags.some(tag => needTags.includes(tag));
+      };
+
+      // Query premium offers with the feature, matching category exactly and location via ilike for partial matches (e.g., city/suburb)
+      const { data: premiumOffers, error: offerError } = await supabase
+        .from('offers')
+        .select('id, vendorid, title, tags')
+        .eq('is_premium', true)
+        .contains('premium_features', ['alert on relevant needs'])
+        .eq('category', need.category)
+        .ilike('location', `%${need.location}%`);
+      if (offerError) throw offerError;
+
+      // ADDED: Filter for tag overlap (at least one common tag)
+      const filteredOffers = premiumOffers?.filter(offer => hasTagOverlap(offer.tags, need.tags)) || [];
+      const vendorIds = [...new Set(filteredOffers.map((o) => o.vendorid))];
+      if (vendorIds.length === 0) return;
+
+      // Fetch vendor emails
+      const { data: vendors, error: vendorError } = await supabase
+        .from('users')
+        .select('id, email')
+        .in('id', vendorIds);
+      if (vendorError) throw vendorError;
+
+      const vendorMap = new Map(vendors?.map((v) => [v.id, v]) || []);
+
+      // Create notifications for each unique vendor
+      const notifications = vendorIds.map((vendorId: string) => ({
+        userid: vendorId,
+        type: 'relevant need alert',
+        itemid: need.id,
+        senderid: need.customerid, // Sender is the need creator
+        message: `${action} relevant need: ${need.title} (matches your offer)`,
+        isread: false,
+        createdat: new Date().toISOString(),
+        itemtype: 'need',
+      }));
+
+      const { error: notificationError } = await supabase
+        .from('notifications')
+        .insert(notifications);
+      if (notificationError) throw notificationError;
+
+      // Send emails to all matching vendors (always, as batch offline check not implemented; see comment in createNotificationsForLoyalists)
+      for (const offer of filteredOffers) {
+        const vendor = vendorMap.get(offer.vendorid);
+        if (!vendor) continue;
+
+        const emailText = `${action.charAt(0).toUpperCase() + action.slice(1)} relevant need "${need.title}" matching your offer "${offer.title}". View it at ${process.env.NEXT_PUBLIC_APP_URL}/need/${need.id}.`;
+        const emailHtml = `
+          <div style="font-family: Arial, sans-serif; padding: 20px;">
+            <h1>Relevant ${action} Need Alert</h1>
+            <p>A new ${action} need <strong>"${need.title}"</strong> matches your premium offer <strong>"${offer.title}"</strong>:</p>
+            <p>Category: ${need.category} | Location: ${need.location}</p>
+            <p>
+              <a href="${process.env.NEXT_PUBLIC_APP_URL}/need/${need.id}" style="display: inline-block; padding: 10px 20px; background-color: #4F7942; color: #ffffff; text-decoration: none; border-radius: 5px;">
+                View Need
+              </a>
+            </p>
+            <p>Best regards,<br>SkwerMkt Team</p>
+          </div>
+        `;
+
+        try {
+          await fetch('/api/send-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              to: vendor.email,
+              subject: `Relevant ${action} Need Alert: ${need.title}`,
+              text: emailText,
+              html: emailHtml,
+            }),
+          });
+        } catch (emailError) {
+          console.log('Failed to send email to premium vendor:', emailError);
+        }
+      }
+
+      console.log('Notifications and emails created for premium offer owners with relevant need alerts');
+    } catch (error) {
+      console.error('Error creating notifications for premium offers:', error);
+      setToast({ message: 'Error creating premium notifications.', type: 'error' });
+    }
+  };
 
   const handleSubmitNeed = async (): Promise<void> => {
     if (!user) {
@@ -250,31 +377,32 @@ export default function CustomerNeedsPage() {
       tags: newNeed.tags || [],
     };
     setIsLoadingSubmit(true);
-  setIsLoadingSubmit(true);
-  const { data: insertedNeed, error } = await supabase
-    .from('needs')
-    .insert(newNeedObj)
-    .select()
-    .single();
-  if (error) {
-    setIsLoadingSubmit(false);
-    console.error('Error inserting need:', error);
-    setToast({ message: 'Error occurred while saving need, please try again.', type: 'error' });
-    return;
-  }
-   // Send notifications if online
-  if (navigator.onLine) {
-    await createNotificationsForLoyalists(
-      insertedNeed.id,
-      insertedNeed.title,
-      'need',
-      'created'
-    );
-  } else {
-    setToast({ message: 'You are offline. Notifications for loyalists will not be sent.', type: 'info' });
-  }
+    const { data: insertedNeed, error } = await supabase
+      .from('needs')
+      .insert(newNeedObj)
+      .select()
+      .single();
+    if (error) {
+      setIsLoadingSubmit(false);
+      console.error('Error inserting need:', error);
+      setToast({ message: 'Error occurred while saving need, please try again.', type: 'error' });
+      return;
+    }
+    // Send notifications if online
+    if (navigator.onLine) {
+      await createNotificationsForLoyalists(
+        insertedNeed.id,
+        insertedNeed.title,
+        'need',
+        'created'
+      );
+      // ADDED: Notify premium offer owners with relevant need alerts
+      await createNotificationsForPremiumOffers(insertedNeed, 'created');
+    } else {
+      setToast({ message: 'You are offline. Notifications will not be sent.', type: 'info' });
+    }
 
-  setToast({ message: 'Need created successfully.', type: 'success' });
+    setToast({ message: 'Need created successfully.', type: 'success' });
     try {
         await getUserInteraction({ recentPrice: newNeed.price, recentCurrency: newNeed.currency, recentCategory: newNeed.category, recentLocation: newNeed.location, recentTags: newNeed.tags || [] });
       } catch (error) {

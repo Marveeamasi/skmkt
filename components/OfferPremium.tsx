@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useUser } from '@/context/UserContext';
 import { supabase } from '@/lib/supabase';
+import { Offer, PremiumFeatureType } from '@/types';
 
 // Define PaystackPop type
 interface PaystackPop {
@@ -25,24 +26,22 @@ declare global {
 }
 
 interface OfferPremiumProps {
-  offerId: string;
+  offer: Partial<Offer>;
 }
 
-const OfferPremium = ({ offerId }: OfferPremiumProps) => {
+const OfferPremium = ({ offer }: OfferPremiumProps) => {
   const { user } = useUser();
   const [loading, setLoading] = useState(false);
   const [scriptLoaded, setScriptLoaded] = useState(false);
-  const [premiumFeature, setPremiumFeature] = useState<string>('images');
+  const [premiumFeature, setPremiumFeature] = useState<string>('');
 
   const pricesNGN: Record<string, number> = {
-    images: 100,
-    video: 300,
-    alert: 500,
+    media: 500,
+    alert: 1500,
   }; // In Naira
   const pricesUSD: Record<string, number> = {
-    images: 0.1,
-    video: 0.3,
-    alert: 0.5,
+    media: 0.5,
+    alert: 1.5,
   }; // In USD
   const isNigeria = user?.country === 'Nigeria';
   const currency = isNigeria ? 'NGN' : 'USD';
@@ -68,35 +67,32 @@ const OfferPremium = ({ offerId }: OfferPremiumProps) => {
   }, []);
 
   // Async function to verify payment
-  const verifyPayment = async (reference: string, offerId: string, feature: string, userId: string) => {
-    try {
-      const response = await fetch('/api/verify-offer-payment', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ref: reference, offerId, feature, userId }),
-      });
-      const result = await response.json();
-      console.log('Verify offer payment result:', result);
-      if (result.error) {
-        alert(`Payment verification failed: ${result.error}`);
-        console.error('Verification error:', result.error);
-      } else {
-        alert('Premium feature activated for your offer!');
-        await supabase
-          .from('offers')
-          .update({
-            is_premium: true,
-            premium_features: { [feature]: true },
-            premium_payment_ref: reference,
-          })
-          .eq('id', offerId);
-      }
-    } catch (error) {
-      alert('Error verifying payment. Please contact support.');
-      console.error('Verification error:', error);
+const verifyPayment = async (reference: string, offerId: string, feature: string, userId: string, premiumFeatures: PremiumFeatureType) => {
+  try {
+    const response = await fetch('/api/verify-offer-payment', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ref: reference, offerId, feature, userId, premiumFeatures }),
+    });
+    const result = await response.json();
+    console.log('Verify offer payment result:', result);
+    if (result.status === 'success') {
+      alert('Premium feature activated for your offer! Refresh to see changes.');
+      // Optional: window.location.reload(); or re-fetch offer via context
+    } else if (result.status === 'pending') {
+      alert('Payment initiated successfully! For bank transfers, confirmation may take a few minutes to 24 hours. Check back soon or contact support if delayed.');
+    } else if (result.error) {
+      alert(`Payment verification failed: ${result.error}`);
+      console.error('Verification error:', result.error);
+    } else {
+      alert('Payment status unclear. Please check your email or contact support.');
     }
-    setLoading(false);
-  };
+  } catch (error) {
+    alert('Error verifying payment. Please contact support.');
+    console.error('Verification error:', error);
+  }
+  setLoading(false);
+};
 
   const handlePayment = () => {
     if (!user) {
@@ -112,7 +108,7 @@ const OfferPremium = ({ offerId }: OfferPremiumProps) => {
       alert('Paystack payment system is unavailable. Please try again later.');
       return;
     }
-    if (!offerId) {
+    if (!offer.id) {
       alert('Invalid offer ID.');
       return;
     }
@@ -123,17 +119,13 @@ const OfferPremium = ({ offerId }: OfferPremiumProps) => {
       email: user.email,
       amount,
       currency,
-      metadata: { user_id: user.id, offer_id: offerId, premium_feature: premiumFeature },
+      metadata: { user_id: user.id, offer_id: offer.id, premium_feature: premiumFeature },
       channels: isNigeria ? ['card', 'bank', 'bank_transfer'] : ['card'],
       callback: (response: { reference: string; status: string }) => {
-        console.log('Paystack callback response:', response);
-        if (response.status !== 'success') {
-          alert('Payment failed or was cancelled.');
-          setLoading(false);
-          return;
-        }
-        verifyPayment(response.reference, offerId, premiumFeature, user.id);
-      },
+  console.log('Paystack callback response:', response);
+  // Always verify, regardless of callback status
+  verifyPayment(response.reference, offer.id ?? '', premiumFeature, user.id, offer.premium_features ?? []);
+},
       onClose: () => {
         console.log('Paystack payment closed');
         alert('Payment cancelled.');
@@ -157,19 +149,16 @@ const OfferPremium = ({ offerId }: OfferPremiumProps) => {
         onChange={(e) => setPremiumFeature(e.target.value)}
         className="w-full p-2 mb-4 rounded-lg bg-[var(--white)] text-[var(--black)]"
       >
-        <option value="images">
-          More images 5+ ({isNigeria ? `₦${pricesNGN.images}` : `$${pricesUSD.images}`})
-        </option>
-        <option value="video">
-          Up to 2mins video ({isNigeria ? `₦${pricesNGN.video}` : `$${pricesUSD.video}`})
-        </option>
-        <option value="alert">
+        {!offer.premium_features?.includes('more media') && <option value="more media">
+         5+ images and Up to 2mins video ({isNigeria ? `₦${pricesNGN.video}` : `$${pricesUSD.video}`})
+        </option>}
+       {!offer.premium_features?.includes('alert on relevant needs') && <option value="alert on relevant needs">
           Place needs alert ({isNigeria ? `₦${pricesNGN.alert}` : `$${pricesUSD.alert}`})
-        </option>
+        </option>}
       </select>
       <button
         onClick={handlePayment}
-        disabled={loading || !user || !scriptLoaded || !offerId}
+        disabled={loading || !user || !scriptLoaded || !offer.id}
         className="w-full bg-[var(--primary)] text-[var(--white)] px-4 py-2 rounded-lg hover:bg-[var(--accent)] transition-colors"
       >
         {loading ? 'Processing...' : 'Pay Now'}

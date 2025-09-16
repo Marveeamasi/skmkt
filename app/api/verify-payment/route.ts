@@ -11,6 +11,16 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
+    // Check if already processed
+    const { data: existingUser } = await supabase
+      .from('users')
+      .select('payment_ref')
+      .eq('id', userId)
+      .single();
+    if (existingUser && existingUser.payment_ref === ref) {
+      return NextResponse.json({ status: 'already_processed' });
+    }
+
     // Verify transaction with Paystack
     const response = await axios.get(`https://api.paystack.co/transaction/verify/${ref}`, {
       headers: {
@@ -18,7 +28,9 @@ export async function POST(req: Request) {
       },
     });
 
-    if (response.data.status && response.data.data.status === 'success') {
+    const paystackStatus = response.data.data.status;
+
+    if (paystackStatus === 'success') {
       // Calculate expiry based on subscription type
       let expiry;
       if (type === '24h') expiry = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
@@ -28,7 +40,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: 'Invalid subscription type' }, { status: 400 });
       }
 
-      // Update user in Supabase
+      // Update user in Supabase 
       const { error } = await supabase
         .from('users')
         .update({
@@ -47,6 +59,8 @@ export async function POST(req: Request) {
       }
 
       return NextResponse.json({ status: 'success' });
+    } else if (paystackStatus === 'pending') {
+      return NextResponse.json({ status: 'pending', message: 'Awaiting confirmation' });
     }
 
     return NextResponse.json({ error: 'Payment verification failed' }, { status: 400 });

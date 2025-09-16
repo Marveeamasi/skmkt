@@ -31,7 +31,7 @@ import InfoMenu from '@/components/InfoMenu';
 // Showcase Skeleton Component
 const ShowcaseSkeleton = () => (
   <div className="relative h-48 w-32 rounded-2xl bg-[var(--light)] backdrop-blur-2xl animate-pulse">
-  <IoIosPricetag className='absolute top-1 text-[var(--accent)] right-[-10px] rotate-[290deg] text-3xl' />
+    <IoIosPricetag className='absolute top-1 text-[var(--accent)] right-[-10px] rotate-[290deg] text-3xl' />
   </div>
 );
 
@@ -103,7 +103,7 @@ const Navbar = ({ activeSection, setActiveSection }: { activeSection: 'offers' |
 );
 
 const ShowcaseCard = ({ item }: { item: User }) => {
-  const media = item.banner?? null;
+  const media = item.banner ?? null;
 
   return (
     <Link href={`/${item.title ?? 'new'}`}>
@@ -123,14 +123,14 @@ const ShowcaseCard = ({ item }: { item: User }) => {
         )}
         <div className="w-full p-2 rounded-b-2xl" style={{ background: "loyalists" in item || "offers" in item ? 'var(--white)' : 'var(--secondary)', color: "loyalists" in item || "offers" in item ? 'var(--black)' : 'var(--primary)' }}>
           <h3 className="text-xs truncate font-bold text-center">{item.title ?? 'Untitled'}</h3>
-            <div className="flex items-center justify-between">
-              <p className="text-xs mt-1 flex items-end gap-1 truncate">
-                {item.loyalists?.length ?? 0} <span className="text-[10px]">loyalist{(item.loyalists?.length ?? 0) > 1 && 's'}</span>
-              </p>
-              <p className="text-xs mt-1 flex items-center gap-1 truncate">
-                {item.offers?.length ?? 0} <span className="text-[10px]">offer{(item.offers?.length ?? 0) > 1 && 's'}</span>
-              </p>
-            </div> 
+          <div className="flex items-center justify-between">
+            <p className="text-xs mt-1 flex items-end gap-1 truncate">
+              {item.loyalists?.length ?? 0} <span className="text-[10px]">loyalist{(item.loyalists?.length ?? 0) > 1 && 's'}</span>
+            </p>
+            <p className="text-xs mt-1 flex items-center gap-1 truncate">
+              {item.offers?.length ?? 0} <span className="text-[10px]">offer{(item.offers?.length ?? 0) > 1 && 's'}</span>
+            </p>
+          </div>
         </div>
       </div>
     </Link>
@@ -278,7 +278,7 @@ const Showcase = ({ isOnline, setToast }: { isOnline: boolean; setToast: (toast:
               onClick={() => scrollByAmount("left")}
               className="absolute top-1/2 -translate-y-1/2 rounded-full w-10 h-10 flex items-center justify-center bg-[var(--secondary)] left-2 text-3xl text-[var(--black)] hover:text-[var(--accent)] shadow p-2"
             >
-              <TbArrowBadgeLeft/>
+              <TbArrowBadgeLeft />
             </button>
           )}
 
@@ -288,7 +288,7 @@ const Showcase = ({ isOnline, setToast }: { isOnline: boolean; setToast: (toast:
               onClick={() => scrollByAmount("right")}
               className="absolute top-1/2 -translate-y-1/2 rounded-full w-10 h-10 flex items-center justify-center bg-[var(--secondary)] right-2 text-3xl shadow p-2 text-[var(--black)] hover:text-[var(--accent)]"
             >
-             <TbArrowBadgeRight/>
+              <TbArrowBadgeRight />
             </button>
           )}
         </div>
@@ -322,7 +322,7 @@ const OfferCard = ({ offer, userId, mutate, setToast }: { offer: Offer; userId: 
         : [...(offer.approvals ?? []), userId];
       const { error } = await supabase
         .from('offers')
-        .update({ approvals: newApprovals})
+        .update({ approvals: newApprovals })
         .eq('id', offer.id);
       if (error) throw error;
       mutate();
@@ -341,7 +341,7 @@ const OfferCard = ({ offer, userId, mutate, setToast }: { offer: Offer; userId: 
     <div className="bg-[var(--secondary)] text-[var(--black)] rounded-xl w-full overflow-hidden cardmove">
       <Link href={`/offer/${offer.id}`}>
         {offer.media?.[0]?.type === 'video' ? (
-          <video src={offer.media[0].url} controls loop className="h-40 w-full object-cover rounded-t-xl" />
+          <video src={offer.media[0].url} controls muted loop className="h-40 w-full object-cover rounded-t-xl" />
         ) : (
           <Image
             width={500}
@@ -355,11 +355,18 @@ const OfferCard = ({ offer, userId, mutate, setToast }: { offer: Offer; userId: 
         <div className="p-3">
           <h3 className="text-sm truncate font-bold text-[var(--primary)] mb-2">{offer.title ?? 'Untitled'}</h3>
           <div className="flex items-center gap-1 flex-wrap">
-            <p className="text-xs font-bold">
-              {getCurrencySymbol(offer.currency ?? 'USD')}
-              {formatNumber(offer.price ?? 0)} <span className='font-light'>{offer.priceunit ?? ''}</span>
-            </p>
-            <p className="text-xs text-[var(--dark)]">@{offer.location ?? 'Unknown'}</p>
+            <div>
+                  {offer.old_price && offer.old_price === `${getCurrencySymbol(offer.currency ?? 'USD')}${offer.price} ${offer.priceunit}` ? (
+                  <></>
+                ) : offer.old_price ? (
+                  <span className="text-[var(--dark)] line-through decoration-[#888888ee] text-[10px] italic">{offer.old_price}</span>
+                ) : null}
+              <p className="text-xs font-bold text-[var(--black)]">
+                {getCurrencySymbol(offer.currency ?? 'NGN')}
+                {formatNumber(offer.price ?? 0)} <span className='font-light'>{offer.priceunit ?? ''}</span>
+              </p>
+            </div>
+            <p className="text-xs text-[var(--black)] rounded-lg bg-[#88888820] px-1">@{offer.location ?? 'Unknown'}</p>
           </div>
         </div>
       </Link>
@@ -479,17 +486,17 @@ const getSortKey = (item: Offer | Need, interactions: Interactions): [number, nu
 
   // Check price match (within a reasonable range, e.g., ±10%)
   if (interactions.recentPrice !== null && item.price !== null && item.price !== undefined) {
-    const isNigerian = interactions.recentCurrency=='NGN';
+    const isNigerian = interactions.recentCurrency == 'NGN';
     if (typeof interactions.recentPrice === "number") {
-    const priceDiff = Math.abs(item.price - interactions.recentPrice);
-   const priceThreshold = interactions.recentPrice < (isNigerian? 50000:100) ? interactions.recentPrice * 0.2 :
-                      interactions.recentPrice < (isNigerian? 500000:1000) ? interactions.recentPrice * 0.15 :
-                      interactions.recentPrice * 0.1;
-    if (priceDiff <= priceThreshold) {
-      matchScore += 2;
+      const priceDiff = Math.abs(item.price - interactions.recentPrice);
+      const priceThreshold = interactions.recentPrice < (isNigerian ? 50000 : 100) ? interactions.recentPrice * 0.2 :
+        interactions.recentPrice < (isNigerian ? 500000 : 1000) ? interactions.recentPrice * 0.15 :
+          interactions.recentPrice * 0.1;
+      if (priceDiff <= priceThreshold) {
+        matchScore += 2;
+      }
     }
   }
-     }
 
   // Check tags match (at least one common tag)
   if (
@@ -537,27 +544,27 @@ export default function Home() {
   );
 
   // Handle SearchBar visibility
-useEffect(() => {
-  const observer = new IntersectionObserver(
-    ([entry]) => {
-      setShowSearchIcon(!entry.isIntersecting);
-    },
-    { threshold: 0 }
-  );
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setShowSearchIcon(!entry.isIntersecting);
+      },
+      { threshold: 0 }
+    );
 
-  const el = searchBarRef.current; // snapshot ref value
+    const el = searchBarRef.current; // snapshot ref value
 
-  if (el) {
-    observer.observe(el);
-  }
-
-  return () => {
     if (el) {
-      observer.unobserve(el);
+      observer.observe(el);
     }
-    observer.disconnect();
-  };
-}, []);
+
+    return () => {
+      if (el) {
+        observer.unobserve(el);
+      }
+      observer.disconnect();
+    };
+  }, []);
 
   const handleSearchIconClick = useCallback(() => {
     if (searchBarRef.current) {
@@ -620,12 +627,12 @@ useEffect(() => {
     };
   }, [setToast]);
 
-const { data: offersData, error: offersError, mutate: mutateOffers } = useSupabaseQuery<Offer[]>(
+  const { data: offersData, error: offersError, mutate: mutateOffers } = useSupabaseQuery<Offer[]>(
     `offers_${user?.id || 'anonymous'}_${searchQuery}_${category}_${price}_${location}`,
     async () => {
       let query = supabase
         .from('offers')
-        .select('id, vendorid, title, description, category, price, is_premium, premium_features, premium_payment_ref, priceunit, currency, location, media, approvals, disapprovals, commentlength, createdat, updatedat, tags')
+        .select('id, vendorid, title, description, category, old_price, price, is_premium, premium_features, premium_payment_ref, priceunit, currency, location, media, approvals, disapprovals, commentlength, createdat, updatedat, tags')
         .order('updatedat', { ascending: false })
         .order('createdat', { ascending: false })
         .limit(100);
@@ -634,18 +641,18 @@ const { data: offersData, error: offersError, mutate: mutateOffers } = useSupaba
         setIsOffersLoading(true);
         query = query.or(`title.ilike.%${searchQuery}%,description.ilike.%${searchQuery}%,tags.cs.{${searchQuery}}`);
       }
-      if (category){
+      if (category) {
         setIsOffersLoading(true);
-         query = query.eq('category', category);
-        }
+        query = query.eq('category', category);
+      }
       if (price) {
         setIsOffersLoading(true);
         query = query.eq('price', Number(price));
       }
-      if (location){
+      if (location) {
         setIsOffersLoading(true);
-         query = query.ilike('location', `%${location}%`);
-     }
+        query = query.ilike('location', `%${location}%`);
+      }
       const { data, error } = await query;
       if (error) throw error;
       localStorage.setItem(`offers_cache_${user?.id || 'anonymous'}_${searchQuery}_${category}_${price}_${location}`, JSON.stringify(data ?? []));
@@ -673,18 +680,18 @@ const { data: offersData, error: offersError, mutate: mutateOffers } = useSupaba
         setIsNeedsLoading(true);
         query = query.or(`title.ilike.%${searchQuery}%,description.ilike.%${searchQuery}%,tags.cs.{${searchQuery}}`);
       }
-      if (category){
-        setIsNeedsLoading(true); 
+      if (category) {
+        setIsNeedsLoading(true);
         query = query.eq('category', category);
       }
-      if (price){
+      if (price) {
         setIsNeedsLoading(true);
-         query = query.eq('price', Number(price));
-        }
-      if (location){
+        query = query.eq('price', Number(price));
+      }
+      if (location) {
         setIsNeedsLoading(true);
-         query = query.ilike('location', `%${location}%`);
-        }
+        query = query.ilike('location', `%${location}%`);
+      }
 
       const { data, error } = await query;
       if (error) throw error;
@@ -789,7 +796,7 @@ const { data: offersData, error: offersError, mutate: mutateOffers } = useSupaba
           localStorage.setItem('unique_locations_cache', JSON.stringify(locations));
         }
       } catch (e) {
-       console.log(e);
+        console.log(e);
         setToast({ message: 'Error loading locations.', type: 'error' });
       }
     } else if (locationData) {
@@ -798,19 +805,19 @@ const { data: offersData, error: offersError, mutate: mutateOffers } = useSupaba
     }
   }, [locationError, locationData, user?.country]);
 
-const showAll = useCallback(() => {
-  setSearchQuery('');
-  setCategory(null);
-  setPrice(null);
-  setLocation(null);
-}, []);
+  const showAll = useCallback(() => {
+    setSearchQuery('');
+    setCategory(null);
+    setPrice(null);
+    setLocation(null);
+  }, []);
 
   // Function to parse user input for numbers (e.g., 3k, 2.5M, 1B)
   const parseNumberInput = (input: string): number => {
     const cleanInput = input.toLowerCase().replace(/[^0-9.kmb]/g, '');
     const multiplier = cleanInput.includes('b') ? 1_000_000_000 :
-                      cleanInput.includes('m') ? 1_000_000 :
-                      cleanInput.includes('k') ? 1_000 : 1;
+      cleanInput.includes('m') ? 1_000_000 :
+        cleanInput.includes('k') ? 1_000 : 1;
     const numberPart = parseFloat(cleanInput.replace(/[kmb]/g, ''));
     return isNaN(numberPart) ? 0 : numberPart * multiplier;
   };
@@ -870,7 +877,7 @@ const showAll = useCallback(() => {
           localStorage.setItem('unique_prices_cache', JSON.stringify(prices.sort((a, b) => a - b)));
         }
       } catch (e) {
-       console.log(e);
+        console.log(e);
         setToast({ message: 'Error loading prices.', type: 'error' });
       }
     } else if (priceData) {
@@ -878,26 +885,26 @@ const showAll = useCallback(() => {
     }
   }, [priceError, priceData]);
 
-const filteredOffers = useMemo(() => {
-  const data = offersData ?? [];
-  return data.sort((a, b) => {
-    const [scoreA, updatedA] = getSortKey(a, user?.interactions ?? {});
-    const [scoreB, updatedB] = getSortKey(b, user?.interactions ?? {});
-    if (scoreA !== scoreB) return scoreA - scoreB; // Sort by matchScore (descending, so higher score first)
-    return updatedA - updatedB; // Within same score, sort by updatedat (descending)
-  });
-}, [offersData, user?.interactions]);
+  const filteredOffers = useMemo(() => {
+    const data = offersData ?? [];
+    return data.sort((a, b) => {
+      const [scoreA, updatedA] = getSortKey(a, user?.interactions ?? {});
+      const [scoreB, updatedB] = getSortKey(b, user?.interactions ?? {});
+      if (scoreA !== scoreB) return scoreA - scoreB; // Sort by matchScore (descending, so higher score first)
+      return updatedA - updatedB; // Within same score, sort by updatedat (descending)
+    });
+  }, [offersData, user?.interactions]);
 
-const filteredNeeds = useMemo(() => {
-  const data = needsData ?? [];
-  return data.sort((a, b) => {
-    const [scoreA, updatedA] = getSortKey(a, user?.interactions ?? {});
-    const [scoreB, updatedB] = getSortKey(b, user?.interactions ?? {});
-    if (scoreA !== scoreB) return scoreA - scoreB; // Sort by matchScore (descending, so higher score first)
-    return updatedA - updatedB; // Within same score, sort by updatedat (descending)
-  });
-}, [needsData, user?.interactions]);
- 
+  const filteredNeeds = useMemo(() => {
+    const data = needsData ?? [];
+    return data.sort((a, b) => {
+      const [scoreA, updatedA] = getSortKey(a, user?.interactions ?? {});
+      const [scoreB, updatedB] = getSortKey(b, user?.interactions ?? {});
+      if (scoreA !== scoreB) return scoreA - scoreB; // Sort by matchScore (descending, so higher score first)
+      return updatedA - updatedB; // Within same score, sort by updatedat (descending)
+    });
+  }, [needsData, user?.interactions]);
+
   const categoryOptions = Object.values(Category);
   const priceOptions = useMemo(() => (priceData ?? []).slice(0, 40).map(formatPriceForDisplay), [priceData]);
 
@@ -905,13 +912,13 @@ const filteredNeeds = useMemo(() => {
     if (value === null) {
       setPrice(null);
       if (user) {
-      try {
-        await getUserInteraction({ recentPrice: null, recentCurrency: null });
-      } catch (error) {
-         setToast({ message: 'A slight error occured.', type: 'error' });
-      console.log('Failed to update user interactions.', error);
+        try {
+          await getUserInteraction({ recentPrice: null, recentCurrency: null });
+        } catch (error) {
+          setToast({ message: 'A slight error occured.', type: 'error' });
+          console.log('Failed to update user interactions.', error);
+        }
       }
-    }
       return;
     }
     const parsedValue = parseNumberInput(value);
@@ -920,13 +927,13 @@ const filteredNeeds = useMemo(() => {
     if (exactPrice !== undefined) {
       setPrice(exactPrice.toString());
       if (user) {
-      try {
-        await getUserInteraction({ recentPrice: exactPrice, recentCurrency: user?.country==="Nigeria"?'NGN':'USD' }); // Assuming NGN as default, adjust as needed
-      } catch (error) {
-        setToast({ message: 'A slight error occured.', type: 'error' });
-      console.log('Failed to update user interactions.', error);
+        try {
+          await getUserInteraction({ recentPrice: exactPrice, recentCurrency: user?.country === "Nigeria" ? 'NGN' : 'USD' }); // Assuming NGN as default, adjust as needed
+        } catch (error) {
+          setToast({ message: 'A slight error occured.', type: 'error' });
+          console.log('Failed to update user interactions.', error);
+        }
       }
-    }
     } else {
       setToast({ message: 'No exact price match found.', type: 'error' });
     }
@@ -940,33 +947,33 @@ const filteredNeeds = useMemo(() => {
       return;
     }
     setCategory(value as Category | null);
-     if (value && user) {
-    try {
-      await getUserInteraction({ recentCategory: value });
-    } catch (error) {
-       setToast({ message: 'A slight error occured.', type: 'error' });
-      console.log('Failed to update user interactions.', error);
+    if (value && user) {
+      try {
+        await getUserInteraction({ recentCategory: value });
+      } catch (error) {
+        setToast({ message: 'A slight error occured.', type: 'error' });
+        console.log('Failed to update user interactions.', error);
+      }
     }
-  }
   }, [setToast, getUserInteraction, user]);
 
   const setLocationSafe = useCallback(async (value: string | null) => {
-  setLocation(value);
-  if (value && user) {
-    try {
-      await getUserInteraction({ recentLocation: value });
-    } catch (error) {
-      setToast({ message: 'A slight error occured.', type: 'error' });
-      console.log('Failed to update user interactions.', error);
+    setLocation(value);
+    if (value && user) {
+      try {
+        await getUserInteraction({ recentLocation: value });
+      } catch (error) {
+        setToast({ message: 'A slight error occured.', type: 'error' });
+        console.log('Failed to update user interactions.', error);
+      }
     }
-  }
-}, [user, getUserInteraction]);
+  }, [user, getUserInteraction]);
 
-useEffect(()=> {
- if(isPoorNetwork){
-  console.log('your nework is poor right now');
- }
-},[isPoorNetwork])
+  useEffect(() => {
+    if (isPoorNetwork) {
+      console.log('your nework is poor right now');
+    }
+  }, [isPoorNetwork])
 
   const debouncedSearch = useDebounce(setSearchQuery, 300);
 
@@ -974,13 +981,13 @@ useEffect(()=> {
     <div className="mx-auto w-full max-w-[1600px] bg-[var(--white)] text-[var(--black)] pb-20">
       <ToastNote toast={toast} setToast={setToast} />
       <div className='flex items-center justify-center max-w-7xl mx-auto py-2 max-sm:px-0'>
-          <div className='flex items-center justify-between rounded-4xl w-full px-3 py-2 gap-5 bg-[var(--secondary)]'>
-        <span className='dirt flex items-center gap-2 text-[var(--black)]'><Image src={'/logo.svg'} width={30} height={30} alt='logo'/> <InfoMenu/> </span>
-        <span className='flex items-center gap-2 md:gap-5'>
-          <p className='text-sm font-light flex items-center gap-1 text-[var(--dark)]'>{user?.email && <FaRegUserCircle className='text-lg text-[var(--primary)]' />} {truncateText(emailToName(user?.email ?? ''), 8)}</p>
-          <LogoutBtn setToast={setToast} redirect='' />
-        </span>
-      </div>
+        <div className='flex items-center justify-between rounded-4xl w-full px-3 py-2 gap-5 bg-[var(--secondary)]'>
+          <span className='dirt flex items-center gap-2 text-[var(--black)]'><Image src={'/logo.svg'} width={30} height={30} alt='logo' /> <InfoMenu /> </span>
+          <span className='flex items-center gap-2 md:gap-5'>
+            <p className='text-sm font-light flex items-center gap-1 text-[var(--dark)]'>{user?.email && <FaRegUserCircle className='text-lg text-[var(--primary)]' />} {truncateText(emailToName(user?.email ?? ''), 8)}</p>
+            <LogoutBtn setToast={setToast} redirect='' />
+          </span>
+        </div>
       </div>
       <Navbar activeSection={activeSection} setActiveSection={setActiveSection} />
       {user && <NotificationIcon userId={user?.id ?? null} />}

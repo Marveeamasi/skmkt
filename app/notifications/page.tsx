@@ -677,7 +677,7 @@ export default function NotificationPage() {
                     <span className="font-semibold">From: </span>
                     {selectedNotification.type === 'welcome' || selectedNotification.type === 'others' ? 'skwermkt' : userEmails[String(selectedNotification.senderid)]}
                   </p>
-                  <p className="text-sm mt-2">
+                  <div className="text-sm mt-2">
                     {selectedNotification.type === 'others' ? (
                       // href should be href={`/offer/${the-offer-id}`} or href={`/need/${the-need-id}`} depending where the notification was craeted from
                       <Link
@@ -693,7 +693,7 @@ export default function NotificationPage() {
                     ) : (
                      formattedText(selectedNotification.message)
                     )}
-                  </p>
+                  </div>
                   <p className="text-xs text-[var(--secondary)] mt-2">
                     {moment(selectedNotification.createdat).format('MMMM Do YYYY, h:mm:ss a')}
                   </p>

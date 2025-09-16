@@ -17,16 +17,18 @@ export async function GET() {
     }
 
     for (const user of users) {
-      await supabase
-        .from('users')
-        .update({
-          ispremium: false,
-          subbed: false,
-          payment_status: 'expired',
-        })
-        .eq('id', user.id);
-    }
-
+  await supabase
+    .from('users')
+    .update({
+      ispremium: false,
+      subbed: false,
+      payment_status: 'expired',
+      sub_type: null,  // Optional: Clear sub_type
+      sub_expiry: null,  // Optional: Clear expiry
+    })
+    .eq('id', user.id)
+    .eq('ispremium', true);  // Ensure only if still marked premium
+}
     return NextResponse.json({ message: `${users.length} expiries processed` });
   } catch (error) {
     console.error('Cron error:', error);

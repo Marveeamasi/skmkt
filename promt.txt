@@ -39,6 +39,7 @@ CREATE TABLE offers (
   price FLOAT,
   priceunit TEXT,
   currency TEXT,
+  old_price TEXT,
   location TEXT,
   media JSONB[],
   approvals UUID[] DEFAULT '{}',
@@ -48,7 +49,7 @@ CREATE TABLE offers (
   updatedat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
   tags TEXT[]
   is_premium BOOLEAN DEFAULT false,
-  premium_features JSONB DEFAULT '{}'::jsonb,  -- e.g., {"video_duration": 120, "media_limit": 10, "theme": "premium1"}
+  premium_features TEXT[] DEFAULT '{}';
   premium_payment_ref TEXT;
 );
 

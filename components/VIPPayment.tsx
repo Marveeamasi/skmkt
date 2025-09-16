@@ -59,26 +59,30 @@ const VIPPayment = () => {
 
   // Async function to verify payment
   const verifyPayment = async (reference: string, type: SubType, userId: string) => {
-    try {
-      const response = await fetch('/api/verify-payment', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ref: reference, type, userId }),
-      });
-      const result = await response.json();
-      console.log('Verify payment result:', result);
-      if (result.error) {
-        alert(`Payment verification failed: ${result.error}`);
-        console.error('Verification error:', result.error);
-      } else {
-        alert('VIP activated! You’ll be featured at the top.');
-      }
-    } catch (error) {
-      alert('Error verifying payment. Please contact support.');
-      console.error('Verification error:', error);
+  try {
+    const response = await fetch('/api/verify-payment', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ref: reference, type, userId }),
+    });
+    const result = await response.json();
+    console.log('Verify payment result:', result);
+    if (result.status === 'success') {
+      alert('VIP activated! You’ll be featured at the top.');
+    } else if (result.status === 'pending') {
+      alert('Payment initiated successfully! For bank transfers, confirmation may take a few minutes to 24 hours. Check back soon or contact support if delayed.');
+    } else if (result.error) {
+      alert(`Payment verification failed: ${result.error}`);
+      console.error('Verification error:', result.error);
+    } else {
+      alert('Payment status unclear. Please check your email or contact support.');
     }
-    setLoading(false);
-  };
+  } catch (error) {
+    alert('Error verifying payment. Please contact support.');
+    console.error('Verification error:', error);
+  }
+  setLoading(false);
+};
 
   const handlePayment = () => {
     if (!user) {
@@ -104,14 +108,10 @@ const VIPPayment = () => {
       metadata: { user_id: user.id, sub_type: selectedType },
       channels: isNigeria ? ['card', 'bank', 'bank_transfer'] : ['card'],
       callback: (response: { reference: string; status: string }) => {
-        console.log('Paystack callback response:', response);
-        if (response.status !== 'success') {
-          alert('Payment failed or was cancelled.');
-          setLoading(false);
-          return;
-        }
-        verifyPayment(response.reference, selectedType, user.id);
-      },
+  console.log('Paystack callback response:', response);
+  // Always verify, regardless of callback status
+  verifyPayment(response.reference, selectedType, user.id);
+},
       onClose: () => {
         console.log('Paystack payment closed');
         alert('Payment cancelled.');

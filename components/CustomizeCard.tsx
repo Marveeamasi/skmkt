@@ -37,7 +37,7 @@ interface CustomizeCardProps {
   setSelectedThemeName: React.Dispatch<React.SetStateAction<string>>;
   setVendor: Dispatch<SetStateAction<User | null>>;
   isChangesMade: boolean;
-  setIsChangesMade: Dispatch<SetStateAction<boolean>>; 
+  setIsChangesMade: Dispatch<SetStateAction<boolean>>;
   defaultTheme: defaultTheme;
   oldVendor: User | null;
 }
@@ -80,7 +80,7 @@ export default function CustomizeCard({
   const handleThemeChange = (value: string) => {
     setIsChangesMade(true);
     const themeName = value;
-    const selectedTheme = themeName==='Default'? defaultTheme : themes.find((theme) => theme.name === themeName);
+    const selectedTheme = themeName === 'Default' ? defaultTheme : themes.find((theme) => theme.name === themeName);
     if (!selectedTheme) return;
 
     setSelectedThemeName(themeName);
@@ -97,13 +97,13 @@ export default function CustomizeCard({
   };
 
   return (
-    <section className="p-8 text-[var(--black)] w-full relative">  
-    {isChangesMade && <button className='absolute top-2 text-xs left-2 px-4 py-1 border border-[var(--light)] text-[var(--black)] animate-pulse' 
-    onClick={()=> {
+    <section className="p-8 text-[var(--black)] w-full relative">
+      {isChangesMade && <button className='absolute top-2 text-xs left-2 px-4 py-1 border border-[var(--light)] text-[var(--black)] animate-pulse'
+        onClick={() => {
           setIsChangesMade(false);
           setVendor(oldVendor);
-    }} 
-    style={{borderRadius: vendor.hero?.buttonStyle}}>undo all</button>}
+        }}
+        style={{ borderRadius: vendor.hero?.buttonStyle }}>undo all</button>}
       <h2 className="text-3xl max-sm:text-lg font-bold mb-8 text-center text-[var(--black)]" style={{ fontFamily: brandStyles.heading }}>
         Customize Your Brand
       </h2>
@@ -112,6 +112,8 @@ export default function CustomizeCard({
           label="Select Theme"
           options={themes.map((theme) => theme.name)}
           onSelect={handleThemeChange}
+          color={brandStyles.button_text}
+          bg={brandStyles.primary}
         />
         {selectedThemeName}
       </div>
@@ -160,6 +162,8 @@ export default function CustomizeCard({
               options={fontFamilies}
               onSelect={(val) => handleCustomize(`font-${key}`, val)}
               font={value}
+              color={brandStyles.button_text}
+              bg={brandStyles.primary}
             />
             {value}
           </div>
@@ -238,6 +242,8 @@ export default function CustomizeCard({
                 label="Hero Layout"
                 options={['split', 'centered']}
                 onSelect={(val) => handleCustomize('hero', { ...vendor.hero, layout: val } as HeroSection)}
+                color={brandStyles.button_text}
+                bg={brandStyles.primary}
               />
               {vendor.hero?.layout}
             </div>
@@ -246,6 +252,8 @@ export default function CustomizeCard({
                 label="Hero Button Style"
                 options={['0', '9', '24']}
                 onSelect={(val) => handleCustomize('hero', { ...vendor.hero, buttonStyle: val } as HeroSection)}
+                color={brandStyles.button_text}
+                bg={brandStyles.primary}
               />
               {vendor.hero?.buttonStyle}
             </div>
@@ -262,6 +270,8 @@ export default function CustomizeCard({
                 label="Hero Banner Style"
                 options={['normal', 'rounded', 'normal full', 'rounded full']}
                 onSelect={(val) => handleCustomize('hero', { ...vendor.hero, bannerStyle: val } as HeroSection)}
+                color={brandStyles.button_text}
+                bg={brandStyles.primary}
               />
               {vendor.hero?.bannerStyle}
             </div>
@@ -270,12 +280,14 @@ export default function CustomizeCard({
                 label="Hero Banner Fit"
                 options={['fill', 'cover', 'scale-down', 'contain']}
                 onSelect={(val) => handleCustomize('hero', { ...vendor.hero, bannerFit: val } as HeroSection)}
+                color={brandStyles.button_text}
+                bg={brandStyles.primary}
               />
               {vendor.hero?.bannerFit}
             </div>
           </div>
         </div>
-             <div className="md:col-span-2 mt-10 mb-5">
+        <div className="md:col-span-2 mt-10 mb-5">
           <h3 className="text-xl font-semibold mb-4" style={{ fontFamily: brandStyles.heading, color: brandStyles.primary }}>
             Offers Style Section
           </h3>
@@ -285,14 +297,18 @@ export default function CustomizeCard({
                 label="Offer Display"
                 options={['grid', 'list', 'masonry', 'table']}
                 onSelect={(val) => handleCustomize('offerdisplay', val)}
+                color={brandStyles.button_text}
+                bg={brandStyles.primary}
               />
               {vendor.offerdisplay}
             </div>
             <div className='flex items-center gap-2 text-[var(--dark)]'>
               <Dropdown
                 label="Offer Effect"
-                options={['none','bend','lift','tilt','swing','pulse','highlight']}
+                options={['none', 'bend', 'lift', 'tilt', 'swing', 'pulse', 'highlight']}
                 onSelect={(val) => handleCustomize('offerhover', val)}
+                color={brandStyles.button_text}
+                bg={brandStyles.primary}
               />
               {vendor.offerhover}
             </div>
@@ -335,6 +351,8 @@ export default function CustomizeCard({
                     label={sm.platform}
                     options={socialMediaPlatforms}
                     onSelect={(val) => updateSocialMedia(index, 'platform', val)}
+                    color={brandStyles.button_text}
+                    bg={brandStyles.primary}
                   />
                   <input
                     type="url"

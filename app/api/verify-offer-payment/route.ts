@@ -1,14 +1,26 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import axios from 'axios';
+import { PremiumFeatureType } from '@/types';
 
 export async function POST(req: Request) {
   try {
-    const { ref, offerId, feature, userId } = await req.json();
+    const { ref, offerId, feature, userId, premiumFeatures = [] } = await req.json(); // Default to empty array
 
     // Validate input
     if (!ref || !offerId || !feature || !userId) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    }
+
+    // Check if already processed
+    const { data: existingOffer } = await supabase
+      .from('offers')
+      .select('premium_payment_ref')
+      .eq('id', offerId)
+      .eq('vendorid', userId)
+      .single();
+    if (existingOffer && existingOffer.premium_payment_ref === ref) {
+      return NextResponse.json({ status: 'already_processed' });
     }
 
     // Verify transaction with Paystack
@@ -18,23 +30,28 @@ export async function POST(req: Request) {
       },
     });
 
-    if (response.data.status && response.data.data.status === 'success') {
-      // Construct premium features
-      const premiumFeatures: Record<string, boolean> = {};
-      if (feature === 'video') premiumFeatures.longer_video = true;
-      if (feature === 'images') premiumFeatures.more_images = true;
-      if (feature === 'alert') premiumFeatures.alert_on_relivant_needs = true;
+    const paystackStatus = response.data.data.status;
+
+    if (paystackStatus === 'success') {
+      // Construct premium features (ensure array)
+      const premiumFeaturesArray: PremiumFeatureType = Array.isArray(premiumFeatures) ? [...premiumFeatures] : [];
+      if (feature === 'more media' && !premiumFeaturesArray.includes(feature)) {
+        premiumFeaturesArray.push(feature);
+      }
+      if (feature === 'alert on relevant needs' && !premiumFeaturesArray.includes(feature)) {
+        premiumFeaturesArray.push(feature);
+      }
 
       // Update offer in Supabase
       const { error } = await supabase
         .from('offers')
         .update({
           is_premium: true,
-          premium_features: premiumFeatures,
+          premium_features: premiumFeaturesArray,
           premium_payment_ref: ref,
         })
         .eq('id', offerId)
-        .eq('vendorid', userId); // Add userId check for security
+        .eq('vendorid', userId);
 
       if (error) {
         console.error('Supabase update error:', error);
@@ -42,6 +59,8 @@ export async function POST(req: Request) {
       }
 
       return NextResponse.json({ status: 'success' });
+    } else if (paystackStatus === 'pending') {
+      return NextResponse.json({ status: 'pending', message: 'Awaiting confirmation' });
     }
 
     return NextResponse.json({ error: 'Payment verification failed' }, { status: 400 });

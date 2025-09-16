@@ -9,6 +9,8 @@ export type Json =
   | { [key: string]: Json }
   | Json[];
 
+export type PremiumFeatureType = string[];
+
 export interface Toast {
   message: string;
   type: 'success' | 'error' | 'info';
@@ -129,10 +131,10 @@ export interface User {
   offerdisplay: string | null;
   offerhover: string | null;
   visits: number | null;
-  sub_type: string | null,
-  sub_expiry: string | null,
-  payment_status:  string | null,
-  payment_ref: string | null,
+  sub_type: string | null;
+  sub_expiry: string | null;
+  payment_status:  string | null;
+  payment_ref: string | null;
 }
 
 export interface Offer {
@@ -152,9 +154,10 @@ export interface Offer {
   createdat: string;
   updatedat: string;
   tags: string[] | null;
-  is_premium: boolean,
-  premium_features: Json,
-  premium_payment_ref: string | null,
+  is_premium: boolean;
+  old_price: string | null;
+  premium_features: PremiumFeatureType; // its array of strings[can be either of: "alert on relevant needs", "more media"]
+  premium_payment_ref: string | null;
 }
 
 export interface Need {
