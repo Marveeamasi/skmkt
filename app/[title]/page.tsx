@@ -23,7 +23,31 @@ import { processVideo } from '@/utils/videoUtils';
 import { OfferList } from '@/components/OfferList';
 import { IoIosPricetag } from 'react-icons/io';
 import PremiumUserBtn from '@/components/PremiumUserBtn';
-import { useUserPresence } from '@/hooks/useUserPresence'; // Added: Import useUserPresence for checking user online status
+
+  const getOnlineUsers = async (): Promise<Set<string>> => {
+  return new Promise((resolve, reject) => {
+    const channel = supabase.channel('presence-channel');
+
+    channel
+      .on('presence', { event: 'sync' }, () => {
+        try {
+          const state = channel.presenceState();
+          const onlineUsers = new Set(Object.keys(state));
+          resolve(onlineUsers);
+        } catch (error) {
+          reject(error);
+        } finally {
+          channel.unsubscribe();
+        }
+      })
+      .subscribe((status, err) => {
+        if (status !== 'SUBSCRIBED') {
+          reject(err || new Error('Subscription failed'));
+          channel.unsubscribe();
+        }
+      });
+  });
+};
 
 export default function BrandPage() {
   const { title } = useParams();
@@ -396,7 +420,7 @@ Or reach us anytime at _hello@email.com_ ✨
       });
       setIsVendor(true);
     }
-  }, [fetchedVendor, isNewBrand, router, currentUserId, currentUser?.country, currentUser?.email]);
+  }, [fetchedVendor, isNewBrand, router,userLoaded, currentUserId, currentUser?.country, currentUser?.email]);
 
   const { data: fetchedOffers, mutate: mutateOffers } = useSupabaseQuery<Offer[]>(
     vendor ? `offers_for_${vendor.id}` : '',
@@ -503,8 +527,8 @@ Or reach us anytime at _hello@email.com_ ✨
       const colorKey = field.split('-')[1] as keyof User['colors'];
       setVendor((prev: User | null) => prev && prev.colors ? { ...prev, colors: { ...prev.colors, [colorKey]: value } } : null);
     } else if (field.startsWith('font')) {
-      const fontKey = field.split('-')[1] as keyof User['fonts'];
-      setVendor((prev: User | null) => prev && prev.fonts ? { ...prev, fonts: { ...prev.fonts, [field]: value } } : null);
+       const fontKey = field.split('-')[1] as keyof User['fonts'];
+      setVendor((prev: User | null) => prev && prev.fonts ? { ...prev, fonts: { ...prev.fonts, [fontKey]: value } } : null);
     } else if (field === 'hero') {
       setVendor((prev: User | null) => prev ? { ...prev, hero: value as HeroSection } : null);
     } else if (field === 'footer') {
@@ -730,10 +754,17 @@ Or reach us anytime at _hello@email.com_ ✨
         .insert(notifications);
       if (notificationError) throw notificationError;
 
+      let onlineUsers: Set<string>;
+try {
+  onlineUsers = await getOnlineUsers();
+} catch (error) {
+  console.error('Error fetching presence:', error);
+  onlineUsers = new Set(); // Fallback: assume all offline or handle as needed
+}
+
       // Added: Send email notifications to offline users
       for (const userId of targetUsers) {
-        const isUserOnline = useUserPresence(userId);
-        if (isUserOnline === false) {
+       if (!onlineUsers.has(userId)) {
           const { data: recipientData, error: recipientError } = await supabase
             .from('users')
             .select('email')

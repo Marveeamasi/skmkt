@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import { useUser } from '@/context/UserContext';
-import { supabase } from '@/lib/supabase';
 import { Offer, PremiumFeatureType } from '@/types';
 
 // Define PaystackPop type

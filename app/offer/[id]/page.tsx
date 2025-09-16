@@ -25,6 +25,31 @@ import { useUserPresence } from '@/hooks/useUserPresence';
 import Link from 'next/link';
 import PremiumOfferBtn from '@/components/PremiumOfferBtn';
 
+const getOnlineUsers = async (): Promise<Set<string>> => {
+  return new Promise((resolve, reject) => {
+    const channel = supabase.channel('presence-channel');
+
+    channel
+      .on('presence', { event: 'sync' }, () => {
+        try {
+          const state = channel.presenceState();
+          const onlineUsers = new Set(Object.keys(state));
+          resolve(onlineUsers);
+        } catch (error) {
+          reject(error);
+        } finally {
+          channel.unsubscribe();
+        }
+      })
+      .subscribe((status, err) => {
+        if (status !== 'SUBSCRIBED') {
+          reject(err || new Error('Subscription failed'));
+          channel.unsubscribe();
+        }
+      });
+  });
+};
+
 export default function OfferPage() {
   const { id } = useParams();
   const router = useRouter();
@@ -716,6 +741,14 @@ export default function OfferPage() {
       }
 
       if (targetUsers.length === 0) return; // No users to notify
+
+      let onlineUsers: Set<string>;
+try {
+  onlineUsers = await getOnlineUsers();
+} catch (error) {
+  console.error('Error fetching presence:', error);
+  onlineUsers = new Set(); // Fallback: assume all offline (or skip emails if preferred)
+}
 
       // Create notifications for all target users
       const notifications = targetUsers.map((userId: string) => ({
