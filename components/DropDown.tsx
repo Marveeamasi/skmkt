@@ -56,7 +56,7 @@ const categoryHierarchy = {
       Category.PhoneRepairs,
       Category.Installations,
       Category.DataVendors,
-    ],
+    ], 
     products: [
       Category.Smartphones,
       Category.HomeElectronics,

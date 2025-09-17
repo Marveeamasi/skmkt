@@ -86,7 +86,7 @@ export enum Category {
   Accessories = 'Shoes, Bags & Jewelry',
   Cosmetics = 'Cosmetics & Skincare',
   HouseAgent = 'House / Land Agent',
-  HomeRepairs = 'Plumbing / Electrical / Carpentry',
+  HomeRepairs = 'Plumbing / Electrical / Carpentry', 
   Cleaning = 'Cleaning & Fumigation',
   BuildingMaterials = 'Building Materials',
   Appliances = 'Home Appliances',
