@@ -62,7 +62,7 @@ export default function Error({ error, reset }: ErrorProps) {
         <div className="flex justify-center gap-3 mb-6">
           <button
             onClick={reset}
-            className="bg-[var(--primary)] text-[var(--white)] px-5 py-2 rounded-full hover:bg-[var(--accent)] transition-colors text-sm font-medium"
+            className="bg-[var(--primary)] text-[var(--white)] px-5 py-2 rounded-full hover:bg-[var(--black)] transition-colors text-sm font-medium"
             aria-label="Try again"
           >
             Try Again
@@ -82,7 +82,7 @@ export default function Error({ error, reset }: ErrorProps) {
             What&apos;s good
           </h3>
           <div className="p-3 border-2 border-[var(--secondary)] rounded-lg">
-            <p className="text-[var(--primary)] text-sm">{randomTip}</p>
+            <p className="text-[var(--black)] text-sm">{randomTip}</p>
           </div>
         </div>
         {/* Error Image */}
