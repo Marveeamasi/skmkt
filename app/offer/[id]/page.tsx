@@ -92,7 +92,7 @@ export default function OfferPage() {
   useEffect(() => {
     if (category !== null) {
       setEditedOffer((prev) => ({ ...prev, category }));
-    }
+    } 
     if (currency !== null) {
       setEditedOffer((prev) => ({ ...prev, currency }));
     }
@@ -845,7 +845,7 @@ const saveEdit = async () => {
     setToast({ message: 'Please fill in all required fields.', type: 'error' });
     return;
   }
-  const maxMedia = offer.is_premium && offer.premium_features?.includes('more media') ? 10 : 5;
+  const maxMedia = user.ispremium && user.subbed ? 10 : 5;
   if (!editedOffer.media || editedOffer.media.length < 3 || editedOffer.media.length > maxMedia) {
     setToast({ message: `Please add between 3 and ${maxMedia} media items.`, type: 'error' });
     return;
@@ -1017,7 +1017,7 @@ const saveEdit = async () => {
   };
 
 const addMedia = () => {
-  const maxMedia = offer?.is_premium && offer?.premium_features?.includes('more media') ? 10 : 5;
+  const maxMedia = user?.ispremium && user?.subbed ? 10 : 5;
   if (editedOffer?.media && editedOffer.media.length >= maxMedia) {
     setToast({ message: `Maximum of ${maxMedia} media items (images or videos) allowed.`, type: 'error' });
     return;
@@ -1041,7 +1041,7 @@ const handleFileUpload = async (index: number, file: File) => {
   }
 
   // Check file size for videos in premium offers with "more media"
-  const isPremiumWithMoreMedia = offer?.is_premium && offer?.premium_features?.includes('more media');
+  const isPremiumWithMoreMedia = user?.ispremium && user?.subbed;
   if (file.type.startsWith('video') && isPremiumWithMoreMedia) {
     const maxSizeMB = 15;
     if (file.size > maxSizeMB * 1024 * 1024) {

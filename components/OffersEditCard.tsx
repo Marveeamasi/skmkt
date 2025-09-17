@@ -145,7 +145,7 @@ export default function OffersEditCard({
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-sm font-medium mb-2">{true? `Media (5+ images, up to 2 mins quality video)`:`Media (3-5 images, 15 secs quality video)`}</label>
+                  <label className="block text-sm font-medium mb-2">{vendor?.ispremium && vendor.subbed? `Media (5+ images, up to 15mb quality video)`:`Media (3-5 images, 15 secs quality video)`}</label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                  {(newOffer?.media ?? []).map((media, index) => (
   <div key={index} className="flex items-center p-4 gap-4 justify-between bg-[#88888810] rounded-lg">

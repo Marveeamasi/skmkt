@@ -100,9 +100,6 @@ if (hasUserId && metadata.sub_type) {
 
   // Construct new features (mirror verify logic)
   const premiumFeaturesArray: PremiumFeatureType = Array.isArray(currentOffer.premium_features) ? [...currentOffer.premium_features] : [];
-  if (feature === 'more media' && !premiumFeaturesArray.includes(feature)) {
-    premiumFeaturesArray.push(feature);
-  }
   if (feature === 'alert on relevant needs' && !premiumFeaturesArray.includes(feature)) {
     premiumFeaturesArray.push(feature);
   }

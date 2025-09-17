@@ -867,9 +867,10 @@ try {
       }) ?? []
     );
 
-    if (uploadedMedia.length < 3 || uploadedMedia.length > 5) {
+   const maxMedia = vendor.ispremium && vendor.subbed ? 10 : 5;
+    if (uploadedMedia.length < 3 || uploadedMedia.length > maxMedia) {
       setIsLoadingOfferSave(false);
-      setToast({ message: 'Offer must have between 3 and 5 media items (images or videos).', type: 'error' });
+      setToast({ message: `Please add between 3 and ${maxMedia} media items.`, type: 'error' });
       return;
     }
 
@@ -1062,9 +1063,10 @@ try {
 
   // Add new media item
   const addMedia = () => {
-    if (newOffer?.media && newOffer.media.length >= 5) {
-      setToast({ message: 'Maximum of 5 media items (images or videos) allowed.', type: 'error' });
-      return;
+    const maxMedia = vendor?.ispremium && vendor?.subbed ? 10 : 5;
+    if (newOffer?.media && newOffer.media.length >= maxMedia) {
+      setToast({ message: `Maximum of ${maxMedia} media items (images or videos) allowed.`, type: 'error' });
+    return;
     }
     setNewOffer((prev) => {
       if (!prev) return prev;
@@ -1084,10 +1086,23 @@ try {
       return;
     }
 
+      // Check file size for videos in premium offers with "more media"
+  const isPremiumWithMoreMedia = vendor?.ispremium && vendor?.subbed;
+   if (file.type.startsWith('video') && isPremiumWithMoreMedia) {
+    const maxSizeMB = 15;
+    if (file.size > maxSizeMB * 1024 * 1024) {
+      setToast({
+        message: `Video file size exceeds ${maxSizeMB}MB limit for premium offers.`,
+        type: 'error',
+      });
+      return;
+    }
+  }
+
     let processedFile = file;
     let isTrimmed = false;
 
-    if (validVideoTypes.includes(file.type)) {
+    if (validVideoTypes.includes(file.type) && !isPremiumWithMoreMedia) {
       setIsProcessingVideo({ index, value: true });
       try {
         const video = document.createElement('video');

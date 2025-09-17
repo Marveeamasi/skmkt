@@ -35,11 +35,9 @@ const OfferPremium = ({ offer }: OfferPremiumProps) => {
   const [premiumFeature, setPremiumFeature] = useState<string>('');
 
   const pricesNGN: Record<string, number> = {
-    media: 500,
     alert: 1500,
   }; // In Naira
   const pricesUSD: Record<string, number> = {
-    media: 0.5,
     alert: 1.5,
   }; // In USD
   const isNigeria = user?.country === 'Nigeria';
@@ -148,9 +146,6 @@ const verifyPayment = async (reference: string, offerId: string, feature: string
         onChange={(e) => setPremiumFeature(e.target.value)}
         className="w-full p-2 mb-4 rounded-lg bg-[var(--white)] text-[var(--black)]"
       >
-        {!offer.premium_features?.includes('more media') && <option value="more media">
-         5+ images and Up to 2mins video ({isNigeria ? `₦${pricesNGN.video}` : `$${pricesUSD.video}`})
-        </option>}
        {!offer.premium_features?.includes('alert on relevant needs') && <option value="alert on relevant needs">
           Place needs alert ({isNigeria ? `₦${pricesNGN.alert}` : `$${pricesUSD.alert}`})
         </option>}

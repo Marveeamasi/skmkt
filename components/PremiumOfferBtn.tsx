@@ -17,7 +17,7 @@ const PremiumOfferBtn = ({ offer, brandStyles }: PremiumOfferBtnProps) => {
   const [showOfferPremium, setShowOfferPremium] = useState(false);
 
   // Don't show button if offer is already premium
-  if (offer?.is_premium && offer.premium_features?.length === 2) {
+  if (offer?.is_premium && offer.premium_features?.length === 1) {
     return null;
   }
 

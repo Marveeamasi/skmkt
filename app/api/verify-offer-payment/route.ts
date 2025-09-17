@@ -35,9 +35,6 @@ export async function POST(req: Request) {
     if (paystackStatus === 'success') {
       // Construct premium features (ensure array)
       const premiumFeaturesArray: PremiumFeatureType = Array.isArray(premiumFeatures) ? [...premiumFeatures] : [];
-      if (feature === 'more media' && !premiumFeaturesArray.includes(feature)) {
-        premiumFeaturesArray.push(feature);
-      }
       if (feature === 'alert on relevant needs' && !premiumFeaturesArray.includes(feature)) {
         premiumFeaturesArray.push(feature);
       }
