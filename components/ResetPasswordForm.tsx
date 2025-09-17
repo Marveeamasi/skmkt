@@ -1,13 +1,15 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { z } from 'zod';
 import { supabase } from '@/lib/supabase';
 import { KnownError, MessageType } from '@/types';
+import { RxEyeOpen } from 'react-icons/rx';
+import { LuEyeClosed } from 'react-icons/lu';
 
 interface Message {
   type: 'success' | 'error' | 'warning' | 'info';
@@ -27,26 +29,26 @@ const ResetPasswordSchema = z.object({
   path: ['confirmPassword'],
 });
 
-  const backgroundImages = [
-    '/bg/order.webp',
-    '/bg/painting.webp',
-    '/bg/carpenter.webp',
-    '/bg/cleaning.webp',
-    '/bg/clothes.webp',
-    '/bg/delivery.webp',
-    '/bg/phones.webp',
-    '/bg/rent.webp',
-    '/bg/repair.webp',
-    '/bg/shoes.webp',
-    '/bg/barbing.webp',
-    '/bg/cooking.webp',
-    '/bg/space.webp',
-    '/bg/installation.webp',
-    '/bg/jewelries.webp',
-    '/bg/makeup.webp',
-    '/bg/devices.webp',
-    '/bg/game.webp',
-  ];
+const backgroundImages = [
+  '/bg/order.webp',
+  '/bg/painting.webp',
+  '/bg/carpenter.webp',
+  '/bg/cleaning.webp',
+  '/bg/clothes.webp',
+  '/bg/delivery.webp',
+  '/bg/phones.webp',
+  '/bg/rent.webp',
+  '/bg/repair.webp',
+  '/bg/shoes.webp',
+  '/bg/barbing.webp',
+  '/bg/cooking.webp',
+  '/bg/space.webp',
+  '/bg/installation.webp',
+  '/bg/jewelries.webp',
+  '/bg/makeup.webp',
+  '/bg/devices.webp',
+  '/bg/game.webp',
+];
 
 export default function ResetPasswordForm() {
   const [password, setPassword] = useState<string>('');
@@ -58,6 +60,8 @@ export default function ResetPasswordForm() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [touchedFields, setTouchedFields] = useState<{ [key: string]: boolean }>({ password: false, confirmPassword: false });
   const [currentStep, setCurrentStep] = useState<string>('Reset Password');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showCPassword, setShowCPassword] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
   const email = searchParams.get('email') || '';
@@ -213,27 +217,57 @@ export default function ResetPasswordForm() {
           </div> Reset Password
         </h2>
         <form onSubmit={handleResetPassword} className="space-y-4">
-          <div className="w-full h-12 flex items-center p-4 mt-1 gap-2 text-sm bg-[var(--light)] rounded-lg">
+          <div className="w-full h-12 flex items-center p-4 mt-1 gap-2 text-sm bg-[var(--light)] rounded-lg relative">
             <label
               htmlFor="password"
               className="text-sm font-medium text-[var(--black)]"
             >
-              New Password:
+              New:
             </label>
             <input
               id="password"
-              type="password"
+               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => handleInputChange('password', e.target.value)}
               placeholder="Enter new password"
               className="w-full outline-none bg-transparent"
               disabled={isLoading}
             />
+            <button
+                                      type="button"
+                                      onClick={() => setShowPassword((prev) => !prev)}
+                                      className="absolute right-3 text-[var(--black)]"
+                                      tabIndex={-1}
+                                    >
+                                      <AnimatePresence mode="wait" initial={false}>
+                                        {showPassword ? (
+                                          <motion.span
+                                            key="closed"
+                                            initial={{ opacity: 0, rotate: -90, scale: 0.6 }}
+                                            animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                                            exit={{ opacity: 0, rotate: 90, scale: 0.6 }}
+                                            transition={{ duration: 0.25, ease: "easeInOut" }}
+                                          >
+                                            <LuEyeClosed size={20} />
+                                          </motion.span>
+                                        ) : (
+                                          <motion.span
+                                            key="open"
+                                            initial={{ opacity: 0, rotate: 90, scale: 0.6 }}
+                                            animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                                            exit={{ opacity: 0, rotate: -90, scale: 0.6 }}
+                                            transition={{ duration: 0.25, ease: "easeInOut" }}
+                                          >
+                                            <RxEyeOpen size={20} />
+                                          </motion.span>
+                                        )}
+                                      </AnimatePresence>
+                                    </button>
           </div>
           {fieldErrors.password && touchedFields.password && (
             <p className="text-sm text-[var(--danger)] -mt-3">{fieldErrors.password}</p>
           )}
-          <div className="w-full h-12 flex items-center p-4 mt-1 gap-2 text-sm bg-[var(--light)] rounded-lg">
+          <div className="w-full h-12 flex items-center p-4 mt-1 gap-2 text-sm bg-[var(--light)] rounded-lg relative">
             <label
               htmlFor="confirmPassword"
               className="text-sm font-medium text-[var(--black)]"
@@ -242,13 +276,43 @@ export default function ResetPasswordForm() {
             </label>
             <input
               id="confirmPassword"
-              type="password"
+              type={showCPassword ? 'text' : 'password'}
               value={confirmPassword}
               onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
               placeholder="Confirm new password"
               className="w-full outline-none bg-transparent"
               disabled={isLoading}
             />
+                   <button
+                                      type="button"
+                                      onClick={() => setShowCPassword((prev) => !prev)}
+                                      className="absolute right-3 text-[var(--black)]"
+                                      tabIndex={-1}
+                                    >
+                                      <AnimatePresence mode="wait" initial={false}>
+                                        {showCPassword ? (
+                                          <motion.span
+                                            key="closed"
+                                            initial={{ opacity: 0, rotate: -90, scale: 0.6 }}
+                                            animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                                            exit={{ opacity: 0, rotate: 90, scale: 0.6 }}
+                                            transition={{ duration: 0.25, ease: "easeInOut" }}
+                                          >
+                                            <LuEyeClosed size={20} />
+                                          </motion.span>
+                                        ) : (
+                                          <motion.span
+                                            key="open"
+                                            initial={{ opacity: 0, rotate: 90, scale: 0.6 }}
+                                            animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                                            exit={{ opacity: 0, rotate: -90, scale: 0.6 }}
+                                            transition={{ duration: 0.25, ease: "easeInOut" }}
+                                          >
+                                            <RxEyeOpen size={20} />
+                                          </motion.span>
+                                        )}
+                                      </AnimatePresence>
+                                    </button>
           </div>
           {fieldErrors.confirmPassword && touchedFields.confirmPassword && (
             <p className="text-sm text-[var(--danger)] -mt-3">{fieldErrors.confirmPassword}</p>
@@ -288,8 +352,8 @@ export default function ResetPasswordForm() {
             ) : (
               <div
                 className={`p-4 rounded-lg text-center ${message.type === 'error'
-                    ? 'bg-[var(--danger)36] text-[var(--danger)]'
-                    : 'bg-[var(--accent)36] text-[var(--accent)]'
+                  ? 'bg-[var(--danger)36] text-[var(--danger)]'
+                  : 'bg-[var(--accent)36] text-[var(--accent)]'
                   }`}
               >
                 <p className="text-sm">{message.message}</p>

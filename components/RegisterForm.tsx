@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -9,9 +9,11 @@ import { z } from 'zod';
 import { supabase } from '@/lib/supabase';
 import { KnownError, MessageType } from '@/types';
 import Dropdown from '@/components/DropDown';
+import { RxEyeOpen } from 'react-icons/rx';
+import { LuEyeClosed } from 'react-icons/lu';
 
 interface Message {
-  type: 'success' | 'error' | 'warning' | 'info' ;
+  type: 'success' | 'error' | 'warning' | 'info';
   message: string;
 }
 
@@ -259,6 +261,7 @@ export default function RegisterForm() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [touchedFields, setTouchedFields] = useState<{ [key: string]: boolean }>({ email: false, password: false, country: false });
   const [currentStep, setCurrentStep] = useState<string>('Sign Up');
+  const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
 
   // Background image transition
@@ -302,7 +305,7 @@ export default function RegisterForm() {
     validateField(field, value);
   };
 
-    // Generate 6-digit OTP
+  // Generate 6-digit OTP
   const generateOtp = () => {
     return Math.floor(100000 + Math.random() * 900000).toString();
   };
@@ -354,7 +357,7 @@ export default function RegisterForm() {
         userid: authData.user.id,
         type: 'welcome',
         message:
-`Welcome to Skwermkt — finally, a platform built for sellers, creators and everyone who wants to be found.
+          `Welcome to Skwermkt — finally, a platform built for sellers, creators and everyone who wants to be found.
 
 You now have a free website at skmkt.com/your-brandname that makes you look professional in seconds:
 
@@ -378,7 +381,7 @@ Welcome aboard — people are already looking. Let’s get your first listing li
       });
 
       if (notificationError) {
-       console.log(notificationError, { context: 'RegisterForm', action: 'insert_notification' });
+        console.log(notificationError, { context: 'RegisterForm', action: 'insert_notification' });
       }
 
       setCurrentStep('A moment...');
@@ -396,14 +399,14 @@ Welcome aboard — people are already looking. Let’s get your first listing li
       const emailResponse = await fetch('/api/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-  to: email,
-  subject: '🎉 Welcome to Skwermkt — Where Your Brand Finally Belongs!',
-  text: `Hi ${email.split('@')[0]}! 
+        body: JSON.stringify({
+          to: email,
+          subject: '🎉 Welcome to Skwermkt — Where Your Brand Finally Belongs!',
+          text: `Hi ${email.split('@')[0]}! 
 Welcome to SkwerMkt! Your OTP for verifying your email is ${otp}. Please visit ${process.env.NEXT_PUBLIC_APP_URL}/verify-email?to=${email} to enter this OTP and verify your email. If you didn't register, please ignore this email. 
 
 — The Skwermkt Team`,
-  html: `
+          html: `
   <div style="font-family: Arial, sans-serif; padding: 24px; background: #f9f9f9; color: #333;">
     <h1 style="color: #2c3e50;">Welcome, ${email.split('@')[0]} 🎉</h1>
     <p style="font-size: 16px; line-height: 1.6;">
@@ -425,7 +428,7 @@ Welcome to SkwerMkt! Your OTP for verifying your email is ${otp}. Please visit $
     <p style="margin-top: 24px;">— The Skwermkt Team</p>
   </div>
   `
-}),
+        }),
 
       });
 
@@ -529,7 +532,7 @@ Welcome to SkwerMkt! Your OTP for verifying your email is ${otp}. Please visit $
           {fieldErrors.country && touchedFields.country && (
             <p className="text-sm text-[var(--danger)] -mt-3">{fieldErrors.country}</p>
           )}
-          <div className="w-full h-12 flex items-center p-4 mt-1 gap-2 text-sm bg-[var(--light)] rounded-lg">
+          <div className="w-full h-12 flex items-center p-4 mt-1 gap-2 text-sm bg-[var(--light)] rounded-lg relative">
             <label
               htmlFor="password"
               className="text-sm font-medium text-[var(--black)]"
@@ -538,13 +541,43 @@ Welcome to SkwerMkt! Your OTP for verifying your email is ${otp}. Please visit $
             </label>
             <input
               id="password"
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => handleInputChange('password', e.target.value)}
               placeholder="Enter your password"
               className="w-full outline-none bg-transparent"
               disabled={isLoading}
             />
+            <button
+                          type="button"
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          className="absolute right-3 text-[var(--black)]"
+                          tabIndex={-1}
+                        >
+                          <AnimatePresence mode="wait" initial={false}>
+                            {showPassword ? (
+                              <motion.span
+                                key="closed"
+                                initial={{ opacity: 0, rotate: -90, scale: 0.6 }}
+                                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                                exit={{ opacity: 0, rotate: 90, scale: 0.6 }}
+                                transition={{ duration: 0.25, ease: "easeInOut" }}
+                              >
+                                <LuEyeClosed size={20} />
+                              </motion.span>
+                            ) : (
+                              <motion.span
+                                key="open"
+                                initial={{ opacity: 0, rotate: 90, scale: 0.6 }}
+                                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                                exit={{ opacity: 0, rotate: -90, scale: 0.6 }}
+                                transition={{ duration: 0.25, ease: "easeInOut" }}
+                              >
+                                <RxEyeOpen size={20} />
+                              </motion.span>
+                            )}
+                          </AnimatePresence>
+                        </button>
           </div>
           {fieldErrors.password && touchedFields.password && (
             <p className="text-sm text-[var(--danger)] -mt-3">{fieldErrors.password}</p>
@@ -552,9 +585,8 @@ Welcome to SkwerMkt! Your OTP for verifying your email is ${otp}. Please visit $
           <button
             type="submit"
             disabled={isLoading}
-            className={`w-full py-0 h-12 text-md font-bold cursor-pointer text-[var(--white)] bg-[var(--primary)] rounded-lg transition-all duration-300 ease-linear hover:bg-opacity-90 ${
-              isLoading ? 'opacity-50 cursor-not-allowed' : ''
-            }`}
+            className={`w-full py-0 h-12 text-md font-bold cursor-pointer text-[var(--white)] bg-[var(--primary)] rounded-lg transition-all duration-300 ease-linear hover:bg-opacity-90 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''
+              }`}
           >
             {currentStep}
           </button>
@@ -578,11 +610,10 @@ Welcome to SkwerMkt! Your OTP for verifying your email is ${otp}. Please visit $
               </div>
             ) : (
               <div
-                className={`p-4 rounded-lg text-center ${
-                  message.type === 'error'
+                className={`p-4 rounded-lg text-center ${message.type === 'error'
                     ? 'bg-[var(--danger)36] text-[var(--danger)]'
                     : 'bg-[var(--accent)36] text-[var(--accent)]'
-                }`}
+                  }`}
               >
                 <p className="text-sm">{message.message}</p>
               </div>
