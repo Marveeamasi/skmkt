@@ -51,7 +51,7 @@ const categoryHierarchy = {
       Category.Furniture,
     ],
   },
-  'Electronics & Gadgets': {
+  'Tech & Repairs': {
     services: [
       Category.PhoneRepairs,
       Category.Installations,
@@ -63,22 +63,22 @@ const categoryHierarchy = {
       Category.AccessoriesGadgets,
     ],
   },
-  'Skills & Pros': {
+  'Creative & Events': {
     services: [
       Category.GraphicDesign,
       Category.EventPlanning,
       Category.Printing,
-      Category.Logistics,
     ],
     products: [
       Category.Art,
     ],
   },
-  'Automobiles': {
+  'Transport & Logistics': {
     services: [
       Category.CarRepairs,
       Category.CarWash,
       Category.Rentals,
+      Category.Logistics,
     ],
     products: [
       Category.Cars,
