@@ -43,7 +43,7 @@ const backgroundImages = [
   '/bg/painting.webp',
   '/bg/phones.webp',
   '/bg/rent.webp',
-   '/bg/repair.webp',
+  '/bg/repair.webp',
   '/bg/shoes.webp',
 ];
 
@@ -62,10 +62,8 @@ export default function LoginForm() {
   const searchParams = useSearchParams();
 
   const queryEntries = Array.from(searchParams.entries());
-  const redirectKey = queryEntries.length > 0 ? queryEntries[0][0] : searchParams.get('to')? null :  null;
-  const redirectValue = queryEntries.length > 0 ? decodeURIComponent(queryEntries[0][1]) : searchParams.get('to')? null :  null;
 
-    // NEW: Pre-fill email from 'to' query parameter if present
+  // NEW: Pre-fill email from 'to' query parameter if present
   useEffect(() => {
     const emailFromQuery = searchParams.get('to');
     if (emailFromQuery) {
@@ -115,6 +113,19 @@ export default function LoginForm() {
     validateField(field, value);
   };
 
+  // Extract redirect key/value safely
+  let redirectKey: string | null = null;
+  let redirectValue: string | null = null;
+
+  if (searchParams.has('to')) {
+    // Special case → verified email redirect should go to '/'
+    redirectKey = 'to';
+    redirectValue = null;
+  } else if (queryEntries.length > 0) {
+    redirectKey = queryEntries[0][0];
+    redirectValue = decodeURIComponent(queryEntries[0][1]);
+  }
+
   // Handle login
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -140,7 +151,7 @@ export default function LoginForm() {
         throw { type: 'error', message: authError?.message || 'Invalid email or password' } as KnownError;
       }
 
-          // NEW: Check if email is verified by ensuring OTP is null
+      // NEW: Check if email is verified by ensuring OTP is null
       setCurrentStep('Verifying email status...');
       const { data: userDatao, error: userErroro } = await supabase
         .from('users')
@@ -175,17 +186,18 @@ export default function LoginForm() {
       setCurrentStep('Redirecting...');
       setMessage({
         type: 'success',
-        message: `Login successful! Redirecting to ${redirectKey?? 'Market Updates'}`,
+        message: `Login successful! Redirecting to ${redirectKey ?? 'Market Updates'}`,
       });
 
-      // Redirect to dashboard after 2 seconds
      setTimeout(() => {
-        if (redirectKey || redirectValue) {
-          router.push(`/${redirectKey}${redirectValue && `/${encodeURIComponent(redirectValue)}`}`);
-        } else {
-          router.push('/');
-        }
-      }, 2000);
+    if (redirectKey === 'to') {
+      router.push('/'); // Always homepage for "to"
+    } else if (redirectKey || redirectValue) {
+      router.push(`/${redirectKey}${redirectValue ? `/${encodeURIComponent(redirectValue)}` : ''}`);
+    } else {
+      router.push('/');
+    }
+  }, 2000);
     } catch (error: unknown) {
       console.log(error, { context: 'LoginForm', email });
       const allowedTypes: MessageType[] = ['success', 'error', 'warning'];
@@ -278,9 +290,8 @@ export default function LoginForm() {
           <button
             type="submit"
             disabled={isLoading}
-            className={`w-full py-0 h-12 text-md font-bold cursor-pointer text-[var(--white)] bg-[var(--primary)] rounded-lg transition-all duration-300 ease-linear hover:bg-opacity-90 ${
-              isLoading ? 'opacity-50 cursor-not-allowed' : ''
-            }`}
+            className={`w-full py-0 h-12 text-md font-bold cursor-pointer text-[var(--white)] bg-[var(--primary)] rounded-lg transition-all duration-300 ease-linear hover:bg-opacity-90 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''
+              }`}
           >
             {currentStep}
           </button>
@@ -302,19 +313,24 @@ export default function LoginForm() {
                 </h3>
                 <p className="text-sm text-[var(--black)]">{message.message}</p>
                 <Link
-                  href={!redirectKey && !redirectValue ? '/':`/${redirectKey}${redirectValue && `/${redirectValue}`}`}
+                  href={
+                    redirectKey === 'to'
+                      ? '/'
+                      : !redirectKey && !redirectValue
+                        ? '/'
+                        : `/${redirectKey}${redirectValue ? `/${redirectValue}` : ''}`
+                  }
                   className="mt-2 inline-block text-sm text-[var(--primary)] hover:underline"
                 >
-                  Go to {redirectKey?? 'Market Updates'}
+                  Go to {redirectKey === 'to' ? 'Home' : redirectKey ?? 'Market Updates'}
                 </Link>
               </div>
             ) : (
               <div
-                className={`p-4 rounded-lg text-center ${
-                  message.type === 'error'
+                className={`p-4 rounded-lg text-center ${message.type === 'error'
                     ? 'bg-[var(--danger)50] text-[var(--danger)]'
                     : 'bg-[var(--accent)50] text-[var(--accent)]'
-                }`}
+                  }`}
               >
                 <p className="text-sm">{message.message}</p>
               </div>

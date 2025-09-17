@@ -90,13 +90,13 @@ const HeroSection = ({ user }: { user: User | CurrentUser | null }) => {
             href={user?.title ?? 'new'}
             className="px-6 py-3 rounded-3xl bg-[var(--primary)] max-sm:w-full text-[var(--white)] hover:bg-[var(--black)] font-semibold transition-colors text-sm"
           >
-            Create Your Website
+            Create Webpage
           </Link>
           <Link
             href="/#search-bar"
             className="px-6 py-3 rounded-3xl border border-[var(--primary)] max-sm:w-full text-[var(--black)] hover:bg-[var(--primary)] hover:text-[var(--white)] transition-colors text-sm font-semibold"
           >
-            Explore Market Needs & Offers
+            Explore Market
           </Link>
         </motion.div>
       </div>

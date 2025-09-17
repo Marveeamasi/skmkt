@@ -54,7 +54,7 @@ export default function VerifyEmailForm() {
   const [isFading, setIsFading] = useState<boolean>(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [touchedFields, setTouchedFields] = useState<{ [key: string]: boolean }>({ email: false, otp: false });
-  const [currentStep, setCurrentStep] = useState<string>('Verifying Email');
+  const [currentStep, setCurrentStep] = useState<string>('Verify Email');
   const router = useRouter();
   const searchParams = useSearchParams();
 
