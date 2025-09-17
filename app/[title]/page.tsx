@@ -1297,7 +1297,7 @@ try {
   return (
     <div className="min-h-screen w-full flex flex-col max-w-[1600px]" style={{ fontFamily: brandStyles.body, background: brandStyles.body_background, color: brandStyles.body_text }}>
            <ToastNote toast={toast} setToast={setToast} />
-      <nav className="px-5 sm:px-20 lg:px-40 py-5 sticky top-0 z-20 border-b transition-all duration-500 ease-in-out  border-[#88888830] bg-[var(--white)]" style={{ background: brandStyles.topbar_background, color: brandStyles.topbar_text }}>
+      <nav className="px-5 sm:px-20 lg:px-40 py-2 sm:py-3 sticky top-0 z-20 transition-all duration-500 ease-in-out bg-[var(--white)]" style={{ background: brandStyles.topbar_background, color: brandStyles.topbar_text }}>
         <div className="mx-auto flex items-center justify-between">
           <div className="flex items-center gap-4">
             <h1 className="text-2xl font-semibold" style={{ fontFamily: brandStyles.title, color: brandStyles.brandname_text }}>{vendor.title}</h1>

@@ -549,35 +549,35 @@ Welcome to SkwerMkt! Your OTP for verifying your email is ${otp}. Please visit $
               disabled={isLoading}
             />
             <button
-                          type="button"
-                          onClick={() => setShowPassword((prev) => !prev)}
-                          className="absolute right-3 text-[var(--black)]"
-                          tabIndex={-1}
-                        >
-                          <AnimatePresence mode="wait" initial={false}>
-                            {showPassword ? (
-                              <motion.span
-                                key="closed"
-                                initial={{ opacity: 0, rotate: -90, scale: 0.6 }}
-                                animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                                exit={{ opacity: 0, rotate: 90, scale: 0.6 }}
-                                transition={{ duration: 0.25, ease: "easeInOut" }}
-                              >
-                                <LuEyeClosed size={20} />
-                              </motion.span>
-                            ) : (
-                              <motion.span
-                                key="open"
-                                initial={{ opacity: 0, rotate: 90, scale: 0.6 }}
-                                animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                                exit={{ opacity: 0, rotate: -90, scale: 0.6 }}
-                                transition={{ duration: 0.25, ease: "easeInOut" }}
-                              >
-                                <RxEyeOpen size={20} />
-                              </motion.span>
-                            )}
-                          </AnimatePresence>
-                        </button>
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute right-3 text-[var(--black)]"
+              tabIndex={-1}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                {showPassword ? (
+                  <motion.span
+                    key="closed"
+                    initial={{ opacity: 0, rotate: -90, scale: 0.6 }}
+                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                    exit={{ opacity: 0, rotate: 90, scale: 0.6 }}
+                    transition={{ duration: 0.25, ease: "easeInOut" }}
+                  >
+                    <LuEyeClosed size={20} />
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="open"
+                    initial={{ opacity: 0, rotate: 90, scale: 0.6 }}
+                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                    exit={{ opacity: 0, rotate: -90, scale: 0.6 }}
+                    transition={{ duration: 0.25, ease: "easeInOut" }}
+                  >
+                    <RxEyeOpen size={20} />
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </button>
           </div>
           {fieldErrors.password && touchedFields.password && (
             <p className="text-sm text-[var(--danger)] -mt-3">{fieldErrors.password}</p>
@@ -611,8 +611,8 @@ Welcome to SkwerMkt! Your OTP for verifying your email is ${otp}. Please visit $
             ) : (
               <div
                 className={`p-4 rounded-lg text-center ${message.type === 'error'
-                    ? 'bg-[var(--danger)36] text-[var(--danger)]'
-                    : 'bg-[var(--accent)36] text-[var(--accent)]'
+                  ? 'bg-[var(--danger)36] text-[var(--danger)]'
+                  : 'bg-[var(--accent)36] text-[var(--accent)]'
                   }`}
               >
                 <p className="text-sm">{message.message}</p>

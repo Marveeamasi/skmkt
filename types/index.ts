@@ -324,11 +324,11 @@ export const themes = [
       primary: '#4F7942',
       accent: '#ffae00',
       secondary: '#888888',
-      topbar_background: '#ffffff',
+      topbar_background: '#f0fff7',
       topbar_text: '#1a1a1a',
       body_background: '#f9f9f9',
       body_text: '#333333',
-      hero_background: '#ffffff',
+      hero_background: '#f0fff7',
       hero_text: '#000000',
       brandname_text: "#4F7942",
       button_text: "#ffffff"

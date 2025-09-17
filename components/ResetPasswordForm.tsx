@@ -226,7 +226,7 @@ export default function ResetPasswordForm() {
             </label>
             <input
               id="password"
-               type={showPassword ? 'text' : 'password'}
+              type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => handleInputChange('password', e.target.value)}
               placeholder="Enter new password"
@@ -234,35 +234,35 @@ export default function ResetPasswordForm() {
               disabled={isLoading}
             />
             <button
-                                      type="button"
-                                      onClick={() => setShowPassword((prev) => !prev)}
-                                      className="absolute right-3 text-[var(--black)]"
-                                      tabIndex={-1}
-                                    >
-                                      <AnimatePresence mode="wait" initial={false}>
-                                        {showPassword ? (
-                                          <motion.span
-                                            key="closed"
-                                            initial={{ opacity: 0, rotate: -90, scale: 0.6 }}
-                                            animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                                            exit={{ opacity: 0, rotate: 90, scale: 0.6 }}
-                                            transition={{ duration: 0.25, ease: "easeInOut" }}
-                                          >
-                                            <LuEyeClosed size={20} />
-                                          </motion.span>
-                                        ) : (
-                                          <motion.span
-                                            key="open"
-                                            initial={{ opacity: 0, rotate: 90, scale: 0.6 }}
-                                            animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                                            exit={{ opacity: 0, rotate: -90, scale: 0.6 }}
-                                            transition={{ duration: 0.25, ease: "easeInOut" }}
-                                          >
-                                            <RxEyeOpen size={20} />
-                                          </motion.span>
-                                        )}
-                                      </AnimatePresence>
-                                    </button>
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute right-3 text-[var(--black)]"
+              tabIndex={-1}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                {showPassword ? (
+                  <motion.span
+                    key="closed"
+                    initial={{ opacity: 0, rotate: -90, scale: 0.6 }}
+                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                    exit={{ opacity: 0, rotate: 90, scale: 0.6 }}
+                    transition={{ duration: 0.25, ease: "easeInOut" }}
+                  >
+                    <LuEyeClosed size={20} />
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="open"
+                    initial={{ opacity: 0, rotate: 90, scale: 0.6 }}
+                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                    exit={{ opacity: 0, rotate: -90, scale: 0.6 }}
+                    transition={{ duration: 0.25, ease: "easeInOut" }}
+                  >
+                    <RxEyeOpen size={20} />
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </button>
           </div>
           {fieldErrors.password && touchedFields.password && (
             <p className="text-sm text-[var(--danger)] -mt-3">{fieldErrors.password}</p>
@@ -283,36 +283,36 @@ export default function ResetPasswordForm() {
               className="w-full outline-none bg-transparent"
               disabled={isLoading}
             />
-                   <button
-                                      type="button"
-                                      onClick={() => setShowCPassword((prev) => !prev)}
-                                      className="absolute right-3 text-[var(--black)]"
-                                      tabIndex={-1}
-                                    >
-                                      <AnimatePresence mode="wait" initial={false}>
-                                        {showCPassword ? (
-                                          <motion.span
-                                            key="closed"
-                                            initial={{ opacity: 0, rotate: -90, scale: 0.6 }}
-                                            animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                                            exit={{ opacity: 0, rotate: 90, scale: 0.6 }}
-                                            transition={{ duration: 0.25, ease: "easeInOut" }}
-                                          >
-                                            <LuEyeClosed size={20} />
-                                          </motion.span>
-                                        ) : (
-                                          <motion.span
-                                            key="open"
-                                            initial={{ opacity: 0, rotate: 90, scale: 0.6 }}
-                                            animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                                            exit={{ opacity: 0, rotate: -90, scale: 0.6 }}
-                                            transition={{ duration: 0.25, ease: "easeInOut" }}
-                                          >
-                                            <RxEyeOpen size={20} />
-                                          </motion.span>
-                                        )}
-                                      </AnimatePresence>
-                                    </button>
+            <button
+              type="button"
+              onClick={() => setShowCPassword((prev) => !prev)}
+              className="absolute right-3 text-[var(--black)]"
+              tabIndex={-1}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                {showCPassword ? (
+                  <motion.span
+                    key="closed"
+                    initial={{ opacity: 0, rotate: -90, scale: 0.6 }}
+                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                    exit={{ opacity: 0, rotate: 90, scale: 0.6 }}
+                    transition={{ duration: 0.25, ease: "easeInOut" }}
+                  >
+                    <LuEyeClosed size={20} />
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="open"
+                    initial={{ opacity: 0, rotate: 90, scale: 0.6 }}
+                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                    exit={{ opacity: 0, rotate: -90, scale: 0.6 }}
+                    transition={{ duration: 0.25, ease: "easeInOut" }}
+                  >
+                    <RxEyeOpen size={20} />
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </button>
           </div>
           {fieldErrors.confirmPassword && touchedFields.confirmPassword && (
             <p className="text-sm text-[var(--danger)] -mt-3">{fieldErrors.confirmPassword}</p>

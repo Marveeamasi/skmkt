@@ -2,7 +2,12 @@ import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { emailToName } from '@/utils/charFormatter';
 
-export async function GET() {
+export async function GET(req: Request) {
+   // Step 1: Verify CRON_SECRET
+  if (req.headers.get('Authorization') !== `Bearer ${process.env.CRON_SECRET}`) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     const { data: users, error } = await supabase
       .from('users')

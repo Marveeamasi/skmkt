@@ -1,0 +1,3996 @@
+{
+    "Food Delivery": {
+        "general": [
+            {
+                "title": "Lightning-Fast Gourmet Meals Delivered Hot",
+                "description": "Savor restaurant-quality dishes from top local spots, delivered in under 30 minutes. Fresh ingredients, bold flavors, and contactless drop-off for your ultimate convenience—perfect for busy days or lazy evenings."
+            },
+            {
+                "title": "Exotic Fusion Bites at Your Doorstep",
+                "description": "Discover handcrafted fusion cuisine blending global tastes with local flair. Each order arrives steaming, sustainably sourced, and portioned just right to delight your palate without the hassle."
+            },
+            {
+                "title": "Healthy Fuel Delivered Daily",
+                "description": "Power your day with nutrient-packed meals tailored for wellness warriors. Organic veggies, lean proteins, and zero-compromise taste—delivered fresh to keep your goals on track effortlessly."
+            },
+            {
+                "title": "Midnight Cravings? We've Got You Covered",
+                "description": "Late-night hunger strikes end here with premium comfort food options. From crispy fries to decadent desserts, everything's prepared fresh and rushed to you in eco-friendly packaging."
+            },
+            {
+                "title": "Family Feast Delivered with Love",
+                "description": "Wholesome, shareable platters designed for gatherings big and small. Generous portions of home-style favorites, made with care and delivered piping hot to make mealtimes memorable."
+            }
+        ],
+        "tags": {
+            "pizza": [
+                {
+                    "title": "Cheesy Margherita Magic in Minutes",
+                    "description": "Hand-tossed dough topped with vine-ripened tomatoes, fresh basil, and gooey mozzarella—baked to perfection and delivered straight to your table. A slice of Italy, zero wait."
+                },
+                {
+                    "title": "Loaded Pepperoni Paradise Delivered",
+                    "description": "Crispy crust piled high with spicy pepperoni, melted cheese, and secret sauce. Fuel your pizza night with this crowd-pleaser, arriving hot and hassle-free."
+                },
+                {
+                    "title": "Veggie Vortex Pizza Rush",
+                    "description": "Rainbow of farm-fresh veggies on a thin, golden crust—light yet satisfying. Delivered fast for guilt-free indulgence that packs flavor and nutrition in every bite."
+                },
+                {
+                    "title": "Supreme Pizza Showdown at Home",
+                    "description": "The ultimate topping extravaganza: meats, veggies, and cheese harmony. Oven-fresh and door-dropped for an epic feast without lifting a finger."
+                },
+                {
+                    "title": "BBQ Chicken Pizza Blaze",
+                    "description": "Smoky BBQ sauce, tender chicken, red onions, and cilantro swirl on a fluffy base. Delivered sizzling, turning ordinary evenings into flavor fireworks."
+                },
+                {
+                    "title": "Hawaiian Heatwave Pizza Drop",
+                    "description": "Sweet pineapple chunks, savory ham, and triple cheese melt on Hawaiian bread-style crust. Tropical vibes delivered promptly for instant aloha."
+                }
+            ],
+            "sushi": [
+                {
+                    "title": "Fresh Roll Revolution Delivered",
+                    "description": "Artisan sushi rolls with sushi-grade fish, sticky rice, and nori—each piece a masterpiece. Chilled delivery ensures peak freshness for your sushi ritual."
+                },
+                {
+                    "title": "California Dreamin' Sushi Set",
+                    "description": "Crab, avocado, and cucumber in perfectly rolled bliss, plus wasabi kick. Delivered in insulated bliss to keep the ocean-fresh taste alive."
+                },
+                {
+                    "title": "Spicy Tuna Tempest Rolls",
+                    "description": "Fiery tuna mash with sesame seeds and microgreens—bold and balanced. Swift, cool delivery for heat that doesn't compromise quality."
+                },
+                {
+                    "title": "Vegan Sushi Symphony",
+                    "description": "Plant-powered rolls bursting with mango, tofu, and pickled veggies. Eco-friendly and delivered pristine for mindful munching."
+                },
+                {
+                    "title": "Nigiri Nirvana Box",
+                    "description": "Hand-pressed nigiri slices of salmon, tuna, and eel over vinegared rice. Premium fish, precise delivery—sushi elevated to art."
+                },
+                {
+                    "title": "Rainbow Roll Riot",
+                    "description": "Colorful array of fish and veggies in a showstopper roll. Delivered with ginger and soy for a full-spectrum sushi experience."
+                }
+            ],
+            "vegetarian": [
+                {
+                    "title": "Green Goddess Veggie Feast",
+                    "description": "Hearty veggie stir-fry with quinoa, kale, and tahini drizzle—pure plant power. Delivered warm and vibrant for soul-nourishing meals."
+                },
+                {
+                    "title": "Mushroom Magic Bowl",
+                    "description": "Earthy portobellos, wild rice, and herb-infused gravy in a comforting bowl. Vegan-approved, delivered steaming for cozy vibes."
+                },
+                {
+                    "title": "Falafel Frenzy Platter",
+                    "description": "Crispy chickpea balls with tahini, pita, and cucumber salad—Middle Eastern delight. Freshly fried and delivered for flavor explosion."
+                },
+                {
+                    "title": "Lentil Love Curry Rush",
+                    "description": "Spiced red lentils simmered with coconut milk and spinach. Aromatic and nourishing, arriving hot to warm your world."
+                },
+                {
+                    "title": "Eggplant Elegance Stack",
+                    "description": "Layered grilled eggplant with marinara and vegan cheese melt. Italian-inspired, delivered golden for elegant ease."
+                }
+            ]
+        }
+    },
+    "Catering Services": {
+        "general": [
+            {
+                "title": "Elevate Your Event with Custom Catering",
+                "description": "Tailored menus for weddings, corporate gigs, or parties—gourmet bites that wow. Full setup, serving, and cleanup included for seamless celebration."
+            },
+            {
+                "title": "Flavor-Packed Party Platters",
+                "description": "Mix-and-match hors d'oeuvres, mains, and desserts scaled for any crowd. Fresh, allergy-aware, and delivered with style to make you the host hero."
+            },
+            {
+                "title": "Corporate Fuel: Healthy & Hearty",
+                "description": "Boost productivity with balanced lunches or coffee breaks—customized for teams. Nutritious, delicious, and on-time delivery every time."
+            },
+            {
+                "title": "Wedding Wonders on a Plate",
+                "description": "Romantic, multi-course spreads with seasonal twists. From rehearsal dinners to cake cuts, we handle it all with elegance and flair."
+            },
+            {
+                "title": "Budget-Friendly Bash Catering",
+                "description": "Affordable yet upscale options for casual get-togethers. Big flavors, small fuss—delivered ready-to-serve for stress-free fun."
+            }
+        ],
+        "tags": {
+            "wedding": [
+                {
+                    "title": "Enchanted Evening Wedding Feast",
+                    "description": "Multi-tiered tasting menu with floral accents and paired wines. Seamless service for 50-500 guests, turning vows into unforgettable flavors."
+                },
+                {
+                    "title": "Rustic Romance Reception Spread",
+                    "description": "Farm-to-table salads, grilled proteins, and artisan breads. Intimate setup with herb garnishes for that countryside charm."
+                },
+                {
+                    "title": "Glamorous Gala Wedding Buffet",
+                    "description": "Caviar canapés, lobster tails, and chocolate fountains. High-end plating and white-glove service for star-studded nuptials."
+                },
+                {
+                    "title": "Beachside Bliss Brunch",
+                    "description": "Tropical fruits, seafood skewers, and mimosa pairings. Light, breezy delivery for sunset ceremonies that linger."
+                },
+                {
+                    "title": "Vintage Vows Vintage Menu",
+                    "description": "Retro-inspired roasts, charcuterie wheels, and layered cakes. Nostalgic touches delivered with timeless appeal."
+                },
+                {
+                    "title": "Eco-Elegant Union Catering",
+                    "description": "Sustainable sourced small plates with zero-waste ethos. Green garnishes and compostable serveware for conscious couples."
+                }
+            ],
+            "corporate": [
+                {
+                    "title": "Power Lunch for Peak Performance",
+                    "description": "Salad bars, wrap stations, and energy-boosting smoothies. Customized for dietary needs, delivered to fuel boardroom breakthroughs."
+                },
+                {
+                    "title": "Team-Building Taco Fiesta",
+                    "description": "Build-your-own taco bars with global salsas and guac. Interactive fun, scalable portions for collaborative crowds."
+                },
+                {
+                    "title": "Executive Breakfast Brilliance",
+                    "description": "Artisan pastries, omelet stations, and fresh juices. Morning motivation delivered discreetly for early risers."
+                },
+                {
+                    "title": "Holiday Happy Hour Spread",
+                    "description": "Seasonal charcuterie, cocktail pairings, and festive desserts. Office cheer amplified with effortless elegance."
+                },
+                {
+                    "title": "Wellness Workshop Wholesome Bites",
+                    "description": "Superfood skewers, nut mixes, and herbal teas. Health-focused fueling for mindful meetings and retreats."
+                }
+            ],
+            "birthday": [
+                {
+                    "title": "Birthday Bash Bonanza Platters",
+                    "description": "Color-themed sliders, cupcakes, and savory surprises. Kid- or adult-friendly, delivered with balloons optional."
+                },
+                {
+                    "title": "Milestone Birthday Gourmet Grill",
+                    "description": "Live carving stations for ribs and veggies, plus signature cakes. Festive flair for turning years into cheers."
+                },
+                {
+                    "title": "Sweet Sixteen Seafood Soirée",
+                    "description": "Shrimp cocktails, pasta bars, and candy stations. Glam touches delivered for coming-of-age glamour."
+                },
+                {
+                    "title": "50th Surprise Soul Food Spread",
+                    "description": "Comfort classics like fried chicken and collards, scaled for family. Heartwarming delivery for golden gatherings."
+                },
+                {
+                    "title": "Adventure-Themed Birthday Fuel",
+                    "description": "Global street food samplers with exotic dips. Travel vibes in every bite, delivered for wanderlust parties."
+                }
+            ]
+        }
+    },
+    "Personal Chef / Small Chops": {
+        "general": [
+            {
+                "title": "Private Dining: Chef-Crafted at Home",
+                "description": "Your kitchen becomes a 5-star restaurant with personalized menus. Seasonal ingredients, paired wines—intimate meals without the restaurant rush."
+            },
+            {
+                "title": "Bite-Sized Bliss: Artisanal Small Chops",
+                "description": "Crispy samosas, puff-puff, and mini kebabs—party-ready perfection. Freshly made, portable, and punchy for any occasion."
+            },
+            {
+                "title": "Wellness Chef: Nourish & Indulge",
+                "description": "Custom meal prep with superfoods and flavor hacks. Balanced plates delivered or cooked in, for guilt-free gourmet living."
+            },
+            {
+                "title": "Date Night Dinner by Design",
+                "description": "Romantic 3-course menus tailored to tastes—candles not included. Chef's touch turns evenings into epicurean escapes."
+            },
+            {
+                "title": "Quick Bites for Busy Lives",
+                "description": "Flash-fried small chops with dipping sauces galore. On-demand freshness for snacking that satisfies instantly."
+            }
+        ],
+        "tags": {
+            "dinner": [
+                {
+                    "title": "Sunset Steakhouse Supper at Home",
+                    "description": "Seared ribeye with truffle mash and red wine reduction. Chef-prepared ambiance for intimate dinners that dazzle."
+                },
+                {
+                    "title": "Pasta Paradise Private Feast",
+                    "description": "Handmade ravioli in sage butter, paired with garlic bread. Italian soul food, cooked live for al dente delight."
+                },
+                {
+                    "title": "Asian Fusion Dinner Delight",
+                    "description": "Wok-tossed stir-fry with jasmine rice and sesame crunch. Exotic spices meet comfort in your dining space."
+                },
+                {
+                    "title": "Vegan Velvet Dinner Series",
+                    "description": "Smoky eggplant parm with quinoa pilaf. Plant-based luxury, plated with precision for elegant evenings."
+                },
+                {
+                    "title": "Surf & Turf Twilight Menu",
+                    "description": "Lobster tails and filet mignon duet with herb butter. Seafood-meat harmony for special night splurges."
+                },
+                {
+                    "title": "Mediterranean Moonlit Meal",
+                    "description": "Grilled halloumi, falafel bowls, and tzatziki swirls. Sunny flavors delivered warm for coastal calm."
+                }
+            ],
+            "vegan": [
+                {
+                    "title": "Green Gourmet Vegan Extravaganza",
+                    "description": "Heirloom tomato tart with cashew cream—pure plant poetry. Chef's innovation for flavor without compromise."
+                },
+                {
+                    "title": "Tropical Vegan Taco Night",
+                    "description": "Jackfruit carnitas in corn tortillas with mango salsa. Zesty, fresh, and fiesta-ready in your kitchen."
+                },
+                {
+                    "title": "Raw Vegan Rainbow Platter",
+                    "description": "Zucchini noodles, kale chips, and nut pates—enzyme-rich wonders. Alive with color and vitality."
+                },
+                {
+                    "title": "Curry Craze Vegan Comfort",
+                    "description": "Chickpea tikka masala with naan alternatives. Aromatic depth for cozy, cruelty-free nights."
+                },
+                {
+                    "title": "Sweet Potato Symphony Vegan Bake",
+                    "description": "Stuffed spuds with black beans and avocado crema. Hearty, healing, and heavenly simple."
+                }
+            ],
+            "party": [
+                {
+                    "title": "Small Chops Party Powerhouse",
+                    "description": "Assorted mini spring rolls, plantain chips, and cheese sticks. Bite-sized crowd-pleasers for non-stop nibbling."
+                },
+                {
+                    "title": "Cocktail Hour Chop Champions",
+                    "description": "Shrimp skewers, veggie tempura, and fruit kebabs. Elegant apps to sip and savor alongside drinks."
+                },
+                {
+                    "title": "Game Day Chop Onslaught",
+                    "description": "Buffalo wing bites, nacho cups, and slider minis. Game-changing snacks for touchdown triumphs."
+                },
+                {
+                    "title": "Holiday Chop Harmony",
+                    "description": "Cranberry brie bites, gingerbread puffs, and eggnog shooters. Festive flavors in finger-food form."
+                },
+                {
+                    "title": "Bridal Shower Chop Delights",
+                    "description": "Cucumber sandwiches, macaron minis, and fruit tarts. Dainty and delicious for bridal bliss."
+                }
+            ]
+        }
+    },
+    "Raw Foodstuff": {
+        "general": [
+            {
+                "title": "Farm-Fresh Staples for Home Chefs",
+                "description": "Direct-from-source veggies, grains, and spices—unprocessed purity. Bulk buys for flavor-packed cooking without the middleman."
+            },
+            {
+                "title": "Organic Essentials Delivered Raw",
+                "description": "Pesticide-free produce and whole grains at peak ripeness. Sustainable sourcing for meals that nourish body and soul."
+            },
+            {
+                "title": "Bulk Basics for Batch Cooking",
+                "description": "Hearty roots, leafy greens, and nuts in generous portions. Cost-saving quality for weekly prep pros."
+            },
+            {
+                "title": "Exotic Raw Imports Unearthed",
+                "description": "Rare herbs, heirloom tomatoes, and global grains—adventurer's pantry. Freshly harvested for worldly recipes."
+            },
+            {
+                "title": "Allergy-Safe Raw Pantry Fillers",
+                "description": "Gluten-free flours, nut-free seeds, and clean proteins. Trusted purity for safe, savory home experiments."
+            }
+        ],
+        "tags": {
+            "vegetables": [
+                {
+                    "title": "Crispy Kale & Carrot Crunch Pack",
+                    "description": "Vibrant, just-picked kale bunches and rainbow carrots—crunchy bases for salads or stir-fries. Non-GMO, soil-to-door freshness."
+                },
+                {
+                    "title": "Heirloom Tomato Treasure Trove",
+                    "description": "Multi-colored orbs bursting with summer sweetness—ideal for caprese or salsas. Vine-ripened and vibrant."
+                },
+                {
+                    "title": "Broccoli Forest Bulk Bundle",
+                    "description": "Crowns of emerald broccoli florets, tender and tree-like. Steam, roast, or raw for nutrient bombs."
+                },
+                {
+                    "title": "Zucchini Zenith Harvest",
+                    "description": "Slender green zukes perfect for spiralizing or grilling. Prolific yield, pristine quality."
+                },
+                {
+                    "title": "Sweet Potato Spiral Sacks",
+                    "description": "Orange-fleshed spuds with earthy depth—bake, mash, or fry. Organic and abundant."
+                },
+                {
+                    "title": "Pepper Palette Medley",
+                    "description": "Bell peppers in red, yellow, green—sweet crunch for fajitas or stuffing. Sun-kissed and succulent."
+                }
+            ],
+            "grains": [
+                {
+                    "title": "Quinoa Queen Bulk Bliss",
+                    "description": "Tri-color quinoa pearls, protein-rich and fluffy—base for bowls or pilafs. Ancient grain excellence."
+                },
+                {
+                    "title": "Brown Rice River Run",
+                    "description": "Nutty whole-grain rice, slow-cooked perfection. Sustainably farmed for hearty sides."
+                },
+                {
+                    "title": "Farro Field Fresh Bags",
+                    "description": "Chewy farro kernels with nutty notes—rustic Italian staple. High-fiber fuel."
+                },
+                {
+                    "title": "Millet Magic Multi-Packs",
+                    "description": "Tiny golden grains for porridges or flatbreads—gluten-free gold. Versatile and vital."
+                },
+                {
+                    "title": "Barley Bounty Barrels",
+                    "description": "Hulled barley for soups or salads—chewy texture, beta-glucan boost. Wholesome wholesaler."
+                }
+            ],
+            "spices": [
+                {
+                    "title": "Turmeric Treasure Trove Tins",
+                    "description": "Golden root powder, anti-inflammatory powerhouse—curry or latte essential. Pure, potent rhizome."
+                },
+                {
+                    "title": "Cumin Seed Symphony",
+                    "description": "Toasted cumin seeds for earthy warmth in tacos or tagines. Aromatic and authentic."
+                },
+                {
+                    "title": "Paprika Passion Packs",
+                    "description": "Smoked or sweet paprika flakes—color and smoke for rubs or stews. Vibrant Hungarian heritage."
+                },
+                {
+                    "title": "Cardamom Capsule Collection",
+                    "description": "Green pods bursting with floral spice—chai or dessert dynamo. Exotic elevation."
+                },
+                {
+                    "title": "Ginger Root Revival",
+                    "description": "Knobby fresh ginger for teas or stir-fries—zingy and zesty. Immune-boosting freshness."
+                }
+            ]
+        }
+    },
+    "Packaged Groceries": {
+        "general": [
+            {
+                "title": "Pantry Staples Stocked & Sorted",
+                "description": "Convenience-packed essentials from cereals to canned goods—shelf-stable quality. One-stop delivery for effortless stocking."
+            },
+            {
+                "title": "Gourmet Grocery Gems in Boxes",
+                "description": "Curated packs of artisanal jams, sauces, and snacks—elevated everyday eats. Flavor-forward without foraging."
+            },
+            {
+                "title": "Family-Sized Packaged Picks",
+                "description": "Value bundles of pasta, rice, and soups for growing households. Reliable brands, rapid restock."
+            },
+            {
+                "title": "Health-Conscious Carton Curations",
+                "description": "Low-sugar cereals, nut butters, and whole-food bars—clean labels. Nourish runs made simple."
+            },
+            {
+                "title": "Exotic Import Grocery Haul",
+                "description": "Global treats like matcha kits or harissa pastes—adventure in every package. Discover and deliver."
+            }
+        ],
+        "tags": {
+            "cereal": [
+                {
+                    "title": "Crunchy Oat Cluster Cereal Crunch",
+                    "description": "Toasted oats with honey and nuts—heart-healthy breakfast blast. Fortified and family-favorite."
+                },
+                {
+                    "title": "Granola Glory Gourmet Box",
+                    "description": "Almond-coconut clusters with dried berries—crunchy, customizable topping. Artisan-baked bliss."
+                },
+                {
+                    "title": "Rice Krispie Revival Packs",
+                    "description": "Puffed rice squares with marshmallow magic—nostalgic treat time. Gluten-free fun."
+                },
+                {
+                    "title": "Muesli Morning Mix Mastery",
+                    "description": "Rolled oats, fruits, and seeds—soak or eat dry for Swiss-style start. No-added-sugar smart."
+                },
+                {
+                    "title": "Bran Boost Breakfast Bundles",
+                    "description": "High-fiber wheat bran flakes with raisins—digestive dynamo. Everyday essential."
+                },
+                {
+                    "title": "Quinoa Puff Power Cereal",
+                    "description": "Protein-packed puffs with vanilla hints—superfood morning fuel. Vegan victory."
+                }
+            ],
+            "snacks": [
+                {
+                    "title": "Nutty Trail Mix Treasure",
+                    "description": "Mixed nuts, seeds, and chocolate bits—energy-packed portable munch. Trail-tested tasty."
+                },
+                {
+                    "title": "Veggie Chip Vortex Variety",
+                    "description": "Kale, beet, and sweet potato crisps—guilt-free crunch. Baked, not fried brilliance."
+                },
+                {
+                    "title": "Popcorn Party Poppers Pack",
+                    "description": "Air-popped kernels with truffle or caramel dust—movie night magic. Low-cal delight."
+                },
+                {
+                    "title": "Energy Bar Epicurean Edition",
+                    "description": "Date-nut bars with super seeds—sustained power without crash. Clean ingredient champ."
+                },
+                {
+                    "title": "Pretzel Perfection Pretzel Packs",
+                    "description": "Twisted sea-salt pretzels—crunchy, classic snack staple. Shareable satisfaction."
+                }
+            ],
+            "canned": [
+                {
+                    "title": "Tomato Tango Canned Classics",
+                    "description": "San Marzano-style crushed tomatoes—base for sauces or soups. Italian import quality."
+                },
+                {
+                    "title": "Bean Bonanza Bulk Cans",
+                    "description": "Black beans, chickpeas, or kidney—protein punch in every scoop. BPA-free convenience."
+                },
+                {
+                    "title": "Tuna Tempest Tins",
+                    "description": "Wild-caught albacore in olive oil—omega-rich ready-to-eat. Sustainable sea harvest."
+                },
+                {
+                    "title": "Coconut Milk Cream Dream",
+                    "description": "Full-fat canned elixir for curries or panna cotta. Thai-sourced smoothness."
+                },
+                {
+                    "title": "Artichoke Heart Affair",
+                    "description": "Marinated quarters in brine—antipasto star. Mediterranean marvel in a can."
+                }
+            ]
+        }
+    },
+    "Street Food & Snacks": {
+        "general": [
+            {
+                "title": "Street-Savvy Snacks on the Go",
+                "description": "Authentic curbside favorites like empanadas and fries—bold tastes in bite form. Freshly vended for instant gratification."
+            },
+            {
+                "title": "Global Street Eats Delivered",
+                "description": "Wanderlust in wrappers: takoyaki, bhel puri, or churros. Cultural crunch without the commute."
+            },
+            {
+                "title": "Guilt-Free Street Indulgences",
+                "description": "Baked samosas, fruit chaat, and nut brittles—flavor without the fry. Healthy twists on classics."
+            },
+            {
+                "title": "Midday Munchie Street Haul",
+                "description": "Quick-fix platters of loaded nachos or spring rolls. Energy hits for urban hustlers."
+            },
+            {
+                "title": "Night Market Nibbles Boxed",
+                "description": "Neon-lit inspired skewers and dumplings—spicy, sweet, savory symphony. Delivered for desk-side delight."
+            }
+        ],
+        "tags": {
+            "samosa": [
+                {
+                    "title": "Spicy Potato Samosa Sensation",
+                    "description": "Flaky pastry pockets stuffed with cumin-spiced mash—deep-fried delight. Dip in chutney for fire."
+                },
+                {
+                    "title": "Lentil Love Samosa Surprise",
+                    "description": "Curried dal-filled triangles, golden and crisp. Vegan vigor in every crunchy corner."
+                },
+                {
+                    "title": "Meat Marvel Samosa Medley",
+                    "description": "Lamb keema stuffed savories with mint yogurt pair. Hearty handheld heaven."
+                },
+                {
+                    "title": "Veggie Vortex Samosa Stack",
+                    "description": "Pea-carrot-pepper fusion in phyllo-like shell. Rainbow crunch for veggie fans."
+                },
+                {
+                    "title": "Cheese Burst Samosa Bliss",
+                    "description": "Mozzarella-mint filling oozing from fried folds. Melty, moreish magic."
+                },
+                {
+                    "title": "Sweet Samosa Twist Treat",
+                    "description": "Coconut-jaggery stuffed pastries—dessert street style. Exotic end to savory days."
+                }
+            ],
+            "fries": [
+                {
+                    "title": "Truffle Triple-Threat Fries",
+                    "description": "Crispy shoestring fries dusted with truffle salt and parm—luxury lounge snack."
+                },
+                {
+                    "title": "Loaded Chili Cheese Fries",
+                    "description": "Waffle-cut spuds smothered in beef chili and queso. Messy, magnificent mound."
+                },
+                {
+                    "title": "Sweet Potato Fry Frenzy",
+                    "description": "Baked orange batons with cinnamon dust—healthier heat. Dip-ready delight."
+                },
+                {
+                    "title": "Curly Q Garlic Fry Fest",
+                    "description": "Spiraled spuds tossed in roasted garlic aioli. Twisty, tangy temptation."
+                },
+                {
+                    "title": "Poutine Powerhouse Platter",
+                    "description": "Gravy-drenched fries with squeaky curds—Canadian comfort crave."
+                }
+            ],
+            "churros": [
+                {
+                    "title": "Cinnamon Churro Cloud Nine",
+                    "description": "Piped dough fried golden, rolled in sugar-spice—dunk in chocolate ganache."
+                },
+                {
+                    "title": "Filled Dulce de Leche Churros",
+                    "description": "Creamy caramel-stuffed sticks, crisp outside. Spanish sweet surrender."
+                },
+                {
+                    "title": "Matcha Green Tea Churro Twist",
+                    "description": "Powdered with matcha for earthy zing—fusion finesse in fried form."
+                },
+                {
+                    "title": "Mini Churro Bite Bonanza",
+                    "description": "Bite-sized loops with vanilla dip—party-perfect portions."
+                },
+                {
+                    "title": "Spicy Chili Chocolate Churros",
+                    "description": "Heat-kissed shells with mole-inspired sauce. Bold, bittersweet bliss."
+                }
+            ]
+        }
+    },
+    "Tailoring / Fashion Design": {
+        "general": [
+            {
+                "title": "Bespoke Threads Tailored to You",
+                "description": "Custom-fitted garments from sketches to stitches—unique style statements. Premium fabrics for wardrobe wonders."
+            },
+            {
+                "title": "Runway-Ready Designs Delivered",
+                "description": "Haute couture inspired pieces for everyday elegance. Consult, create, conquer closets."
+            },
+            {
+                "title": "Alterations & Upcycles Expertly Done",
+                "description": "Transform old favorites into fresh fits—sustainable sewing magic. Quick turns, quality forever."
+            },
+            {
+                "title": "Bridal Gowns & Gala Wear Crafted",
+                "description": "Dream dresses with intricate details—your vision, our virtuosity. Timeless to trendsetting."
+            },
+            {
+                "title": "Casual Chic Tailoring Touch",
+                "description": "Relaxed silhouettes with polished hems—effortless everyday luxury. Made-to-measure ease."
+            }
+        ],
+        "tags": {
+            "wedding": [
+                {
+                    "title": "Enchanted A-Line Bridal Gown",
+                    "description": "Lace-embellished silk with off-shoulder neckline—flowing for aisle grace. Custom corset back for perfect fit."
+                },
+                {
+                    "title": "Bohemian Beach Bride Dress",
+                    "description": "Chiffon maxi with floral embroidery—breezy and boho. Lightweight layers for sunset vows."
+                },
+                {
+                    "title": "Modern Mermaid Wedding Wow",
+                    "description": "Sculpted sequins hugging curves to flare—glamorous gown glory. Beaded bodice brilliance."
+                },
+                {
+                    "title": "Vintage-Inspired Tea Length Tulle",
+                    "description": "Short sweet with pearl buttons—retro romance revived. Delicate drop-waist detail."
+                },
+                {
+                    "title": "Sustainable Satin Slip Dress",
+                    "description": "Eco-silk bias cut with subtle shimmer—minimalist muse. Ethical elegance embodied."
+                },
+                {
+                    "title": "Ball Gown Baroque Beauty",
+                    "description": "Voluminous taffeta with corset and train—fairy tale finale. Crystal accents for sparkle."
+                }
+            ],
+            "casual": [
+                {
+                    "title": "Linen Lounge Shirt Supreme",
+                    "description": "Relaxed button-down with roll-tab sleeves—breathable bliss. Tailored collar for casual cool."
+                },
+                {
+                    "title": "High-Waist Wide-Leg Trousers",
+                    "description": "Flowy cotton blend with pleat front—effortless stride. Belt loops for personalized poise."
+                },
+                {
+                    "title": "Oversized Denim Jacket Dream",
+                    "description": "Distressed wash with patch pockets—rugged refinement. Custom distressing for edge."
+                },
+                {
+                    "title": "Wrap Maxi Skirt Serenity",
+                    "description": "Tiered viscose with self-tie waist—boho flow. Midi length for versatile vibe."
+                },
+                {
+                    "title": "Crewneck Cashmere Sweater Soft",
+                    "description": "Ribbed fit with drop shoulders—cozy knit king. Italian wool for warmth without weight."
+                }
+            ],
+            "formal": [
+                {
+                    "title": "Tuxedo Tailored to Triumph",
+                    "description": "Peak lapel wool with satin stripe pants—classic black tie. Bespoke for boardroom or ballroom."
+                },
+                {
+                    "title": "Cocktail Dress Curve Charmer",
+                    "description": "Fitted velvet sheath with halter neck—sultry silhouette. Embellished empire waist."
+                },
+                {
+                    "title": "Pinstripe Suit Power Play",
+                    "description": "Slim-fit wool blend with double-breasted vest—sharp suiting. Italian cut for confidence."
+                },
+                {
+                    "title": "Chiffon Gown Graceful Glide",
+                    "description": "Floor-length with asymmetrical drape—ethereal evening. Beadwork on one shoulder."
+                },
+                {
+                    "title": "Brocade Blazer Bold Statement",
+                    "description": "Textured jacket with notch collar—opulent overlay. Pair with slacks for suite success."
+                }
+            ]
+        }
+    },
+    "Makeup Services": {
+        "general": [
+            {
+                "title": "Flawless Face: Pro Makeup Magic",
+                "description": "Custom looks from natural glow to glam—long-lasting, skin-loving formulas. Event-ready in your space."
+            },
+            {
+                "title": "Beauty Boost: Quick Touch-Ups",
+                "description": "Refresh your radiance with expert blending and contour. Confidence in every brushstroke."
+            },
+            {
+                "title": "Bridal Beauty Artistry",
+                "description": "Timeless or trendy wedding makeup—waterproof and wow-worthy. Trials included for perfection."
+            },
+            {
+                "title": "Everyday Elegance Application",
+                "description": "Subtle enhancement for work or weekends—teaching tips for at-home ease. Radiate naturally."
+            },
+            {
+                "title": "Themed Transformation Sessions",
+                "description": "From fantasy to fierce—special effects or subtle shifts. Creative canvas, your rules."
+            }
+        ],
+        "tags": {
+            "bridal": [
+                {
+                    "title": "Romantic Rose Bridal Glow",
+                    "description": "Soft pink tones with luminous skin and defined eyes—eternal elegance. Smudge-proof for 'I do' moments."
+                },
+                {
+                    "title": "Bold Red Lip Bride Boldness",
+                    "description": "Matte crimson pout with bronzed cheeks—fiery focal point. Long-wear for dancing till dawn."
+                },
+                {
+                    "title": "Dewy Natural Nuptial Nude",
+                    "description": "Barely-there base with peachy flush—fresh-faced forever. Hydrating formulas for all-day dew."
+                },
+                {
+                    "title": "Smoky Eye Wedding Siren",
+                    "description": "Charcoal gradients with false lash lift—sultry stare. Blend-proof for veil views."
+                },
+                {
+                    "title": "Golden Hour Goddess Bridal",
+                    "description": "Warm terracotta with highlighter halo—sun-kissed saint. Transfer-resistant for toasts."
+                },
+                {
+                    "title": "Vintage Veiled Vixen Look",
+                    "description": "Winged liner and berry lips—retro romance revived. Powder-set for photo perfection."
+                }
+            ],
+            "party": [
+                {
+                    "title": "Glitter Galaxy Party Pop",
+                    "description": "Holographic lids with neon liner—cosmic club crush. Sweat-proof sparkle for dance floors."
+                },
+                {
+                    "title": "Metallic Muse Night Out",
+                    "description": "Rose gold everything from lips to lids—futuristic flair. High-shine hold for hours."
+                },
+                {
+                    "title": "Tropical Tease Party Vibes",
+                    "description": "Coral cheeks and hibiscus lips—island escapade. Dewy finish for humid heat."
+                },
+                {
+                    "title": "Edgy Ebony Party Edge",
+                    "description": "Black ombre lips with silver accents—all-night allure. Matte magic that moves."
+                },
+                {
+                    "title": "Boho Festival Face Fantasy",
+                    "description": "Earthy shadows with gem stickers—free-spirit festival. Buildable for bold or chill."
+                }
+            ],
+            "natural": [
+                {
+                    "title": "No-Makeup Makeup Mastery",
+                    "description": "Tinted balm base with brow groom—your best self amplified. Breathable for all-day air."
+                },
+                {
+                    "title": "Fresh Flush Everyday Radiance",
+                    "description": "Cream blush and mascara wand—subtle wake-up. Mineral-based for sensitive souls."
+                },
+                {
+                    "title": "Lash Lift & Tint Natural",
+                    "description": "Curled fringes with clear coat—eyes awake without weight. Semi-permanent simplicity."
+                },
+                {
+                    "title": "BB Cream Barely Beauty",
+                    "description": "Sheer coverage with SPF shield—flawless facade fast. Hydrate-and-go glow."
+                },
+                {
+                    "title": "Lip Tint Timeless Taupe",
+                    "description": "Nude stain with plumper effect—kissable casual. Long-lasting low-key."
+                }
+            ]
+        }
+    },
+    "Hair Styling / Barbing": {
+        "general": [
+            {
+                "title": "Signature Cuts: Style That Stays",
+                "description": "Precision trims and textured finishes—your vibe, amplified. Consultation to clipper for flawless flow."
+            },
+            {
+                "title": "Updo Utopia for Special Days",
+                "description": "Elegant twists and pins—hold through hugs and wind. Lasts from ceremony to afterparty."
+            },
+            {
+                "title": "Color Canvas: Vibrant Transformations",
+                "description": "Foil highlights or balayage—fade-resistant shine. Custom shade matching for true-to-you tones."
+            },
+            {
+                "title": "Relaxed Waves & Curls",
+                "description": "Beach-to-boardroom texture—heatless or tool-tamed. Product recs for maintenance magic."
+            },
+            {
+                "title": "Barber Bliss: Clean Lines & Fades",
+                "description": "Razor-sharp edges and skin fades—masculine mastery. Hot towel finish for supreme smoothness."
+            }
+        ],
+        "tags": {
+            "braids": [
+                {
+                    "title": "Cornrow Crown Braiding Brilliance",
+                    "description": "Intricate scalp patterns with extension weaves—protective style supreme. Lasts weeks with care."
+                },
+                {
+                    "title": "Box Braids Bohemian Bliss",
+                    "description": "Uniform squares in jumbo or mini—versatile vibe. Synthetic or human hair harmony."
+                },
+                {
+                    "title": "Fulani French Braid Fusion",
+                    "description": "Tribal-inspired with side part—cultural chic. Lightweight for all-day ease."
+                },
+                {
+                    "title": "Twist-Out Tribal Twists",
+                    "description": "Senegalese-style rope braids—stretchy and shiny. Moisturizing base for health."
+                },
+                {
+                    "title": "Goddess Braid Glory",
+                    "description": "Large, bold cornrows with curly ends—fierce feminine. Statement style for slay."
+                },
+                {
+                    "title": "Micro Braid Marathon",
+                    "description": "Tiny tight twists for longevity—subtle sophistication. Low-tension technique."
+                }
+            ],
+            "fade": [
+                {
+                    "title": "High-Top Fade Hero",
+                    "description": "Curly crown atop zero skin fade—urban icon. Line-up precision for polish."
+                },
+                {
+                    "title": "Mid Skin Fade Mastery",
+                    "description": "Balanced drop from temple to neck—versatile void. Balding-resistant blend."
+                },
+                {
+                    "title": "Burst Fade Beard Boss",
+                    "description": "Curved arch around ears with full beard shape—facial frame focus. Edger artistry."
+                },
+                {
+                    "title": "Low Taper Fade Timeless",
+                    "description": "Subtle graduate from short sides—classic clean. Maintenance minimal."
+                },
+                {
+                    "title": "Mohawk Fade Mayhem",
+                    "description": "Central strip with aggressive sides—rebel razor. Design options endless."
+                }
+            ],
+            "color": [
+                {
+                    "title": "Balayage Blonde Bombshell",
+                    "description": "Hand-painted sun-kissed streaks—grown-out glow. Olaplex protected for strength."
+                },
+                {
+                    "title": "Platinum Platinum Power",
+                    "description": "Bleach-and-tone to icy white—bold base shift. Toner touch-ups included."
+                },
+                {
+                    "title": "Cherry Red Rooted Radiance",
+                    "description": "Vibrant auburn with shadow roots—fiery fade-proof. Semi-permanent vibrancy."
+                },
+                {
+                    "title": "Pastel Pink Dream Weave",
+                    "description": "Soft cotton candy highlights—whimsical wash-out. Pre-lighten prep perfect."
+                },
+                {
+                    "title": "Ash Brown All-Over Aura",
+                    "description": "Cool taupe coverage with gloss—smoky sophistication. Gray-blending genius."
+                }
+            ]
+        }
+    },
+    "Clothing": {
+        "general": [
+            {
+                "title": "Timeless Wardrobe Essentials",
+                "description": "Versatile pieces in quality cottons and linens—built to last seasons. Ethical makes for daily dazzle."
+            },
+            {
+                "title": "Trend-Forward Fashion Finds",
+                "description": "On-point silhouettes with subtle twists—style that evolves. Limited drops for exclusivity."
+            },
+            {
+                "title": "Sustainable Streetwear Staples",
+                "description": "Recycled fabrics in urban cuts—cool conscious clothing. Eco-dye colors that pop."
+            },
+            {
+                "title": "Luxe Lounge Activewear",
+                "description": "Buttery-soft joggers and tanks—move with grace. Performance threads for play."
+            },
+            {
+                "title": "Boho Chic Bohemian Bounty",
+                "description": "Fringed dresses and embroidered tops—free-spirit flair. Handcrafted heritage."
+            }
+        ],
+        "tags": {
+            "dresses": [
+                {
+                    "title": "Wrap Dress Whisper Soft",
+                    "description": "Jersey knit with V-neck tie—flattering flow for figures. Midi length versatility."
+                },
+                {
+                    "title": "Shift Dress Sleek Simplicity",
+                    "description": "Boxy cotton poplin with collar—minimalist muse. Knee-grazing ease."
+                },
+                {
+                    "title": "Maxi Dress Meadow Muse",
+                    "description": "Floral print chiffon with spaghetti straps—summer sway. Tiered skirt twirl."
+                },
+                {
+                    "title": "Bodycon Dress Bold Contour",
+                    "description": "Sculpting ponte with off-shoulder—curve celebration. Club-ready cling."
+                },
+                {
+                    "title": "Shirt Dress Safari Chic",
+                    "description": "Button-front linen with belt—tailored adventure. Roll-sleeve ready."
+                },
+                {
+                    "title": "Smock Dress Garden Grace",
+                    "description": "Puffed sleeve cotton with patch pockets—folksy fresh. Empire waist whimsy."
+                }
+            ],
+            "shirts": [
+                {
+                    "title": "Oxford Shirt Crisp Classic",
+                    "description": "Button-down cotton with chest pocket—preppy polish. French cuff option."
+                },
+                {
+                    "title": "Peasant Blouse Poetic Flow",
+                    "description": "Smocked neckline gauze—romantic ruffle. Elastic cuff charm."
+                },
+                {
+                    "title": "Henley Shirt Heritage Hues",
+                    "description": "Thermal knit with placket—cozy layer love. Long-sleeve luxury."
+                },
+                {
+                    "title": "Crop Top Chambray Charm",
+                    "description": "Denim short sleeve with raw hem—casual crop cool. Tie-front twist."
+                },
+                {
+                    "title": "Tux Shirt Tailored Tuck",
+                    "description": "Wing collar silk blend—formal finesse. Pleated bib detail."
+                }
+            ],
+            "pants": [
+                {
+                    "title": "Straight Leg Denim Dream",
+                    "description": "Mid-rise wash with zip fly—timeless taper. Stretch for stride."
+                },
+                {
+                    "title": "Palazzo Pants Plush Flow",
+                    "description": "Wide-leg silk with elastic waist—dramatic drape. Ankle-graze glamour."
+                },
+                {
+                    "title": "Cargo Pants Urban Utility",
+                    "description": "Multi-pocket twill with adjustable hem—functional flair. Belt-loop boss."
+                },
+                {
+                    "title": "Leggings Luxe Length",
+                    "description": "High-waist compression with mesh panels—yoga or lounge. Squat-proof smooth."
+                },
+                {
+                    "title": "Culottes Crisp Cut",
+                    "description": "Knee-length linen blend—breezy boyish. Side slit sass."
+                }
+            ]
+        }
+    },
+    "Accessories": {
+        "general": [
+            {
+                "title": "Elevate Outfits: Accessory Arsenal",
+                "description": "Statement pieces from belts to bags—polish any look. Handpicked for harmony."
+            },
+            {
+                "title": "Everyday Essentials Upgraded",
+                "description": "Wallet-friendly finds with luxury feel—function meets fashion. Durable designs."
+            },
+            {
+                "title": "Boho Bauble & Bead Bonanza",
+                "description": "Layerable jewels and wraps—free-spirit sparkle. Artisan authenticity."
+            },
+            {
+                "title": "Minimalist Metal Must-Haves",
+                "description": "Sleek silver and gold—understated impact. Hypoallergenic forever."
+            },
+            {
+                "title": "Travel-Ready Tote & Tech",
+                "description": "Packable pouches and phone cases—wander with wit. RFID-safe smart."
+            }
+        ],
+        "tags": {
+            "bags": [
+                {
+                    "title": "Tote Bag Timeless Tote",
+                    "description": "Canvas carryall with leather straps—market-to-meeting. Interior zip savvy."
+                },
+                {
+                    "title": "Crossbody Clutch Compact Chic",
+                    "description": "Structured leather with chain strap—night-out necessity. Card slot convenience."
+                },
+                {
+                    "title": "Backpack Boho Breeze",
+                    "description": "Woven rattan with drawstring—festival float. Laptop sleeve surprise."
+                },
+                {
+                    "title": "Hobo Bag Handmade Harmony",
+                    "description": "Slouchy suede with fringe—casual crescent. Shoulder-drop slouch."
+                },
+                {
+                    "title": "Belt Bag Sporty Sling",
+                    "description": "Nylon fanny pack revival—hands-free hustle. Adjustable buckle bliss."
+                },
+                {
+                    "title": "Satchel Structured Sophisticate",
+                    "description": "Top-handle leather with flap—vintage vibe. Brass hardware bold."
+                }
+            ],
+            "jewelry": [
+                {
+                    "title": "Hoop Earring Halo",
+                    "description": "Gold-filled medium hoops—timeless twist. Lightweight loop love."
+                },
+                {
+                    "title": "Necklace Layering Legend",
+                    "description": "Dainty chain with moonstone pendant—celestial charm. 18-inch extendable."
+                },
+                {
+                    "title": "Bracelet Bangles Bliss",
+                    "description": "Hammered cuff set in rose gold—stackable shine. Adjustable clasp cool."
+                },
+                {
+                    "title": "Ring Set Statement Stack",
+                    "description": "Mixed metals with gem accents—finger flair. Size 6-8 inclusive."
+                },
+                {
+                    "title": "Anklet Adorned Ankle",
+                    "description": "Barefoot bell chain—summer sizzle. Bare skin sparkle."
+                }
+            ],
+            "shoes": [
+                {
+                    "title": "Sneaker Supreme Street Style",
+                    "description": "Canvas low-tops with arch support—walk-all-day wonder. Ortho-foam fill."
+                },
+                {
+                    "title": "Loafer Leather Luxe",
+                    "description": "Penny slip-on with tassel—preppy polish. Leather-lined luxury."
+                },
+                {
+                    "title": "Espadrille Espadrille Ease",
+                    "description": "Jute wedge with ankle tie—boho beach bound. Cotton canvas cool."
+                },
+                {
+                    "title": "Bootie Block Heel Beauty",
+                    "description": "Suede ankle boot with zipper—fall forward. Cushioned insole comfort."
+                },
+                {
+                    "title": "Sandal Strappy Siren",
+                    "description": "Gladiator lace-up flat—open-toe oasis. Adjustable for arch."
+                }
+            ]
+        }
+    },
+    "Cosmetics & Skincare": {
+        "general": [
+            {
+                "title": "Glow-Getter Skincare Essentials",
+                "description": "Clean, clinical-grade serums and creams—radiant results. Tailored routines for all skin stories."
+            },
+            {
+                "title": "Lip & Lash Luxury Kit",
+                "description": "Plumping glosses and curling mascaras—eye-catching enhancements. Vegan, cruelty-free confidence."
+            },
+            {
+                "title": "Acne Warriors: Clear Complexion Cure",
+                "description": "Targeted treatments with salicylic and tea tree—battle blemishes. Gentle for daily defense."
+            },
+            {
+                "title": "Anti-Age Elixir Collection",
+                "description": "Retinol rollers and peptide masks—time-defying treasures. Visible firmness in weeks."
+            },
+            {
+                "title": "Sun Shield & Self-Tan Duo",
+                "description": "Broad-spectrum SPF with streak-free bronzer—protected glow. Reef-safe radiance."
+            }
+        ],
+        "tags": {
+            "serum": [
+                {
+                    "title": "Hyaluronic Hydration Hero Serum",
+                    "description": "Multi-weight HA plumps and quenches—dewy skin decoded. Fragrance-free fast-absorb."
+                },
+                {
+                    "title": "Vitamin C Brightening Blast",
+                    "description": "Stable ascorbic acid fades spots and evens tone—morning must. Antioxidant armor."
+                },
+                {
+                    "title": "Niacinamide Nirvana Night Serum",
+                    "description": "Pore-minimizing 10% niacin—calm and clarify. Oil-control oasis."
+                },
+                {
+                    "title": "Retinol Renewal Rescue",
+                    "description": "Gentle 0.3% encapsulated retinol—smooth lines softly. Weekly wonder-worker."
+                },
+                {
+                    "title": "Peptide Power Plump Serum",
+                    "description": "Copper peptides firm and repair—youthful bounce back. Collagen catalyst."
+                },
+                {
+                    "title": "Tea Tree T-Zone Tamer",
+                    "description": "Spot-zapping essential oil blend—acne army. Diluted for daily dare."
+                }
+            ],
+            "mask": [
+                {
+                    "title": "Clay Detox Deep Clean Mask",
+                    "description": "Bentonite and charcoal draw out impurities—pore party over. 10-min miracle."
+                },
+                {
+                    "title": "Sheet Mask Silk Soothe",
+                    "description": "Bio-cellulose with snail mucin—hydrate and heal. K-beauty calm."
+                },
+                {
+                    "title": "Gold Leaf Glow Mask",
+                    "description": "24k flecks with collagen boost—luxe luminosity. Weekly indulgence."
+                },
+                {
+                    "title": "Peel-Off Pore Purge",
+                    "description": "Charcoal peel reveals baby skin—blackhead banisher. Grip-and-go glee."
+                },
+                {
+                    "title": "Overnight Oat Repair Mask",
+                    "description": "Colloidal oats soothe sensitive—morning fresh face. Sleep-in serenity."
+                }
+            ],
+            "lip": [
+                {
+                    "title": "Plump Pepper Lip Gloss",
+                    "description": "Tingly cinnamon for fuller pout—mirror magnet. Sheer berry tint."
+                },
+                {
+                    "title": "Matte Liquid Lip Lock",
+                    "description": "Long-wear velvet in nude shades—kiss-proof kisser. Smudge-free stay."
+                },
+                {
+                    "title": "Balm Bomb Berry Bliss",
+                    "description": "Shea-infused tinted balm—nurture and color. SPF 15 shield."
+                },
+                {
+                    "title": "Exfoliating Lip Scrub Sweet",
+                    "description": "Sugar-honey duo buffs dry flakes—smooth smooch prep. Vanilla vibe."
+                },
+                {
+                    "title": "Overnight Lip Mask Magic",
+                    "description": "Hyaluronic sleep treatment—wake to plush lips. Fruit acid gentle."
+                }
+            ]
+        }
+    },
+    "House / Land Agent": {
+        "general": [
+            {
+                "title": "Dream Home Discovery Service",
+                "description": "Curated listings from cozy condos to sprawling estates—your match, our mission. Virtual tours and negotiation pros."
+            },
+            {
+                "title": "Land Legacy: Plot Your Future",
+                "description": "Prime parcels for building or investing—zoned and surveyed. From farmland to urban lots."
+            },
+            {
+                "title": "Rental Ready: Move-In Magic",
+                "description": "Vetted vacancies with flexible terms—hassle-free handovers. Background checks included."
+            },
+            {
+                "title": "Luxury Listings Exclusive Access",
+                "description": "High-end havens with concierge perks—elite escapes. Off-market gems unveiled."
+            },
+            {
+                "title": "First-Time Buyer Blueprint",
+                "description": "Guided journey from pre-approval to keys—starter homes sweet. Financing tips and incentives."
+            }
+        ],
+        "tags": {
+            "apartment": [
+                {
+                    "title": "Studio Serenity Urban Nest",
+                    "description": "Compact 1-bed with skyline views—city pulse at peace. Modern appliances, pet-friendly."
+                },
+                {
+                    "title": "Loft Luxe Open-Plan Oasis",
+                    "description": "Exposed brick 2-bed with high ceilings—industrial charm. Private balcony bonus."
+                },
+                {
+                    "title": "Penthouse Pinnacle Sky-High Suite",
+                    "description": "3-bed corner unit with terrace—starlit living. Concierge and gym access."
+                },
+                {
+                    "title": "Garden Apartment Green Escape",
+                    "description": "Ground-floor 1-bed with patio—nature nook in neighborhood. In-unit laundry."
+                },
+                {
+                    "title": "Duplex Delight Two-Level Treasure",
+                    "description": "Bi-level 2-bed with spiral stair—cozy compartmental. Roof deck retreat."
+                },
+                {
+                    "title": "Co-Op Corner Charming Unit",
+                    "description": "Vintage 1-bed in walk-up—community close-knit. Shared garden perk."
+                }
+            ],
+            "house": [
+                {
+                    "title": "Suburban Single-Family Sanctuary",
+                    "description": "3-bed colonial with white picket—family foundation. Fenced yard and garage."
+                },
+                {
+                    "title": "Bungalow Bliss Cozy Cottage",
+                    "description": "1-story 2-bed with porch swing—charming character. Updated kitchen charm."
+                },
+                {
+                    "title": "McMansion Modern Manor",
+                    "description": "5-bed estate with pool—sprawling splendor. Home theater haven."
+                },
+                {
+                    "title": "Townhouse Terraced Treasure",
+                    "description": "Row-home 3-bed with rooftop—urban village vibe. End-unit end perks."
+                },
+                {
+                    "title": "Ranch Retreat Single-Story Spread",
+                    "description": "Rambler 4-bed on acre—open layout legacy. Barn bonus space."
+                }
+            ],
+            "land": [
+                {
+                    "title": "Wooded Acreage Wilderness Plot",
+                    "description": "5-acre timber tract—build your retreat. Perked for septic, road access."
+                },
+                {
+                    "title": "Cleared Corner Development Lot",
+                    "description": "1/2-acre flat parcel—subdivision ready. Utilities at street edge."
+                },
+                {
+                    "title": "Lakefront Land Legacy",
+                    "description": "Riparian 2-acre waterfront—dock dreams. Flood zone free."
+                },
+                {
+                    "title": "Farm Field Fertile Farmland",
+                    "description": "10-acre tillable soil—agri-adventure. Irrigation infrastructure."
+                },
+                {
+                    "title": "Hilltop Homestead Vista View",
+                    "description": "3-acre sloped site—panoramic perch. Surveyed boundaries."
+                }
+            ]
+        }
+    },
+    "Home Repairs": {
+        "general": [
+            {
+                "title": "Fix-It Fast: Home Hero Services",
+                "description": "Skilled plumbing, wiring, or woodwork—diagnose to done. Warrantied work for worry-free homes."
+            },
+            {
+                "title": "DIY Disaster Recovery Pros",
+                "description": "Salvage botched builds with expert tweaks—restore and reinforce. Tool-free consultations."
+            },
+            {
+                "title": "Emergency Repair Rapid Response",
+                "description": "24/7 leak stops or circuit saves—crisis averted. Flat-rate fixes upfront."
+            },
+            {
+                "title": "Custom Carpentry Creations",
+                "description": "Bespoke shelves or cabinetry—measure to masterpiece. Hardwood heirlooms."
+            },
+            {
+                "title": "Energy-Efficient Upgrade Experts",
+                "description": "Insulation installs or fixture swaps—save bills sustainably. Rebate guidance."
+            }
+        ],
+        "tags": {
+            "plumbing": [
+                {
+                    "title": "Drain Unclog Dynamo Service",
+                    "description": "Hydro-jet blast clears clogs deep—pipe pristine. Eco-enzyme follow-up."
+                },
+                {
+                    "title": "Leak Locate & Seal Pro",
+                    "description": "Infrared scan finds drips, epoxy seals 'em—water waste ends. Pressure test proof."
+                },
+                {
+                    "title": "Faucet Fix Finesse Install",
+                    "description": "Delta touchless swap with shutoff valve—drip-free delight. Low-flow luxury."
+                },
+                {
+                    "title": "Water Heater Wisdom Tune-Up",
+                    "description": "Tank flush and anode rod replace—hot water harmony. Efficiency boost."
+                },
+                {
+                    "title": "Pipe Reroute Retrofit",
+                    "description": "PEX upgrade from old copper—flexible flow. Solder-free simplicity."
+                },
+                {
+                    "title": "Sump Pump Sentinel Setup",
+                    "description": "Backup battery install with alarm—flood fighter. Gravel base secure."
+                }
+            ],
+            "electrical": [
+                {
+                    "title": "Outlet Overhaul Safe Surge",
+                    "description": "GFCI upgrades in wet zones—shock-proof sockets. Arc-fault added."
+                },
+                {
+                    "title": "Ceiling Fan Circuit Spin",
+                    "description": "Hunter install with remote—breeze and light. Wiring whisper-quiet."
+                },
+                {
+                    "title": "Breaker Box Breathe Easy",
+                    "description": "Panel expand to 200amp—surge protector included. Code-compliant calm."
+                },
+                {
+                    "title": "LED Lighting Legacy Swap",
+                    "description": "Recessed can retrofit—dimmable daylight. Energy star certified."
+                },
+                {
+                    "title": "Generator Hook-Up Guardian",
+                    "description": "Transfer switch for whole-home—power outage proof. Fuel line finesse."
+                }
+            ],
+            "carpentry": [
+                {
+                    "title": "Deck Build Dream Deck",
+                    "description": "Pressure-treated pine with railings—backyard oasis. Stain sealed."
+                },
+                {
+                    "title": "Cabinet Reface Revival",
+                    "description": "Thermofoil doors on existing boxes—kitchen refresh. Soft-close hinges."
+                },
+                {
+                    "title": "Crown Molding Masterpiece",
+                    "description": "Polyurethane install with miter joins—elegant edge. Paint-matched."
+                },
+                {
+                    "title": "Shelving System Supreme",
+                    "description": "IKEA hack floating units—storage savvy. Bracket hidden."
+                },
+                {
+                    "title": "Door Jamb Jig Fix",
+                    "description": "Hollow core replace with solid oak—smooth swing. Weatherstrip wizard."
+                }
+            ]
+        }
+    },
+    "Cleaning & Fumigation": {
+        "general": [
+            {
+                "title": "Spotless Spaces: Deep Clean Pros",
+                "description": "From dust bunnies to grout glow—eco-friendly scrubs. Recurring schedules for shine."
+            },
+            {
+                "title": "Pest Patrol: Safe Sanctuary Service",
+                "description": "Targeted treatments for ants to wasps—IPM integrated. Pet-safe perimeters."
+            },
+            {
+                "title": "Move-Out Makeover Clean",
+                "description": "Vacuum to varnish—inspection-ready pristine. Junk haul optional."
+            },
+            {
+                "title": "Office Oasis Odor Erase",
+                "description": "Commercial sanitize with HEPA vacs—air pure. Disinfectant detail."
+            },
+            {
+                "title": "Carpet Revival Steam Clean",
+                "description": "Hot water extract with enzyme spotters—fiber fresh. Traffic lane restore."
+            }
+        ],
+        "tags": {
+            "deep clean": [
+                {
+                    "title": "Kitchen Deep Dive Disinfect",
+                    "description": "Oven interior torch, fridge coil dust—germ goodbye. Granite polish gleam."
+                },
+                {
+                    "title": "Bathroom Blitz Bio-Clean",
+                    "description": "Tile scrub with vinegar steam—mold massacre. Caulk reseal crisp."
+                },
+                {
+                    "title": "Living Room Lift-Off",
+                    "description": "Upholstery shampoo, baseboard buff—cozy cleanse. Air duct vent vac."
+                },
+                {
+                    "title": "Bedroom Breathe Easy",
+                    "description": "Mattress encase, curtain dry clean—sleep sanctuary. Under-bed unearth."
+                },
+                {
+                    "title": "Garage Grit Gone",
+                    "description": "Floor degrease, shelf organize—space reclaim. Oil stain lift."
+                },
+                {
+                    "title": "Whole-Home Harmony Clean",
+                    "description": "Top-to-toe team tackle—every nook nooked. Post-clean checklist."
+                }
+            ],
+            "pest": [
+                {
+                    "title": "Ant Annihilation Barrier",
+                    "description": "Bait gel perimeter with diatom dust—colony collapse. Entry seal."
+                },
+                {
+                    "title": "Rodent Rid Roundup",
+                    "description": "Snap trap tune, exclusion seal—home fortified. Dropping detox."
+                },
+                {
+                    "title": "Termite Tent Treaty",
+                    "description": "Fumigate full with sulfuryl—wood warden. Reinfest inspect."
+                },
+                {
+                    "title": "Mosquito Mist Magic",
+                    "description": "Yard fog with essential oils—bite blockade. Breeding site breach."
+                },
+                {
+                    "title": "Cockroach Crusade Clean",
+                    "description": "IGRs in voids, vac traps—scuttle stop. Sanitation sweep."
+                }
+            ],
+            "carpet": [
+                {
+                    "title": "Steam Surge Carpet Revive",
+                    "description": "Truck-mount hot extract—soil suspend. Deodorize deep."
+                },
+                {
+                    "title": "Stain Siege Spot Attack",
+                    "description": "Enzyme pre-treat, agitation rub—ghost gone. Color fast test."
+                },
+                {
+                    "title": "Oriental Rug Rescue",
+                    "description": "Hand wash immersion—fringe fringe. Dry flat delicate."
+                },
+                {
+                    "title": "Pet Stain Pardoner",
+                    "description": "Urine neutralizer soak—odor obliterate. Pad protect."
+                },
+                {
+                    "title": "Allergy Armor Carpet Clean",
+                    "description": "HEPA filter vac, anti-microbial guard—sneeze siege."
+                }
+            ]
+        }
+    },
+    "Building Materials": {
+        "general": [
+            {
+                "title": "Build Strong: Premium Materials Supply",
+                "description": "Lumber to fixtures—sourced sustainably. Bulk discounts for builders."
+            },
+            {
+                "title": "Renovation Ready Resource Hub",
+                "description": "Tile to trim—color match guarantees. Delivery direct to site."
+            },
+            {
+                "title": "Eco-Build Essentials Kit",
+                "description": "Reclaimed wood and low-VOC paints—green project go. Certifications verified."
+            },
+            {
+                "title": "DIY Depot: Starter Stacks",
+                "description": "Pre-cut kits and tool rentals—weekend warrior wins. Tutorial ties."
+            },
+            {
+                "title": "Heavy Duty Hardware Haul",
+                "description": "Bolts to beams—load-rated reliability. Custom cuts on call."
+            }
+        ],
+        "tags": {
+            "lumber": [
+                {
+                    "title": "Pine 2x4 Framing Fortress",
+                    "description": "Kiln-dried SPF studs—straight and strong. 8ft lengths load."
+                },
+                {
+                    "title": "Oak Hardwood Floor Boards",
+                    "description": "Engineered planks with tongue-groove—durable dance floor. UV oil finish."
+                },
+                {
+                    "title": "Cedar Siding Shingle Stack",
+                    "description": "Western red bevel lap—weather warp resistant. Natural bug bite back."
+                },
+                {
+                    "title": "Plywood Sheathing Sheets",
+                    "description": "CDX exterior grade 3/4in—OSB alternative. Span rated secure."
+                },
+                {
+                    "title": "MDF Trim Molding Millwork",
+                    "description": "Primed baseboard 5.25in—smooth sand ready. Finger joint free."
+                },
+                {
+                    "title": "Reclaimed Barn Beam Bundles",
+                    "description": "Hand-hewn Douglas fir—rustic reclaim. Distress authentic."
+                }
+            ],
+            "paint": [
+                {
+                    "title": "Zero-VOC Interior Latex Supreme",
+                    "description": "Eggshell sheen in 50+ shades—one coat cover. Scrub-resistant shield."
+                },
+                {
+                    "title": "Exterior Acrylic Enamel Armor",
+                    "description": "Satin finish mildew mildewcide—fade fast. 25-year warranty."
+                },
+                {
+                    "title": "Chalk Paint Vintage Vibe",
+                    "description": "Matte mineral-based—distress easy. No primer needed."
+                },
+                {
+                    "title": "Epoxy Garage Floor Guard",
+                    "description": "Self-leveling kit with flakes—tire track tough. Chemical resist."
+                },
+                {
+                    "title": "Spray Paint Precision Palette",
+                    "description": "Aerosol enamel quick dry—rust reform. Cap change colors."
+                },
+                {
+                    "title": "Milk Paint Powder Mix Magic",
+                    "description": "Lime-based historical hue—chalky charm. Eco-pigment pure."
+                }
+            ],
+            "tile": [
+                {
+                    "title": "Porcelain Subway Tile Stack",
+                    "description": "3x6 white gloss—bath back splash. Frost proof fit."
+                },
+                {
+                    "title": "Marble Hex Mosaic Medley",
+                    "description": "Carrara 1in hex sheets—floor focal. Mesh back mesh."
+                },
+                {
+                    "title": "Ceramic Penny Round Circle",
+                    "description": "3/4in polished penny—shower surround. Grout color guide."
+                },
+                {
+                    "title": "Slate Natural Ledger Panel",
+                    "description": "6x24 split face—fireplace face. Tumbled edge."
+                },
+                {
+                    "title": "Glass Subway Iridescent Install",
+                    "description": "4x8 rectified edge—modern mosaic. Recycled glass gleam."
+                }
+            ]
+        },
+        "Appliances": {
+            "general": [
+                {
+                    "title": "Kitchen Kings: Smart Appliance Suite",
+                    "description": "WiFi-enabled ovens and fridges—efficiency elevated. Energy star certified."
+                },
+                {
+                    "title": "Laundry Load Lifesavers",
+                    "description": "Stackable washers with steam sanitize—fabric fresh. Quiet cycle calm."
+                },
+                {
+                    "title": "Compact Coolers for Small Spaces",
+                    "description": "Under-counter mini fridges—chill without chill. Stainless stealth."
+                },
+                {
+                    "title": "Vacuum Virtuosos: Floor Freedom",
+                    "description": "Robot rovers or stick vacs—pet hair vanquish. HEPA heaven."
+                },
+                {
+                    "title": "Air Purifier Atmosphere Allies",
+                    "description": "HEPA with UV—allergen assault. Smart sensor sleep."
+                }
+            ],
+            "tags": {
+                "refrigerator": [
+                    {
+                        "title": "French Door Fridge Frost-Free",
+                        "description": "36in stainless with ice maker—30cu ft capacity. Humidity crispers."
+                    },
+                    {
+                        "title": "Bottom Freezer Built-In Bliss",
+                        "description": "Panel-ready 24in—counter depth. Dual cycle defrost."
+                    },
+                    {
+                        "title": "Side-by-Side Smart Chill",
+                        "description": "LED lit dispenser—through door water. Inverter compressor quiet."
+                    },
+                    {
+                        "title": "Mini Fridge Dorm Dynamo",
+                        "description": "4.4cu ft black—compact cooler. Reversible door."
+                    },
+                    {
+                        "title": "Wine Captain Cool Cabinet",
+                        "description": "34-bottle dual zone—wood rack. Vibration dampen."
+                    },
+                    {
+                        "title": "Garage Ready Top Freezer",
+                        "description": "18cu ft white—0°F freezer. Energy efficient."
+                    }
+                ],
+                "oven": [
+                    {
+                        "title": "Convection Wall Oven Whisper",
+                        "description": "30in double with air fry—self clean pyro. WiFi recipe guide."
+                    },
+                    {
+                        "title": "Range Slide-In Gas Gourmet",
+                        "description": "5-burner 30in—convection bake. Griddle grate."
+                    },
+                    {
+                        "title": "Microwave Drawer Magic",
+                        "description": "24in under counter—sensor cook. Child lock."
+                    },
+                    {
+                        "title": "Air Fryer Combo Counter",
+                        "description": "1.7cu ft stainless—toaster oven hybrid. Dehydrate mode."
+                    },
+                    {
+                        "title": "Steam Oven Healthy Heat",
+                        "description": "Built-in 24in—precision probe. Sous vide ready."
+                    }
+                ],
+                "washer": [
+                    {
+                        "title": "Front Load Washer Wave Wash",
+                        "description": "4.5cu ft steam cycle—vibration reduce. App remote start."
+                    },
+                    {
+                        "title": "Top Load Agitator Titan",
+                        "description": "5.3cu ft deep fill—stain blast. Auto sense load."
+                    },
+                    {
+                        "title": "Compact Laundry Pair Stack",
+                        "description": "24in ventless—heat pump dry. 1400rpm spin."
+                    },
+                    {
+                        "title": "Allergen Cycle Allergy Armor",
+                        "description": "HEPA steam sanitize—pet dander destroy. Eco bubble."
+                    },
+                    {
+                        "title": "Portable Tub Twin Tub",
+                        "description": "10lb spin—manual fill. Apartment ally."
+                    }
+                ]
+            }
+        },
+        "Furniture & Fittings": {
+            "general": [
+                {
+                    "title": "Sofa Sanctuary: Seat Supreme",
+                    "description": "Modular sectionals in velvet or leather—lounge luxury. Custom config."
+                },
+                {
+                    "title": "Bedroom Bliss: Sleep Suite",
+                    "description": "Platform frames with storage—dream design. Organic mattress match."
+                },
+                {
+                    "title": "Dining Set Dynasty",
+                    "description": "Extendable tables with upholstered chairs—gather grace. Mid-century modern."
+                },
+                {
+                    "title": "Office Oasis: Desk & Chair Duo",
+                    "description": "Ergo adjustable with cable hide—productivity perch. Bamboo build."
+                },
+                {
+                    "title": "Accent Pieces: Pop & Perch",
+                    "description": "Ottomans and consoles—space sparkle. Handcrafted heirlooms."
+                }
+            ],
+            "tags": {
+                "sofa": [
+                    {
+                        "title": "L-Shaped Sectional Lounge Legend",
+                        "description": "Gray linen reversible—sleeps 3. Feather down fill."
+                    },
+                    {
+                        "title": "Chesterfield Leather Throne",
+                        "description": "Tufted button back—tufted timeless. Distressed patina."
+                    },
+                    {
+                        "title": "Loveseat Lovable Compact",
+                        "description": "Mid-century rosewood frame—velvet vibe. Tapered legs."
+                    },
+                    {
+                        "title": "Futon Fold Function",
+                        "description": "Cotton canvas queen pullout—studio savior. Armless arm."
+                    },
+                    {
+                        "title": "Recliner Relaxer Rock",
+                        "description": "Power lift leather—massage motor. Heat wrap."
+                    },
+                    {
+                        "title": "Daybed Dream Drift",
+                        "description": "Trundle twin with bolsters—guest glow. Linen slipcover."
+                    }
+                ],
+                "bed": [
+                    {
+                        "title": "King Canopy Frame Fantasy",
+                        "description": "Upholstered headboard with posts—romantic realm. LED light strip."
+                    },
+                    {
+                        "title": "Platform Low Profile Pine",
+                        "description": "Japanese minimalist—slat support. No box spring."
+                    },
+                    {
+                        "title": "Sleigh Bed Carved Curve",
+                        "description": "Mahogany footboard roll—Victorian vibe. Ball bearing drawer."
+                    },
+                    {
+                        "title": "Bunk Bed Built Bold",
+                        "description": "Full over full ladder—kid kingdom. Guard rail guard."
+                    },
+                    {
+                        "title": "Murphy Wall Bed Magic",
+                        "description": "Fold-down queen—space saver supreme. Cabinet conceal."
+                    }
+                ],
+                "table": [
+                    {
+                        "title": "Dining Round Pedestal Peace",
+                        "description": "48in oak leaf extend—seats 6. Lazy Susan."
+                    },
+                    {
+                        "title": "Coffee Table Nesting Nook",
+                        "description": "Marble top brass legs—stackable style. Tray top."
+                    },
+                    {
+                        "title": "Console Hallway Hero",
+                        "description": "Mirrored surface drawers—entry elegance. Gallery rail."
+                    },
+                    {
+                        "title": "Bar Height Pub Pair",
+                        "description": "Industrial metal wood—high top hangout. Foot rest."
+                    },
+                    {
+                        "title": "Folding Farmhouse Side",
+                        "description": "Distressed pine—picnic portable. X brace."
+                    }
+                ]
+            }
+        },
+        "Phone & Computer Repairs": {
+            "general": [
+                {
+                    "title": "Screen Savior: Fix Fast",
+                    "description": "Cracked displays replaced same-day—OEM parts. Tempered glass gift."
+                },
+                {
+                    "title": "Battery Boost Revival Service",
+                    "description": "Degraded cells swapped—full charge comeback. Diagnostic free."
+                },
+                {
+                    "title": "Data Recovery Digital Detectives",
+                    "description": "Crashed drives salvaged—files found. Secure wipe option."
+                },
+                {
+                    "title": "Virus Vanquish Clean Sweep",
+                    "description": "Malware scan and shield install—system secure. Backup before."
+                },
+                {
+                    "title": "Upgrade Ally: Part Swap Pros",
+                    "description": "RAM or SSD boost—speed surge. Warranty void avoid."
+                }
+            ],
+            "tags": {
+                "screen": [
+                    {
+                        "title": "iPhone Retina Repair Renew",
+                        "description": "OLED swap with frame—True Tone true. Face ID fix."
+                    },
+                    {
+                        "title": "Samsung AMOLED Screen Supreme",
+                        "description": "Curved edge replace—Gorilla Glass guard. Touch calibrate."
+                    },
+                    {
+                        "title": "Laptop LCD Layer Lift",
+                        "description": "Matte panel install—hinge align. Backlight bright."
+                    },
+                    {
+                        "title": "Tablet Touch Screen Tune",
+                        "description": "Capacitive digitizer—stylus support. Bezel black."
+                    },
+                    {
+                        "title": "Gaming Monitor Matte Magic",
+                        "description": "IPS 144Hz refresh—G-Sync sync. Anti-glare coat."
+                    },
+                    {
+                        "title": "Foldable Flex Screen Fix",
+                        "description": "Hinge mechanism mend—crease conceal. Dust seal."
+                    }
+                ],
+                "battery": [
+                    {
+                        "title": "iPhone Lithium Lifespan Long",
+                        "description": "Genuine cell 80% health guarantee—fast charge. Adhesive precise."
+                    },
+                    {
+                        "title": "Laptop Polymer Power Pack",
+                        "description": "6-cell upgrade 10hr runtime—thermal paste. BIOS flash."
+                    },
+                    {
+                        "title": "Android Anode Amp Up",
+                        "description": "Wireless coil compatible—Qi quick. Swell prevent."
+                    },
+                    {
+                        "title": "MacBook MagSafe Magic",
+                        "description": "T2 chip safe swap—SMC reset. Cycle count clear."
+                    },
+                    {
+                        "title": "Drone LiPo Lifeline",
+                        "description": "4S balance charge—flight time full. ESC test."
+                    }
+                ],
+                "virus": [
+                    {
+                        "title": "Trojan Terminator Full Scan",
+                        "description": "Boot-time Avast deep dive—registry reclaim. Firewall fortify."
+                    },
+                    {
+                        "title": "Ransomware Rescue Restore",
+                        "description": "Shadow copy recover—encrypt decrypt. Offline backup."
+                    },
+                    {
+                        "title": "Adware Annihilate Purge",
+                        "description": "Browser hijack halt—extension exile. Cache clear."
+                    },
+                    {
+                        "title": "Spyware Spy Stopper",
+                        "description": "Keylogger kill, telemetry trace—privacy patch. VPN vouch."
+                    },
+                    {
+                        "title": "Worm Wipeout Network Net",
+                        "description": "Port scan seal, router reset—LAN lock. Update urge."
+                    }
+                ]
+            }
+        },
+        "Installations": {
+            "general": [
+                {
+                    "title": "Satellite Setup: Signal Supreme",
+                    "description": "Dish align and decoder decode—HD heaven. Multi-room matrix."
+                },
+                {
+                    "title": "Security Cam Sanctuary Install",
+                    "description": "PoE wired with NVR—night vision net. App alert."
+                },
+                {
+                    "title": "Solar Panel Power Pioneer",
+                    "description": "Rooftop array with inverter—grid-tie glow. Permit pull."
+                },
+                {
+                    "title": "Smart Home Hub Harmony",
+                    "description": "Zigbee bridge with voice—Alexa or Google. Sensor sync."
+                },
+                {
+                    "title": "AV Theater Acoustic Ally",
+                    "description": "Surround sound calibrate—Dolby Atmos. Cable conceal."
+                }
+            ],
+            "tags": {
+                "dstv": [
+                    {
+                        "title": "HD Dual LNB Dish Direct",
+                        "description": "Explora decoder pair with multiswitch—4 tuner. Signal strength 80+."
+                    },
+                    {
+                        "title": "Compact Dish Install Kit",
+                        "description": "Single view 60cm—wall mount. Coax crimp clean."
+                    },
+                    {
+                        "title": "PVR Upgrade Package Plus",
+                        "description": "1TB HDD record 150hr—time shift. Remote app."
+                    },
+                    {
+                        "title": "Extra View Xtra Install",
+                        "description": "Second decoder link—sync watch. Bedroom branch."
+                    },
+                    {
+                        "title": "Ka-Band High Def Hop",
+                        "description": "Motorized skew adjust—rain fade resist. Polar mount."
+                    },
+                    {
+                        "title": "Streaming Hybrid Setup",
+                        "description": "Decoder with Netflix slot—OTT overlay. Ethernet ether."
+                    }
+                ],
+                "cctv": [
+                    {
+                        "title": "4K Dome Cam Cluster",
+                        "description": "8ch NVR PoE switch—IR 30m night. Motion mask."
+                    },
+                    {
+                        "title": "Bullet Weatherproof Boundary",
+                        "description": "Varifocal lens zoom—IP67 seal. Cloud clip."
+                    },
+                    {
+                        "title": "Wireless WiFi Watch Net",
+                        "description": "Battery solar recharge—2.4GHz link. SD card local."
+                    },
+                    {
+                        "title": "PTZ Pan Tilt Zoom Pro",
+                        "description": "Auto track human—optical 20x. Preset patrol."
+                    },
+                    {
+                        "title": "Doorbell Cam Ding Detect",
+                        "description": "1080p chime integrate—two-way talk. Package peek."
+                    }
+                ],
+                "solar": [
+                    {
+                        "title": "5kW Grid-Tie Solar Symphony",
+                        "description": "Monocrystal panels 15—string inverter. Net meter net."
+                    },
+                    {
+                        "title": "Off-Grid Battery Bank Bliss",
+                        "description": "Lithium 10kWh with MPPT—deep cycle. Generator gen backup."
+                    },
+                    {
+                        "title": "Rooftop Retrofit Rack Ready",
+                        "description": "Rail mount tilt 30deg—south face. Wind load 120mph."
+                    },
+                    {
+                        "title": "Portable Fold Panel Power",
+                        "description": "100W USB ports—camp charge. Kickstand kick."
+                    },
+                    {
+                        "title": "Micro Inverter Module Magic",
+                        "description": "Per panel optimize—shade shade proof. AC output direct."
+                    }
+                ]
+            }
+        },
+        "Data Vendors": {
+            "general": [
+                {
+                    "title": "Unlimited Data Dash Deals",
+                    "description": "High-speed bundles for streaming or work—rollover rewards. Multi-sim support."
+                },
+                {
+                    "title": "Fiber Optic Fast Lane Install",
+                    "description": "Gigabit home broadband—router rent free. Static IP option."
+                },
+                {
+                    "title": "Prepaid Plan Power Picks",
+                    "description": "Flexible top-up with bonus night owl—data don't expire. App manage."
+                },
+                {
+                    "title": "Enterprise Ethernet Backbone",
+                    "description": "Dedicated line 100Mbps—QoS prioritize. SLA uptime 99.9%."
+                },
+                {
+                    "title": "Hotspot Hero Portable Plans",
+                    "description": "MiFi device with 20GB—roam ready. International unlock."
+                }
+            ],
+            "tags": {
+                "mobile": [
+                    {
+                        "title": "5G Unlimited Mobile Mastery",
+                        "description": "50GB high speed then throttle—eSIM easy. Family share 4 lines."
+                    },
+                    {
+                        "title": "4G LTE Lite Learner",
+                        "description": "5GB monthly with voice 100min—budget byte. Auto renew."
+                    },
+                    {
+                        "title": "Postpaid Premium Power",
+                        "description": "30GB + roaming EU—device finance. Bill credit."
+                    },
+                    {
+                        "title": "Data Only SIM Surge",
+                        "description": "100GB tether cap—tablet talk. No voice vain."
+                    },
+                    {
+                        "title": "Student Special Semester Save",
+                        "description": "10GB per month 9 months—ID verify. Study stream."
+                    },
+                    {
+                        "title": "IoT Meter M2M Plan",
+                        "description": "1GB low power—tracker track. Annual pay."
+                    }
+                ],
+                "broadband": [
+                    {
+                        "title": "Fiber 1Gbps Home Hustle",
+                        "description": "ONT install ONT—WiFi 6 router. Mesh mesh optional."
+                    },
+                    {
+                        "title": "DSL 50Mbps Dial-Up Done",
+                        "description": "VDSL2 modem modem—line filter. Speed test certify."
+                    },
+                    {
+                        "title": "Cable Coax 300Mbps Core",
+                        "description": "DOCSIS 3.1 gateway—channel bond. Voice bundle."
+                    },
+                    {
+                        "title": "Fixed Wireless 100Mbps Farm",
+                        "description": "Tower link antenna—rural reach. Weather weather proof."
+                    },
+                    {
+                        "title": "Satellite Starlink Speed",
+                        "description": "Dish self align—low latency. Global globe."
+                    }
+                ],
+                "wifi": [
+                    {
+                        "title": "Mesh WiFi Whole Home Wave",
+                        "description": "3-node tri-band—dead zone dead. Guest net."
+                    },
+                    {
+                        "title": "Extender Ethernet Bridge Boost",
+                        "description": "Dual band repeater—AP mode. WPS quick."
+                    },
+                    {
+                        "title": "Router Reset Reboot Ready",
+                        "description": "AC2600 MU-MIMO—beamform. Parental pause."
+                    },
+                    {
+                        "title": "Powerline Adapter Plug Power",
+                        "description": "Gigabit AV2—wall wart. Outlet pass thru."
+                    },
+                    {
+                        "title": "Hotspot Public Safe Surf",
+                        "description": "Cafe captive portal—VPN vouch. Bandwidth balance."
+                    }
+                ]
+            }
+        },
+        "Smartphones & Tablets": {
+            "general": [
+                {
+                    "title": "Flagship Phone Power Play",
+                    "description": "Latest Android or iOS beasts—camera kings. Trade-in trade up."
+                },
+                {
+                    "title": "Tablet Titan Productivity Pro",
+                    "description": "iPad or Galaxy tab—stylus sync. Keyboard case kick."
+                },
+                {
+                    "title": "Budget Byte Smart Buy",
+                    "description": "Value vibe with long battery—5G future proof. Unlocked universal."
+                },
+                {
+                    "title": "Gaming Mobile Monster Mode",
+                    "description": "High-refresh trigger grips—cloud game gate. Cooling clip."
+                },
+                {
+                    "title": "Rugged Tough Tablet Trek",
+                    "description": "Drop-proof IP68—field force. Glove touch."
+                }
+            ],
+            "tags": {
+                "iphone": [
+                    {
+                        "title": "iPhone 15 Pro Max Titanium Titan",
+                        "description": "6.7in Super Retina—triple cam 48MP. USB-C charge."
+                    },
+                    {
+                        "title": "iPhone SE Speedy Small",
+                        "description": "4.7in Touch ID—5G zip. Wireless charge."
+                    },
+                    {
+                        "title": "iPhone 14 Dynamic Island Duo",
+                        "description": "6.1in Always On—crash detect. Satellite SOS."
+                    },
+                    {
+                        "title": "iPhone 13 Mini Mighty Mini",
+                        "description": "5.4in Cinematic mode—MagSafe magic. Night portrait."
+                    },
+                    {
+                        "title": "Refurb iPhone 12 Eco Elite",
+                        "description": "6.1in OLED—5G global. Ceramic shield."
+                    },
+                    {
+                        "title": "iPhone 15 Plus Portrait Pro",
+                        "description": "6.7in 48MP main—spatial video. USB 3 speed."
+                    }
+                ],
+                "samsung": [
+                    {
+                        "title": "Galaxy S24 Ultra S Pen Supreme",
+                        "description": "6.8in Dynamic AMOLED—200MP cam. AI edit."
+                    },
+                    {
+                        "title": "Galaxy A54 Affordable Ace",
+                        "description": "6.4in Super AMOLED—50MP OIS. IP67 dust."
+                    },
+                    {
+                        "title": "Galaxy Z Fold5 Foldable Future",
+                        "description": "7.6in inner flex—triple cam. S Pen fold."
+                    },
+                    {
+                        "title": "Galaxy Tab S9 Ultra Slate",
+                        "description": "14.6in LCD—IP68. DeX desktop."
+                    },
+                    {
+                        "title": "Galaxy Watch6 Health Hub",
+                        "description": "43mm Super AMOLED—ECG fall detect. LTE link."
+                    }
+                ],
+                "gaming": [
+                    {
+                        "title": "Asus ROG Phone 8 Beast",
+                        "description": "6.78in 165Hz—Snapdragon 8 Gen3. AirTrigger."
+                    },
+                    {
+                        "title": "RedMagic 9 Pro Turbo",
+                        "description": "6.8in 120Hz—under display cam. ICE 13 cool."
+                    },
+                    {
+                        "title": "iPad Pro M2 Gaming Glory",
+                        "description": "12.9in miniLED—120Hz ProMotion. Apple Pencil hover."
+                    },
+                    {
+                        "title": "Steam Deck OLED Portable Power",
+                        "description": "7.4in HDR—Proton play. Trackpad trek."
+                    },
+                    {
+                        "title": "Nintendo Switch OLED Hybrid",
+                        "description": "7in vibrant—Joy-Con drift fix. Dock delight."
+                    }
+                ]
+            }
+        },
+        "Home Electronics": {
+            "general": [
+                {
+                    "title": "Big Screen Bliss: TV Titans",
+                    "description": "OLED or QLED 65in+—Dolby Vision dazzle. Wall mount wizard."
+                },
+                {
+                    "title": "Soundbar Symphony Surround",
+                    "description": "Wireless sub with rear speakers—home theater hum. Voice enhance."
+                },
+                {
+                    "title": "Smart Thermostat Temp Tune",
+                    "description": "Nest or Ecobee learn—geo fence. Energy report."
+                },
+                {
+                    "title": "Projector Party Picture Perfect",
+                    "description": "4K short throw—ceiling ambient. Keystoning key."
+                },
+                {
+                    "title": "Robot Vac Roam Ready",
+                    "description": "LIDAR map mow—mop combo. App no-go zone."
+                }
+            ],
+            "tags": {
+                "tv": [
+                    {
+                        "title": "LG C3 OLED Curve Cinema",
+                        "description": "65in 4K 120Hz—webOS wow. Gaming VRR."
+                    },
+                    {
+                        "title": "Samsung QN90C Neo QLED Quest",
+                        "description": "75in miniLED—quantum dot. Tizen tune."
+                    },
+                    {
+                        "title": "Sony Bravia 9 Mini Micro",
+                        "description": "85in 8K up scale—Google TV. Acoustic surface."
+                    },
+                    {
+                        "title": "TCL 6-Series Roku Realm",
+                        "description": "55in QLED—Dolby Atmos. Voice remote."
+                    },
+                    {
+                        "title": "Hisense U8K Budget Beast",
+                        "description": "65in local dim—Fire TV. 144Hz game."
+                    },
+                    {
+                        "title": "Vizio M-Series Quantum Magic",
+                        "description": "50in full array—SmartCast. Low input lag."
+                    }
+                ],
+                "sound system": [
+                    {
+                        "title": "Sonos Arc Beam Bliss",
+                        "description": "Dolby Atmos soundbar—Trueplay tune. AirPlay ally."
+                    },
+                    {
+                        "title": "Bose 700 Surround Symphony",
+                        "description": "5.1 with bass module—ADAPTiQ calibrate. Phantom center."
+                    },
+                    {
+                        "title": "JBL Bar 9.1 True Wireless",
+                        "description": "Detachable rears—battery roam. 4K pass thru."
+                    },
+                    {
+                        "title": "Denon AVR-X2800H Amp",
+                        "description": "7.2ch 8K—HEOS multiroom. Audyssey room."
+                    },
+                    {
+                        "title": "Klipsch Reference Theater Pack",
+                        "description": "5.1 horn loaded—Tractrix tweet. Bi-amp bind."
+                    }
+                ],
+                "ac": [
+                    {
+                        "title": "Mitsubishi Mini Split Cool Cube",
+                        "description": "12k BTU wall mount—inverter save. WiFi whisper."
+                    },
+                    {
+                        "title": "LG Dual Inverter Window Warrior",
+                        "description": "10k BTU remote—dual rotor quiet. Gold fin guard."
+                    },
+                    {
+                        "title": "Friedrich Portable Chill Champ",
+                        "description": "14k BTU hose kit—dehumidify. Castor cart."
+                    },
+                    {
+                        "title": "Honeywell Smart Tower Fan",
+                        "description": "Oscillate 40in—app breeze. Ionizer ion."
+                    },
+                    {
+                        "title": "Dyson Purifier Cool Formaldehyde",
+                        "description": "HEPA H13 seal—blade less. Night mode."
+                    }
+                ]
+            }
+        },
+        "Accessories Gadgets": {
+            "general": [
+                {
+                    "title": "Charge Champion: Power Bank Pros",
+                    "description": "20k mAh PD fast—multi port. Travel tough."
+                },
+                {
+                    "title": "Earbud Empire: Wireless Wonder",
+                    "description": "ANC noise cancel—spatial sound. Case charge."
+                },
+                {
+                    "title": "Case Craze: Protection Palace",
+                    "description": "MagSafe grip clear—yellow resist. Wallet folio."
+                },
+                {
+                    "title": "Cable Kit Chaos Conquer",
+                    "description": "Braided USB-C 3ft—60W charge. Nylon sheath."
+                },
+                {
+                    "title": "Stand Supreme: Desk Dock",
+                    "description": "Adjustable angle fold—portrait pivot. Heat vent."
+                }
+            ],
+            "tags": {
+                "charger": [
+                    {
+                        "title": "GaN 65W Multi Charger Cube",
+                        "description": "USB-C PD 3.0—laptop phone. Fold prong."
+                    },
+                    {
+                        "title": "Wireless Qi Pad Power",
+                        "description": "10W fast coil—MagSafe mate. Night light."
+                    },
+                    {
+                        "title": "Car Vent Clip Charger",
+                        "description": "18W QC 3.0 dual—blue LED. Suction secure."
+                    },
+                    {
+                        "title": "Solar Panel Fold Charge",
+                        "description": "5W portable sun—USB out. Hook loop."
+                    },
+                    {
+                        "title": "Laptop Sleeve Power Pass",
+                        "description": "100W brick slim—GaN cool. Airline approve."
+                    },
+                    {
+                        "title": "Lightning to USB Legacy Link",
+                        "description": "MFi certified 2m—data sync. Tangle free."
+                    }
+                ],
+                "earphones": [
+                    {
+                        "title": "AirPods Pro 2 ANC Apex",
+                        "description": "Spatial audio stem—adaptive eq. Find my mesh."
+                    },
+                    {
+                        "title": "Sony WF-1000XM5 Noise Ninja",
+                        "description": "LDAC hi res—bone conduct. App equalizer."
+                    },
+                    {
+                        "title": "Jabra Elite 7 Active Sport",
+                        "description": "IP57 sweat—hear thru. 30hr battery."
+                    },
+                    {
+                        "title": "Beats Fit Pro Gym Grip",
+                        "description": "Wing tip secure—spatial chip. Android pair."
+                    },
+                    {
+                        "title": "Bose QuietComfort Earbuds Epic",
+                        "description": "Custom tune seal—touch vol. 6hr ANC."
+                    }
+                ],
+                "power bank": [
+                    {
+                        "title": "Anker 737 24k mAh PowerCore",
+                        "description": "140W PD out—display smart. Airline safe."
+                    },
+                    {
+                        "title": "Belkin Boost 10k Slim",
+                        "description": "18W QC—pass thru charge. LED indicator."
+                    },
+                    {
+                        "title": "Mophie Powerstation XXL",
+                        "description": "20k mAh 30W—3 port. Fabric finish."
+                    },
+                    {
+                        "title": "RAVPower 20100 PD Pioneer",
+                        "description": "60W laptop—iGenix chip. Compact cube."
+                    },
+                    {
+                        "title": "Zendure X6 20000 Glob",
+                        "description": "45W multi—LCD screen. Detach cable."
+                    }
+                ]
+            }
+        },
+        "Art work & crafts": {
+            "general": [
+                {
+                    "title": "Canvas Creations: Custom Commissions",
+                    "description": "Oil or acrylic portraits—your memory, my muse. Gallery wrap ready."
+                },
+                {
+                    "title": "Handmade Heirlooms: Crafted with Care",
+                    "description": "Wood carvings or pottery—timeless treasures. Signed stories."
+                },
+                {
+                    "title": "Abstract Aura: Modern Masterpieces",
+                    "description": "Mixed media expressions—color chaos controlled. Limited edition."
+                },
+                {
+                    "title": "Sculpture Stories: 3D Dreams",
+                    "description": "Bronze or resin figures—space shapers. Pedestal proud."
+                },
+                {
+                    "title": "Print Portfolio: Affordable Art",
+                    "description": "Giclée on archival paper—signed and numbered. Frame fit."
+                }
+            ],
+            "tags": {
+                "painting": [
+                    {
+                        "title": "Landscape Oil Serenity Scene",
+                        "description": "Impasto mountains at dusk—24x36 canvas. UV varnish."
+                    },
+                    {
+                        "title": "Portrait Watercolor Whisper",
+                        "description": "Soft focus face in blues—11x14 paper. Matted frame."
+                    },
+                    {
+                        "title": "Abstract Acrylic Energy Burst",
+                        "description": "Drip technique reds and golds—48x48. Gallery stretched."
+                    },
+                    {
+                        "title": "Still Life Realism Render",
+                        "description": "Fruit bowl in light play—16x20 oil. Egg tempera base."
+                    },
+                    {
+                        "title": "Street Art Spray Stencil",
+                        "description": "Urban fox motif—24x36 board. Varnish seal."
+                    },
+                    {
+                        "title": "Floral Gouache Grace Note",
+                        "description": "Peony bloom detail—9x12. Illustration board."
+                    }
+                ],
+                "sculpture": [
+                    {
+                        "title": "Bronze Bird in Flight Form",
+                        "description": "Lost wax cast 12in tall—patina green. Marble base."
+                    },
+                    {
+                        "title": "Clay Figure Human Harmony",
+                        "description": "Handbuilt torso 18in—raku fire. Glaze matte."
+                    },
+                    {
+                        "title": "Wire Wrapped Abstract Wave",
+                        "description": "Copper armature 24in wall—kinetic twist. Powder coat."
+                    },
+                    {
+                        "title": "Stone Carve Totem Spirit",
+                        "description": "Alabaster stack 30in—polish high. Indoor intent."
+                    },
+                    {
+                        "title": "Resin Pour Ocean Orb",
+                        "description": "Epoxy embed shells—6in sphere. LED glow."
+                    }
+                ],
+                "pottery": [
+                    {
+                        "title": "Wheel Thrown Vase Vessel",
+                        "description": "Stoneware 12in tall—celadon glaze. Signed foot."
+                    },
+                    {
+                        "title": "Slab Built Platter Plate",
+                        "description": "Textured 14in round—matte black. Oven safe."
+                    },
+                    {
+                        "title": "Teapot Set Tea Time",
+                        "description": "Raku fired 4-cup—crackle glaze. Strainer spout."
+                    },
+                    {
+                        "title": "Mug Hand Pulled Handle",
+                        "description": "Porcelain 12oz—underglaze floral. Microwave ok."
+                    },
+                    {
+                        "title": "Coil Bowl Basket Weave",
+                        "description": "Earthenware 8in dia—terra sig slip. Pit fire."
+                    }
+                ]
+            }
+        },
+        "Graphic Design & Digital services": {
+            "general": [
+                {
+                    "title": "Logo Legacy: Brand Identity Build",
+                    "description": "Vector scalable symbols—color palette play. Revisions round."
+                },
+                {
+                    "title": "Web Wonder: Site Design Dream",
+                    "description": "Responsive HTML/CSS—SEO seed. Mobile first."
+                },
+                {
+                    "title": "Social Media Magic: Content Calendar",
+                    "description": "Canva templates and captions—engagement engine. Hashtag hunt."
+                },
+                {
+                    "title": "Illustration Ink: Custom Characters",
+                    "description": "Digital procreate portraits—layered PSD. Print ready."
+                },
+                {
+                    "title": "Print Pro: Brochure Brilliance",
+                    "description": "InDesign layout CMYK—bleed set. Die cut detail."
+                }
+            ],
+            "tags": {
+                "logo": [
+                    {
+                        "title": "Minimalist Monogram Mark",
+                        "description": "Sans serif initials stack—hex code guide. Favicon fav."
+                    },
+                    {
+                        "title": "Vintage Badge Emblem",
+                        "description": "Engraved style script—foil stamp mock. Versa vector."
+                    },
+                    {
+                        "title": "Playful Icon Fusion",
+                        "description": "Flat design animal mash—gradient glow. Animated gif."
+                    },
+                    {
+                        "title": "Corporate Crest Shield",
+                        "description": "Geometric overlay gold—emboss effect. Stationery set."
+                    },
+                    {
+                        "title": "Organic Leaf Logo Leaf",
+                        "description": "Hand drawn watercolor—texture overlay. Eco brand."
+                    },
+                    {
+                        "title": "Tech Circuit Symbol",
+                        "description": "Pixel art binary—neon line. App icon adapt."
+                    }
+                ],
+                "website": [
+                    {
+                        "title": "One Page Portfolio Scroll",
+                        "description": "Parallax hero with contact form—WordPress widget. SSL secure."
+                    },
+                    {
+                        "title": "Ecom Shopify Store Setup",
+                        "description": "Theme customize cart—payment gate. SEO meta."
+                    },
+                    {
+                        "title": "Blog CMS Content Hub",
+                        "description": "Ghost platform post—newsletter nest. Tag taxonomy."
+                    },
+                    {
+                        "title": "Landing Page Lead Gen",
+                        "description": "Unbounce A/B test—pixel track. CTA button."
+                    },
+                    {
+                        "title": "App Landing Microsite",
+                        "description": "Framer prototype link—video embed. QR code."
+                    }
+                ],
+                "social": [
+                    {
+                        "title": "Instagram Reel Script Story",
+                        "description": "15s hook template—AR filter. Caption copy."
+                    },
+                    {
+                        "title": "LinkedIn Post Graphic Punch",
+                        "description": "Infographic stat—carousel slide. Poll prompt."
+                    },
+                    {
+                        "title": "TikTok Trend Template Tune",
+                        "description": "Green screen overlay—sound sync. Duet duo."
+                    },
+                    {
+                        "title": "Facebook Ad Banner Blast",
+                        "description": "Square image copy—retarget pixel. A/B creative."
+                    },
+                    {
+                        "title": "Twitter Thread Visual Thread",
+                        "description": "Quote card chain—gif intersperse. Hashtag hub."
+                    }
+                ]
+            }
+        },
+        "Event Planning": {
+            "general": [
+                {
+                    "title": "Wedding Whirlwind: Vow Vibe Curate",
+                    "description": "Venue to vows—timeline tight. Budget beat."
+                },
+                {
+                    "title": "Corporate Gala Glow Up",
+                    "description": "Theme decor and AV—network nest. Swag sack."
+                },
+                {
+                    "title": "Birthday Bash Blueprint",
+                    "description": "Venue vibe and cake cut—guest list glow. Photo booth."
+                },
+                {
+                    "title": "Charity Soiree Spotlight",
+                    "description": "Auction app and silent bid—cause champion. Raffle round."
+                },
+                {
+                    "title": "Holiday Hoopla Harmony",
+                    "description": "Tree trim and feast flow—tradition twist. Gift exchange."
+                }
+            ],
+            "tags": {
+                "wedding": [
+                    {
+                        "title": "Rustic Barn Vow Venue",
+                        "description": "Hay bale aisle fairy light—cater BBQ. Band barn."
+                    },
+                    {
+                        "title": "Beach Sunset Ceremony Script",
+                        "description": "Barefoot officiant conch shell—luau luau. Tiki torch."
+                    },
+                    {
+                        "title": "Vintage Carriage Processional",
+                        "description": "Lace gown horse drawn—garden garden. String quartet."
+                    },
+                    {
+                        "title": "Modern Loft Industrial Intimate",
+                        "description": "Exposed brick vow renew—cocktail craft. DJ deck."
+                    },
+                    {
+                        "title": "Destination Elopement Escape",
+                        "description": "Cliff top chapel helipad—photog pro. Honeymoon hop."
+                    },
+                    {
+                        "title": "Cultural Fusion Feast Flow",
+                        "description": "Henna station sari silk—multi menu. Dance fusion."
+                    }
+                ],
+                "corporate": [
+                    {
+                        "title": "Team Build Escape Room Extravaganza",
+                        "description": "Puzzle pod 10 teams—cater cube. Prize podium."
+                    },
+                    {
+                        "title": "Award Night Red Carpet Roll",
+                        "description": "Trophy table speech script—photog flash. Valet vibe."
+                    },
+                    {
+                        "title": "Holiday Mixer Ugly Sweater Saga",
+                        "description": "Ugly contest cash bar—carol karaoke. Gift yankee."
+                    },
+                    {
+                        "title": "Launch Party Product Pop",
+                        "description": "Demo stage sample sip—swag bag. Influencer invite."
+                    },
+                    {
+                        "title": "Retreat Wellness Workshop Wave",
+                        "description": "Yoga yurt keynote key—spa session. Nature net."
+                    }
+                ],
+                "birthday": [
+                    {
+                        "title": "Kid Kingdom Castle Quest",
+                        "description": "Bounce house crown cake—piñata pound. Clown chaos."
+                    },
+                    {
+                        "title": "Adult Casino Night Gamble Gala",
+                        "description": "Blackjack table chip chase—cocktail croupier. Prize pot."
+                    },
+                    {
+                        "title": "Murder Mystery Dinner Detective",
+                        "description": "Script suspect solve—cater course. Costume clue."
+                    },
+                    {
+                        "title": "Roof Top Rooftop Rave",
+                        "description": "LED light DJ drop—glow stick. Bartend batch."
+                    },
+                    {
+                        "title": "Spa Day Pamper Party",
+                        "description": "Facial flow mani mask—robe relax. Tea toast."
+                    }
+                ]
+            }
+        },
+        "Printing & Branding": {
+            "general": [
+                {
+                    "title": "Business Card Brilliance Batch",
+                    "description": "Spot UV foil stamp—500 count. Die cut deckle."
+                },
+                {
+                    "title": "Banner Blast: Event Eye Catch",
+                    "description": "Vinyl mesh wind whip—pole pocket. Grommet grid."
+                },
+                {
+                    "title": "Brochure Fold Fancy",
+                    "description": "Tri-fold matte 100gsm—perforate pull. Saddle stitch."
+                },
+                {
+                    "title": "Sticker Sheet Supreme",
+                    "description": "Die cut vinyl weather—laminate lustre. Kiss cut."
+                },
+                {
+                    "title": "T-Shirt Screen Print Squad",
+                    "description": "DTG direct 50 shirts—color chart. Tagless tag."
+                }
+            ],
+            "tags": {
+                "business card": [
+                    {
+                        "title": "Minimal Black Matte Elegance",
+                        "description": "Single side letterpress—spot white ink. Rounded corner."
+                    },
+                    {
+                        "title": "Foil Gold Luxe Layer",
+                        "description": "Double thick 600gsm—emboss edge. Hologram hot."
+                    },
+                    {
+                        "title": "Eco Recycled Seed Paper",
+                        "description": "Plantable wildflower—embed embed. Perforate phone."
+                    },
+                    {
+                        "title": "QR Code Connect Card",
+                        "description": "NFC chip tap—link load. Matte varnish."
+                    },
+                    {
+                        "title": "Pantone Pantone Pop Custom",
+                        "description": "5/0 spot color—linen texture. Die cut shape."
+                    },
+                    {
+                        "title": "Transparent Clear Translucent",
+                        "description": "Frosted PVC—reverse print. Frost foil."
+                    }
+                ],
+                "banner": [
+                    {
+                        "title": "Trade Show Pull Up Pro",
+                        "description": "Retractable 33x80—dye sub print. Hard case."
+                    },
+                    {
+                        "title": "Vinyl Outdoor Ad Venture",
+                        "description": "13oz scrim block—UV ink fade. Hem hem."
+                    },
+                    {
+                        "title": "Fabric Backlit Glow Banner",
+                        "description": "Sublimated polyester—silicone edge. Frame fit."
+                    },
+                    {
+                        "title": "Mesh Windy Event Wing",
+                        "description": "Porous breath block—grommet every 2ft. Rope run."
+                    },
+                    {
+                        "title": "X-Stand Floor Display Flex",
+                        "description": "Tension fabric graphic—zipper zip. Carry case."
+                    }
+                ],
+                "tshirt": [
+                    {
+                        "title": "Screen Print Classic Crew",
+                        "description": "6 color 1 location—Gildan soft. Tag strip."
+                    },
+                    {
+                        "title": "DTG Direct Photo Full",
+                        "description": "All over print Bella—white ink under. Wash test."
+                    },
+                    {
+                        "title": "Embroidery Emblem Stitch",
+                        "description": "Polo bird eye—thread true. Back neck label."
+                    },
+                    {
+                        "title": "Vinyl Heat Transfer Vibe",
+                        "description": "HTV glitter cut—youth tee. Press poplin."
+                    },
+                    {
+                        "title": "Tie Dye Spiral Swirl",
+                        "description": "Hand banded cotton—fiber reactive. Pre wash."
+                    }
+                ]
+            }
+        },
+        "Logistics & Delivery": {
+            "general": [
+                {
+                    "title": "Swift Ship: Same-Day Dash",
+                    "description": "Local courier collect—GPS track. Proof pod."
+                },
+                {
+                    "title": "Freight Forward Global Glide",
+                    "description": "Container consolidate—custom clear. Insurance inch."
+                },
+                {
+                    "title": "Last Mile Magic: Door Drop",
+                    "description": "Ecom fulfillment pick—signature scan. Return reverse."
+                },
+                {
+                    "title": "Cold Chain Cool Carrier",
+                    "description": "Refrigerated reefer route—temp log. Gel pack."
+                },
+                {
+                    "title": "Bulk Haul Heavy Lift",
+                    "description": "Pallet jack fork—shrink wrap. Oversize over."
+                }
+            ],
+            "tags": {
+                "courier": [
+                    {
+                        "title": "Express Envelope Urban Urge",
+                        "description": "2hr city bike—pouch proof. App alert."
+                    },
+                    {
+                        "title": "Overnight Air Parcel Pro",
+                        "description": "FedEx 10kg max—con note. Fragile flag."
+                    },
+                    {
+                        "title": "Ground Standard Saver Ship",
+                        "description": "UPS 5-7 day—label print. Dimension dim."
+                    },
+                    {
+                        "title": "Same Day Van Venture",
+                        "description": "Local 50mile radius—fuel sur. Two man."
+                    },
+                    {
+                        "title": "International Post Packet",
+                        "description": "DHL economy—track trace. Duty calc."
+                    },
+                    {
+                        "title": "Motorbike Messenger Metro",
+                        "description": "Inner city zip—helmet handoff. Rain cover."
+                    }
+                ],
+                "freight": [
+                    {
+                        "title": "LTL Less Than Load Lane",
+                        "description": "Pallet 48x40—dock door. Lift gate."
+                    },
+                    {
+                        "title": "FTL Full Truck Load Fill",
+                        "description": "53ft dry van—seal break. Bill lading."
+                    },
+                    {
+                        "title": "Container 20ft Sea Send",
+                        "description": "FCL consolidate—ISF file. Port pair."
+                    },
+                    {
+                        "title": "Air Cargo Oversize Over",
+                        "description": "Volumetric weight calc—dangerous good. AWB air."
+                    },
+                    {
+                        "title": "Rail Intermodal Mix Mode",
+                        "description": "Boxcar bulk—drayage drop. Chassis chase."
+                    }
+                ],
+                "cold": [
+                    {
+                        "title": "Frozen -18C Reefer Route",
+                        "description": "Temp probe log—blast freeze. Pallet pad."
+                    },
+                    {
+                        "title": "Chilled 4C Fresh Freight",
+                        "description": "Insulated box truck—gel brick. Humidity high."
+                    },
+                    {
+                        "title": "Dry Ice Dry Ship Diamond",
+                        "description": "Sublimate cool pack—vent valve. UN1845 cert."
+                    },
+                    {
+                        "title": "Pharma Cool Chain Cure",
+                        "description": "2-8C data logger—tamper evident. GDP guide."
+                    },
+                    {
+                        "title": "Floral Fresh Bloom Bus",
+                        "description": "Hydrated vase water—mist maintain. Stem straight."
+                    }
+                ]
+            }
+        },
+        "Cars & Vehicles": {
+            "general": [
+                {
+                    "title": "Sedan Supreme: Daily Drive Dream",
+                    "description": "Fuel sip hybrid—leather luxe. Nav nest."
+                },
+                {
+                    "title": "SUV Adventure Ally All-Wheel",
+                    "description": "Tow tug roof rack—panorama sun. Cargo cave."
+                },
+                {
+                    "title": "Truck Titan Haul Heavy",
+                    "description": "Crew cab bed liner—tow hitch. Diesel durable."
+                },
+                {
+                    "title": "EV Electric Eco Glide",
+                    "description": "Range 300mile fast charge—regenerative. App precondition."
+                },
+                {
+                    "title": "Luxury Coupe Curve King",
+                    "description": "Turbo twin scroll—adaptive damp. Heads up HUD."
+                }
+            ],
+            "tags": {
+                "sedan": [
+                    {
+                        "title": "Toyota Camry Hybrid Harmony",
+                        "description": "41mpg CVT smooth—Toyota safety. Entune app."
+                    },
+                    {
+                        "title": "Honda Accord Sport Sharp",
+                        "description": "Turbo 1.5L paddle shift—lane watch. Leather sport."
+                    },
+                    {
+                        "title": "BMW 3 Series Drive Dynamic",
+                        "description": "Rear wheel xDrive—iDrive infotainment. M sport."
+                    },
+                    {
+                        "title": "Tesla Model 3 Performance",
+                        "description": "Dual motor 0-60 3.1s—Autopilot. Frunk fun."
+                    },
+                    {
+                        "title": "Hyundai Sonata N Line Nip",
+                        "description": "2.5T boost gauge—wireless charge. Panoramic roof."
+                    },
+                    {
+                        "title": "Kia K5 GT Turbo Thrill",
+                        "description": "290hp DCT—surround view. Digital dash."
+                    }
+                ],
+                "suv": [
+                    {
+                        "title": "Toyota RAV4 Prime Plug",
+                        "description": "302hp EV 42mile—eFour AWD. Bird perch."
+                    },
+                    {
+                        "title": "Honda CR-V Hybrid Hike",
+                        "description": "40mpg real time AWD—hands free tail. Honda sense."
+                    },
+                    {
+                        "title": "Subaru Forester Wilderness Wild",
+                        "description": "X-Mode dual function—roof rail 700lb. Eye sight."
+                    },
+                    {
+                        "title": "Jeep Grand Cherokee L Long",
+                        "description": "3row Quadra Trac—McIntosh audio. Tow 7200lb."
+                    },
+                    {
+                        "title": "Ford Explorer ST Street",
+                        "description": "400hp twin turbo—class III hitch. B&O sound."
+                    }
+                ],
+                "truck": [
+                    {
+                        "title": "Ford F-150 Lightning Lightning",
+                        "description": "EV 320mile 10k tow—Pro Power. Mega charger."
+                    },
+                    {
+                        "title": "Ram 1500 Rebel Ramble",
+                        "description": "5.7L eTorque air suspend—Ram box. Uconnect."
+                    },
+                    {
+                        "title": "Chevy Silverado ZR2 Zircon",
+                        "description": "6.2L Multimatic DSSV—skid plate. Trail boss."
+                    },
+                    {
+                        "title": "Toyota Tundra Capstone Crown",
+                        "description": "iForce Max hybrid—17in wheel. Panoramic vista."
+                    },
+                    {
+                        "title": "GMC Sierra Denali Denali",
+                        "description": "Duramax diesel MultiPro—tailgate step. Kicker audio."
+                    }
+                ]
+            }
+        },
+        "Spare Parts & Accessories": {
+            "general": [
+                {
+                    "title": "OEM Engine Essentials Kit",
+                    "description": "Belts hoses filters—torque spec. Warranty match."
+                },
+                {
+                    "title": "Wheel Wonder: Rim & Rubber",
+                    "description": "Alloy 18in TPMS—load index. Balance bead."
+                },
+                {
+                    "title": "Interior Upgrade Infotainment",
+                    "description": "Dash cam double din—Bluetooth pair. Harness hide."
+                },
+                {
+                    "title": "Brake Boss: Pad & Rotor Renew",
+                    "description": "Ceramic low dust—slot drill. Caliper clip."
+                },
+                {
+                    "title": "Exhaust Echo: Muffler Mod",
+                    "description": "Cat back stainless—mandrel bend. Clamp crush."
+                }
+            ],
+            "tags": {
+                "engine": [
+                    {
+                        "title": "Oil Filter Kit Change Champ",
+                        "description": "Synthetic 5W30 5qt—O-ring seal. Drain plug."
+                    },
+                    {
+                        "title": "Spark Plug Iridium Ignite",
+                        "description": "NGK 6 pack gap 0.031—laser weld. Coil boot."
+                    },
+                    {
+                        "title": "Timing Belt Water Pump Whip",
+                        "description": "Gates kit tensioner—interference engine. Cam align."
+                    },
+                    {
+                        "title": "Air Intake Cold Flow Forge",
+                        "description": "K&N washable cone—heat shield. MAF clean."
+                    },
+                    {
+                        "title": "Radiator Cap Cool Core",
+                        "description": "16psi pressure hose clamp—flush kit. Thermostat."
+                    },
+                    {
+                        "title": "Turbo Wastegate Whip",
+                        "description": "Blow off valve adjustable—oil line. Intercooler."
+                    }
+                ],
+                "brake": [
+                    {
+                        "title": "Brembo Big Brake Bolt On",
+                        "description": "4 piston caliper 345mm rotor—dust cover. Line steel."
+                    },
+                    {
+                        "title": "EBC Red Stuff Pad Performance",
+                        "description": "Ceramic compound slot—bed in bake. Sensor wear."
+                    },
+                    {
+                        "title": "StopTech Slotted Rotor Spin",
+                        "description": "2 piece cryo treated—hat aluminum. Hub centric."
+                    },
+                    {
+                        "title": "Parking Brake Shoe Service",
+                        "description": "Drum adjust cable lube—spring set. Grease free."
+                    },
+                    {
+                        "title": "ABS Module Modulator Mend",
+                        "description": "Pump motor bleed—sensor ring. Scan code."
+                    }
+                ],
+                "wheel": [
+                    {
+                        "title": "Enkei RPF1 Forged Flow",
+                        "description": "18x8.5 +45 5x114—matte black. Lug 14mm."
+                    },
+                    {
+                        "title": "Michelin Pilot Sport 4S Supreme",
+                        "description": "245/40R18 summer—tread wear 300. Run flat no."
+                    },
+                    {
+                        "title": "TPMS Sensor Transmit",
+                        "description": "315MHz valve stem—relearn tool. Battery 5yr."
+                    },
+                    {
+                        "title": "Hub Centric Ring Reducer",
+                        "description": "73 to 67.1mm rubber—vibration vibe. Pack 4."
+                    },
+                    {
+                        "title": "Spare Doughnut Compact",
+                        "description": "T125/70D17 temp use—jack kit. Expire check."
+                    }
+                ]
+            }
+        },
+        "Car Repairs / Mechanics": {
+            "general": [
+                {
+                    "title": "Oil Change Odyssey: Lube Luxe",
+                    "description": "Full synthetic rotate tire—filter flush. Sticker set."
+                },
+                {
+                    "title": "Transmission Tune Trans Magic",
+                    "description": "Fluid flush band adjust—scan shift. Cooler clean."
+                },
+                {
+                    "title": "Alignment Axis Adjust",
+                    "description": "4 wheel hunter—camber castor. Road force balance."
+                },
+                {
+                    "title": "Exhaust Leak Listen Fix",
+                    "description": "Weld patch hanger hang—O2 sensor. Cat convert."
+                },
+                {
+                    "title": "AC Recharge Cool Comfort",
+                    "description": "R134a fill dye leak—evap clean. Cabin filter."
+                }
+            ],
+            "tags": {
+                "tune up": [
+                    {
+                        "title": "Spark Tune Up Pack Punch",
+                        "description": "Plug wire cap rotor—distrib cap. Idle set."
+                    },
+                    {
+                        "title": "Fuel Injector Flush Flow",
+                        "description": "Cleaner chem seafoam—rail pressure. Throttle clean."
+                    },
+                    {
+                        "title": "Belt Drive Dynamo",
+                        "description": "Serp belt tensioner idler—align groove. Water pump."
+                    },
+                    {
+                        "title": "PCV Valve Vent Vital",
+                        "description": "Hose replace crankcase—oil separator. Breather breath."
+                    },
+                    {
+                        "title": "Throttle Body Bore Buff",
+                        "description": "IAC clean butterfly—map sensor. Scan throttle."
+                    },
+                    {
+                        "title": "EGR Clean Exhaust Gas",
+                        "description": "Carbon scrape valve—passage purge. Solenoid test."
+                    }
+                ],
+                "suspension": [
+                    {
+                        "title": "Strut Shock Supreme Swap",
+                        "description": "Bilstein B6 coil spring—mount bush. Alignment after."
+                    },
+                    {
+                        "title": "Control Arm Bush Ball Joint",
+                        "description": "Poly urethane press—torque spec. Sway link."
+                    },
+                    {
+                        "title": "Tie Rod End Tight Turn",
+                        "description": "Inner outer grease—boot clamp. Boot tear."
+                    },
+                    {
+                        "title": "Leaf Spring Shackle Shack",
+                        "description": "U bolt torque hanger—bush poly. Load level."
+                    },
+                    {
+                        "title": "Air Bag Ride Height Restore",
+                        "description": "Compressor relay fill—sensor calibrate. Leak hunt."
+                    }
+                ],
+                "engine": [
+                    {
+                        "title": "Head Gasket Heroic Heal",
+                        "description": "Milled surface ARP stud—torque sequence. Cool fill."
+                    },
+                    {
+                        "title": "Piston Ring Renew Rebuild",
+                        "description": "Bore hone gap set—oil ring. Compression check."
+                    },
+                    {
+                        "title": "Cam Lifter Lash Loose",
+                        "description": "Hydraulic adjust valve—rocker arm. Chain tension."
+                    },
+                    {
+                        "title": "Crankshaft Seal Sweat Stop",
+                        "description": "Rear main lip—flywheel score. Torque converter."
+                    },
+                    {
+                        "title": "Valve Job Seat Stone",
+                        "description": "3 angle cut lap—spring test. Guide brass."
+                    }
+                ]
+            }
+        },
+        "Car Wash / Detailing": {
+            "general": [
+                {
+                    "title": "Full Body Buff & Shine",
+                    "description": "Clay bar polish wax—paint protect. Tire dress."
+                },
+                {
+                    "title": "Interior Deep Clean Dream",
+                    "description": "Vacuum steam extract—ozone odor. Leather condition."
+                },
+                {
+                    "title": "Ceramic Coat Crystal Clear",
+                    "description": "SiO2 nano layer—hydrophobic hold. 2yr warranty."
+                },
+                {
+                    "title": "Quick Rinse Road Ready",
+                    "description": "Touchless foam gun—dry towel. Bug blast."
+                },
+                {
+                    "title": "Engine Bay Degrease Glow",
+                    "description": "Simple green safe—belt shine. Plastic guard."
+                }
+            ],
+            "tags": {
+                "exterior": [
+                    {
+                        "title": "Hand Wash Two Bucket Method",
+                        "description": "Grit guard microfiber—pH neutral soap. Wheel iron."
+                    },
+                    {
+                        "title": "Clay Bar Contaminate Clay",
+                        "description": "Lub lube fine medium—tar off. Inspection inspect."
+                    },
+                    {
+                        "title": "Polish Compound Cut",
+                        "description": "Rupes DA swirl remove—pad prime. Speed slow."
+                    },
+                    {
+                        "title": "Wax Sealant Shield",
+                        "description": "Carnauba hot pour—bead test. 3 month."
+                    },
+                    {
+                        "title": "Headlight Restore Haze Halt",
+                        "description": "Sand wet 800 grit—UV clear. Polish pop."
+                    },
+                    {
+                        "title": "Wheel Face Felgen Polish",
+                        "description": "Alloy clean brake dust—tire wet. Lip lip."
+                    }
+                ],
+                "interior": [
+                    {
+                        "title": "Vacuum Crevice Conquer",
+                        "description": "HEPA shop vac brush beat—seat track. Trunk trunk."
+                    },
+                    {
+                        "title": "Steam Clean Fabric Fresh",
+                        "description": "Hot extract 212F—extractor pull. Enzyme pet."
+                    },
+                    {
+                        "title": "Leather Clean Condition Cream",
+                        "description": "Purse soft wipe—dye match. Perforate perf."
+                    },
+                    {
+                        "title": "Dashboard UV Protect Dash",
+                        "description": "303 matte spray—vinyl revive. Crack check."
+                    },
+                    {
+                        "title": "Ozone Generator Odor Obliterate",
+                        "description": "3hr cycle mask—smoke stale. Vent vent."
+                    }
+                ],
+                "ceramic": [
+                    {
+                        "title": "9H Ceramic Coat Hard",
+                        "description": "IPA wipe prep—2 layer. Bake oven."
+                    },
+                    {
+                        "title": "Graphene Oxide Boost",
+                        "description": "Hydrophobic extreme—self clean. 5yr cert."
+                    },
+                    {
+                        "title": "Wheel Ceramic Rim Renew",
+                        "description": "Brake caliper coat—barrel brake. Torque lug."
+                    },
+                    {
+                        "title": "Glass Hydrophobic Glare Gone",
+                        "description": "RainX nano tint—wiper less. Mirror mir."
+                    },
+                    {
+                        "title": "Ppf Paint Protection Film",
+                        "description": "Self heal clear bra—edge wrap. Rock chip."
+                    }
+                ]
+            }
+        },
+        "Rentals": {
+            "general": [
+                {
+                    "title": "Event Tent & Table Treasure",
+                    "description": "10x10 pop up chair fold—delivery set. White linen."
+                },
+                {
+                    "title": "Audio AV Amp Alliance",
+                    "description": "PA system mic stand—mixer mix. Cable kit."
+                },
+                {
+                    "title": "Bounce House Kid Kingdom",
+                    "description": "15x15 castle slide—blower blow. Safety stake."
+                },
+                {
+                    "title": "Photo Booth Prop Party",
+                    "description": "DSLR ring light—printer print. Backdrop back."
+                },
+                {
+                    "title": "Generator Power Plug Pro",
+                    "description": "Honda 2000W inverter—quiet run. Fuel full."
+                }
+            ],
+            "tags": {
+                "equipment": [
+                    {
+                        "title": "Forklift 5k Lb Capacity Lift",
+                        "description": "Propane cushion tire—mast 3 stage. Cert op."
+                    },
+                    {
+                        "title": "Scaffold Tower Safe Stack",
+                        "description": "6x8 platform guard rail—level leg. Outrigger out."
+                    },
+                    {
+                        "title": "Pressure Washer 4000 PSI Pro",
+                        "description": "Gas Honda hot water—surface clean. Nozzle nozzle."
+                    },
+                    {
+                        "title": "Ladder Extension 40ft Reach",
+                        "description": "Fiberglass type IA—rope ratchet. Stabilizer stand."
+                    },
+                    {
+                        "title": "Welder Arc Mig Mate",
+                        "description": "Lincoln 140amp wire feed—gas bottle. Clamp clamp."
+                    },
+                    {
+                        "title": "Compressor Air 60 Gal Tank",
+                        "description": "20hp rotary screw—dryer dry. Hose hose."
+                    }
+                ],
+                "party": [
+                    {
+                        "title": "Inflatable Water Slide Splash",
+                        "description": "20ft dual lane—pump pool. Anchor anchor."
+                    },
+                    {
+                        "title": "Concession Cotton Candy Cloud",
+                        "description": "Machine spin stick—sugar floss. Bubble bubble."
+                    },
+                    {
+                        "title": "Tent Frame 20x40 Pole",
+                        "description": "Side wall vinyl—light kit. Floor floor."
+                    },
+                    {
+                        "title": "Table Round 72in Banquet",
+                        "description": "Plywood top fold—skirt skirt. Cover cover."
+                    },
+                    {
+                        "title": "Chair Chiavari Clear Ghost",
+                        "description": "Resin rental return—pad cushion. Stack strap."
+                    }
+                ],
+                "audio": [
+                    {
+                        "title": "DJ Booth Speaker Stack",
+                        "description": "JBL 15in sub woofer—line array. Stand stand."
+                    },
+                    {
+                        "title": "Microphone Wireless Shure Sm58",
+                        "description": "Handheld body pack—receiver rack. Battery backup."
+                    },
+                    {
+                        "title": "Lighting Led Par Can Color",
+                        "description": "RGBW wash truss—DMX control. Fog fog."
+                    },
+                    {
+                        "title": "Karaoke System Screen Song",
+                        "description": "Bluetooth mic duet—song book. Amp amp."
+                    },
+                    {
+                        "title": "Projector 5000 Lumen Lumens",
+                        "description": "Short throw screen—HDMI switch. Cart cart."
+                    }
+                ]
+            }
+        }
+    },
+    "needs": {
+        "Food Delivery": {
+            "general": [
+                {
+                    "title": "Quick Vegan Lunch Drop Needed",
+                    "description": "Looking for plant-based meals under 30min delivery, preferably with quinoa bowls or salads. Budget-friendly options around my office area, must be fresh and customizable for nut allergies."
+                },
+                {
+                    "title": "Late-Night Pizza Craving Fix",
+                    "description": "Need a reliable pizza delivery after 10pm with veggie toppings and thin crust. Include sides like garlic knots, delivery to apartment complex, and contactless if possible for safety."
+                },
+                {
+                    "title": "Healthy Family Dinner Pack",
+                    "description": "Seeking balanced family meals for 4, delivered by 7pm—focus on grilled proteins and veggies. Low-carb preferred, with kid-friendly portions and nutritional info provided."
+                },
+                {
+                    "title": "Exotic Asian Takeout Tonight",
+                    "description": "Craving sushi or stir-fry delivery with fresh fish options. Need it within 45min, eco-packaging, and app tracking for timing—serving downtown area."
+                },
+                {
+                    "title": "Budget Breakfast Burrito Rush",
+                    "description": "Morning fuel: egg and veggie burritos delivered before 9am. Affordable, vegetarian, and hearty—perfect for busy commuters in the suburbs."
+                }
+            ],
+            "tags": {
+                "pizza": [
+                    {
+                        "title": "Gluten-Free Pizza Night Save",
+                        "description": "Urgent need for GF crust pizza delivery with dairy-free cheese. Toppings: peppers and olives, family size for 2 adults + 2 kids, under $30 total including tip."
+                    },
+                    {
+                        "title": "Spicy Meat Lovers Pie Please",
+                        "description": "Deep dish with extra pepperoni and jalapeños, delivered hot to remote work spot. Include ranch dip, and confirm no cross-contamination for spice lovers."
+                    },
+                    {
+                        "title": "White Garlic Sauce Pizza Hunt",
+                        "description": "Thin crust white pizza with spinach and feta—quick delivery for lunch break. Solo portion, low cal if possible, and recyclable box appreciated."
+                    },
+                    {
+                        "title": "Hawaiian Pineapple Pizza Fix",
+                        "description": "Classic ham and pineapple large pie, post-gym delivery. Fresh dough preferred, with a side salad option for balance—downtown drop-off."
+                    },
+                    {
+                        "title": "Stuffed Crust Cheese Pull Dream",
+                        "description": "Mozzarella stuffed edges with marinara dip, delivered for movie night. Medium size, veggie add-ons welcome, and quiet packaging for late hour."
+                    },
+                    {
+                        "title": "Calzone Pizza Fold Alternative",
+                        "description": "Pepperoni calzone as pizza sub, sealed and steaming on arrival. Include extra sauce packet, suitable for one, allergy note: no nuts."
+                    }
+                ],
+                "sushi": [
+                    {
+                        "title": "Fresh California Roll Roll-In",
+                        "description": "8-piece Cali rolls with soy and ginger, delivered chilled. For office lunch, under 20min, and wasabi on side for heat control."
+                    },
+                    {
+                        "title": "Spicy Tuna Handroll Hurry",
+                        "description": "Cone-shaped spicy tuna with avocado, quick solo delivery. Fresh fish priority, no rice overload, and eco-chopsticks if available."
+                    },
+                    {
+                        "title": "Veggie Maki Platter Please",
+                        "description": "Assorted cucumber and carrot maki for vegan dinner. 20 pieces, family share, delivered by 6pm with miso soup bonus."
+                    },
+                    {
+                        "title": "Salmon Nigiri Night Need",
+                        "description": "6-piece sashimi-grade salmon over rice, pristine delivery. Pair with green tea, for date night at home—subtle packaging."
+                    },
+                    {
+                        "title": "Dragon Roll Exotic Escape",
+                        "description": "Eel-topped avo inside-out roll, luxurious lunch treat. Include pickled ginger, timely to avoid wilting, and contactless."
+                    },
+                    {
+                        "title": "Tempura Shrimp Sushi Boost",
+                        "description": "Crispy shrimp rolls with sesame seeds, post-work pick-me-up. 10 pieces, under $25, and delivery to gym area."
+                    }
+                ],
+                "vegetarian": [
+                    {
+                        "title": "Quinoa Salad Veggie Vitality",
+                        "description": "Chickpea and feta quinoa bowl, fresh greens delivery. Light lunch for one, under 400cal, with lemon vinaigrette on side."
+                    },
+                    {
+                        "title": "Paneer Tikka Masala Mild",
+                        "description": "Creamy veggie curry with naan, family portion for 3. Delivered warm, no onion overload, and yogurt raita requested."
+                    },
+                    {
+                        "title": "Falafel Wrap Street Style",
+                        "description": "Pita stuffed with tahini-drizzled falafel, quick street-food fix. Add tabbouleh, vegan confirmed, for busy evening."
+                    },
+                    {
+                        "title": "Stuffed Peppers Plant Power",
+                        "description": "Bell peppers filled with rice and beans, hearty dinner drop. 2 servings, gluten-free, and spice level medium."
+                    },
+                    {
+                        "title": "Eggplant Parmesan Comfort Crave",
+                        "description": "Baked layered eggplant with marinara, solo comfort meal. Fresh basil garnish, delivered hot, low dairy if possible."
+                    }
+                ]
+            }
+        },
+        "Catering Services": {
+            "general": [
+                {
+                    "title": "Office Lunch Spread Setup",
+                    "description": "Need catering for 20 colleagues—sandwich platters and salads. Delivered by noon, allergen labels, and eco-disposables for green office."
+                },
+                {
+                    "title": "Birthday Party Bite Board",
+                    "description": "Kid-friendly finger foods for 15, delivered to backyard. Include veggie sticks and dips, under $200, with setup help."
+                },
+                {
+                    "title": "Wedding Rehearsal Dinner Menu",
+                    "description": "Italian family-style for 50, pasta and antipasti. On-site serving, wine pairings suggested, and dietary accommodations for gluten-free."
+                },
+                {
+                    "title": "Corporate Breakfast Buffet",
+                    "description": "Meeting fuel: bagels, fruits, and yogurt for 10. Early 8am delivery, coffee station, and quick clean-up."
+                },
+                {
+                    "title": "Charity Event Canapé Collection",
+                    "description": "Elegant apps for 100 guests—shrimp cocktail and bruschetta. Budget-conscious, timed for cocktail hour, with staff coordination."
+                }
+            ],
+            "tags": {
+                "wedding": [
+                    {
+                        "title": "Rehearsal Dinner Italian Feast",
+                        "description": "Pasta primavera and tiramisu for 40, romantic venue delivery. Vegetarian options heavy, plated service, and floral accents."
+                    },
+                    {
+                        "title": "Brunch Wedding Buffet Bliss",
+                        "description": "Mimosa bar and quiche station for morning after 30 guests. Fresh squeezed OJ, allergy menu, delivered to hotel."
+                    },
+                    {
+                        "title": "Cocktail Hour Seafood Spread",
+                        "description": "Oyster bar and crab cakes for reception entry 60. Chilled display, passed hors d'oeuvres, and bar sync."
+                    },
+                    {
+                        "title": "Dessert Bar Wedding Sweet",
+                        "description": "Macaron tower and cake pops for 80, custom flavors. Sugar-free alternatives, late-night delivery, elegant stands."
+                    },
+                    {
+                        "title": "Late Night Taco Truck Tie-In",
+                        "description": "Street-style tacos for after-party 50, mobile setup. Vegan proteins, lime wedges, and napkin station."
+                    },
+                    {
+                        "title": "Reception Plated Prime Rib",
+                        "description": "Filet mignon and salmon duo for 100, fine dining feel. Timed courses, wine service, and head table special."
+                    }
+                ],
+                "corporate": [
+                    {
+                        "title": "Team Lunch Wrap Workshop",
+                        "description": "Turkey wraps and chips for 25, productivity boost. Boxed individual, branded napkins, delivered to conference room."
+                    },
+                    {
+                        "title": "Holiday Party Finger Foods",
+                        "description": "Cheese board and meatballs for 40, festive flair. Themed decor add-on, bar setup, and cleanup crew."
+                    },
+                    {
+                        "title": "Client Dinner Steak Stake",
+                        "description": "Grilled selections with sides for 12 execs. Private room delivery, sommelier notes, and invoice neat."
+                    },
+                    {
+                        "title": "Training Day Fuel Fuel-Up",
+                        "description": "Energy bars and smoothies for all-day 30. Hydration station, snack rotations, and eco-packaging."
+                    },
+                    {
+                        "title": "Launch Event Canapé Cascade",
+                        "description": "Mini tartlets and skewers for product reveal 50. Branded bites, timed waves, and photo-ready platters."
+                    }
+                ],
+                "birthday": [
+                    {
+                        "title": "Kid Cupcake & Pizza Party",
+                        "description": "Pepperoni slices and frosted treats for 20 tots. Balloon tie-in, juice boxes, and mess-free plates."
+                    },
+                    {
+                        "title": "Adult Wine & Cheese Night",
+                        "description": "Artisan board for 15 friends, intimate vibe. Pairing cards, candlelit delivery, and charcuterie knife set."
+                    },
+                    {
+                        "title": "Milestone BBQ Backyard Bash",
+                        "description": "Ribs and slaw for 30 family, grill master. Side salads, picnic tables, and bug spray bonus."
+                    },
+                    {
+                        "title": "Surprise Sweet 16 Sweets",
+                        "description": "Candy sushi and mocktails for teen gathering 25. Themed colors, insta-worthy, and DJ playlist sync."
+                    },
+                    {
+                        "title": "Grandma's 80th Tea Time",
+                        "description": "Scones and finger sandwiches for 40 elders. Vintage china rental, herbal teas, and photo frame favors."
+                    }
+                ]
+            }
+        },
+        "Personal Chef / Small Chops": {
+            "general": [
+                {
+                    "title": "Weekly Meal Prep Wellness Plan",
+                    "description": "Need a chef for 5 days of keto lunches, portioned for one. Shop local, label macros, and fridge-ready containers."
+                },
+                {
+                    "title": "Date Night In Romantic Menu",
+                    "description": "Intimate 3-course for two, candlelight setup. Seafood focus, wine recs, and cleanup discreet."
+                },
+                {
+                    "title": "Party Appetizer Assembly",
+                    "description": "50 small chops like spring rolls for event. Fresh prep on-site, dietary tags, and platter presentation."
+                },
+                {
+                    "title": "Family Dinner Comfort Classics",
+                    "description": "Hearty roast for 6, kid-approved sides. Table set, allergy check, and leftovers packed."
+                },
+                {
+                    "title": "Quick Lunch Box Bites",
+                    "description": "On-the-go wraps and salads for busy week. Nut-free, portable, and flavor-packed variety."
+                }
+            ],
+            "tags": {
+                "dinner": [
+                    {
+                        "title": "Steakhouse Supper Solo",
+                        "description": "Ribeye sear with sides for home date, medium rare. Sides: asparagus and mash, paired red, and ambiance music."
+                    },
+                    {
+                        "title": "Pasta Primavera Private Plate",
+                        "description": "Al dente linguine with seasonal veg for two. GF option, garlic bread bonus, and fresh parm grate."
+                    },
+                    {
+                        "title": "Thai Curry Comfort Cocoon",
+                        "description": "Green curry chicken for family 4, mild spice. Jasmine rice, cucumber relish, and lime squeeze."
+                    },
+                    {
+                        "title": "Vegan Bibimbap Bowl Build",
+                        "description": "Layered rice and toppings for wellness week. Gochujang sauce, egg sub, and kimchi kick."
+                    },
+                    {
+                        "title": "Surf Turf Seaside Duo",
+                        "description": "Lobster tail and filet for anniversary 2. Butter baste, twice bake, and chocolate fondue finish."
+                    },
+                    {
+                        "title": "Mediterranean Meze Medley",
+                        "description": "Hummus platter mains for gathering 6. Pita warm, falafel fry, and baklava bite."
+                    }
+                ],
+                "vegan": [
+                    {
+                        "title": "Lentil Shepherd's Pie Layer",
+                        "description": "Mushroom lentil fill with mash top for cozy night. Side greens, portion 4, and gravy thick."
+                    },
+                    {
+                        "title": "Stuffed Squash Autumn Aura",
+                        "description": "Acorn halves with quinoa stuff for fall feast. Cranberry pop, nut free, and maple glaze."
+                    },
+                    {
+                        "title": "Chickpea Curry Cauldron",
+                        "description": "Spiced garbanzo simmer for weekly prep. Naan alt, coconut milk, and cilantro crown."
+                    },
+                    {
+                        "title": "Raw Zoodle Pesto Play",
+                        "description": "Zucchini noodles basil sauce for light lunch. Pine nut sub, cherry tomato, and lemon zing."
+                    },
+                    {
+                        "title": "Black Bean Burger Bliss",
+                        "description": "Patty grill with avo for BBQ sub. Bun brioche, slaw side, and chip crisp."
+                    }
+                ],
+                "party": [
+                    {
+                        "title": "Deviled Egg Delight Dozen",
+                        "description": "Classic fill with paprika for brunch 20. Paprika dust, chive chop, and tray tier."
+                    },
+                    {
+                        "title": "Mini Quiche Morning Morsel",
+                        "description": "Crustless spinach for tea 30. Bite size, bacon bit opt, and herb hint."
+                    },
+                    {
+                        "title": "Stuffed Mushroom Cap Craze",
+                        "description": "Cream cheese crab for cocktail 40. Bake golden, parsley perk, and toothpick tuck."
+                    },
+                    {
+                        "title": "Bruschetta Bread Bite Board",
+                        "title": "Tomato basil toast for app 50. Balsamic drip, garlic rub, and evoo extra."
+                    },
+                    {
+                        "title": "Cheese Straw Twist Treat",
+                        "description": "Puff pastry sharp cheddar for snack 60. Bake crisp, dip mustard, and stack slim."
+                    }
+                ]
+            },
+            "Raw Foodstuff": {
+                "general": [
+                    {
+                        "title": "Organic Veggie Box Weekly",
+                        "description": "Need a share of seasonal produce for family of 4. Local farm fresh, recipe card, and delivery to door."
+                    },
+                    {
+                        "title": "Bulk Grains & Legumes Haul",
+                        "description": "Quinoa and lentils 10lb each for pantry stock. Unprocessed, airtight bag, and pickup option."
+                    },
+                    {
+                        "title": "Fresh Herbs Garden Kit",
+                        "description": "Basil rosemary bunches for home cook. Potted if possible, daily harvest, and care tips."
+                    },
+                    {
+                        "title": "Nut & Seed Mix Custom",
+                        "description": "Almonds walnuts 5lb no salt. Raw unsalted, allergy check, and reseal pouch."
+                    },
+                    {
+                        "title": "Root Veggie Winter Store",
+                        "description": "Carrots potatoes 20lb bag for stew base. Dirt free wash, storage sack, and variety mix."
+                    }
+                ],
+                "tags": {
+                    "vegetables": [
+                        {
+                            "title": "Kale Bunch Organic Bulk",
+                            "description": "Curly green 5lb for smoothie stock. Pre-wash triple, stem strip easy, and bunch bind."
+                        },
+                        {
+                            "title": "Heirloom Tomato Vine Variety",
+                            "description": "Mixed color 10lb for salad. Ripe firm, no green, and paper bag breath."
+                        },
+                        {
+                            "title": "Broccoli Crown Crown Jewel",
+                            "description": "Crowns 3 heads for steam. Florets tight, stalk tender, and ice pack chill."
+                        },
+                        {
+                            "title": "Zucchini Green Globe 8lb",
+                            "description": "Straight slim for spiral. Blossom end trim, no yellow, and mesh bag air."
+                        },
+                        {
+                            "title": "Sweet Potato Orange Orb Pack",
+                            "description": "Yam like 6lb for bake. Firm no sprout, dust free, and twine tie."
+                        },
+                        {
+                            "title": "Bell Pepper Rainbow 5lb",
+                            "description": "Red yellow green mix for stir. Glossy firm, stem on, and plastic free pack."
+                        }
+                    ],
+                    "grains": [
+                        {
+                            "title": "Quinoa Tri Color 5lb Bag",
+                            "description": "Rinse ready red white black for bowl. Organic cert, hull hull, and zip seal."
+                        },
+                        {
+                            "title": "Brown Rice Long Grain Loose",
+                            "description": "Basmati style 10lb for pilaf. Aromatic nutty, no white, and burlap breath."
+                        },
+                        {
+                            "title": "Farro Emmer Ancient 4lb",
+                            "description": "Chewy pearled for salad. Italian import, soak short, and paper liner."
+                        },
+                        {
+                            "title": "Millet Golden Tiny 3lb",
+                            "description": "Gluten free puff base for porridge. Bird seed kin, toast nut, and jar jar."
+                        },
+                        {
+                            "title": "Barley Hulled Whole 6lb",
+                            "description": "Pearl alt for soup. Beta glucan high, cook long, and mylar bag."
+                        }
+                    ],
+                    "spices": [
+                        {
+                            "title": "Turmeric Root Fresh Pound",
+                            "description": "Knobby golden for grate. Organic dirt, grate fine, and cheesecloth wrap."
+                        },
+                        {
+                            "title": "Cumin Seed Whole Toast",
+                            "description": "Ground fresh 4oz for curry. Aroma pop, no stem, and glass vial."
+                        },
+                        {
+                            "title": "Paprika Smoked Spanish 2oz",
+                            "description": "Pimenton de la vera for rub. Sweet or hot, sifter shake, and tin tight."
+                        },
+                        {
+                            "title": "Cardamom Pod Green Grind",
+                            "description": "Pound for chai. Peel shell, mortar mash, and pod pick."
+                        },
+                        {
+                            "title": "Ginger Knob Fresh Slice",
+                            "description": "3lb for tea. Peel thin, freeze grate, and paper towel dry."
+                        }
+                    ]
+                }
+            },
+            "Packaged Groceries": {
+                "general": [
+                    {
+                        "title": "Pantry Staple Restock Run",
+                        "description": "Canned tomatoes pasta sauce 10 items. Brand pref store, shelf life check, and bag break."
+                    },
+                    {
+                        "title": "Snack Box Office Survival",
+                        "description": "Granola bars nuts mix for desk drawer. Nut free opt, variety pack, and compact carry."
+                    },
+                    {
+                        "title": "Baby Food Puree Pack",
+                        "description": "Stage 2 veggie fruit 12 jar. Organic no sugar, label scan, and cooler deliver."
+                    },
+                    {
+                        "title": "Beverage Bundle Hydrate Haul",
+                        "description": "Soda water tea 24 can. Low cal fizz, recycle can, and six pack ring free."
+                    },
+                    {
+                        "title": "Baking Supply Kit Complete",
+                        "description": "Flour sugar yeast 5lb each. Exp date fresh, measure cup, and box bundle."
+                    }
+                ],
+                "tags": {
+                    "cereal": [
+                        {
+                            "title": "Oatmeal Instant Packet Plain",
+                            "description": "Steel cut 20 pack for morning rush. No add sugar, fiber high, and bowl bonus."
+                        },
+                        {
+                            "title": "Granola Cluster Fruit Nut",
+                            "description": "Low sugar 1lb bag for yogurt top. Bake house, chunk big, and reseal bag."
+                        },
+                        {
+                            "title": "Corn Flake Crispy Box",
+                            "description": "Kellogg style 18oz for kid crunch. Fortify vit, milk pour, and toy treat."
+                        },
+                        {
+                            "title": "Muesli Swiss Mix Multi",
+                            "description": "Rolled oat apple 12oz for soak. No dry fruit, nut roast, and jar scoop."
+                        },
+                        {
+                            "title": "Bran Flake Fiber Boost",
+                            "description": "High bran 14oz for regularity. Raisin opt, box liner, and spoon serve."
+                        },
+                        {
+                            "title": "Puffed Rice Light Lunch",
+                            "description": "Plain puff 8oz for square treat. Air light, no sugar coat, and bag zip."
+                        }
+                    ],
+                    "snacks": [
+                        {
+                            "title": "Trail Mix Nut Berry Blend",
+                            "description": "Almond raisin 1lb for hike fuel. Unsalt raw, mix toss, and pouch portion."
+                        },
+                        {
+                            "title": "Popcorn Kernel Plain Pop",
+                            "description": "Organic 2lb for microwave. Butter free, hull less, and bowl big."
+                        },
+                        {
+                            "title": "Pretzel Twist Salt Sea",
+                            "description": "Soft hard mix 16oz for dip. Low fat, crunch loud, and bag crinkle."
+                        },
+                        {
+                            "title": "Energy Bar Chocolate Chew",
+                            "description": "Date base 12 pack for gym go. Protein 10g, wrap rip, and flavor fav."
+                        },
+                        {
+                            "title": "Veggie Stick Bake Beta",
+                            "description": "Carrot beet chip 5oz for guilt free. Oil spray, season herb, and tube tall."
+                        }
+                    ],
+                    "canned": [
+                        {
+                            "title": "Tomato Crush San Marzano",
+                            "description": "28oz can for sauce base. Italian import, no salt, and lid pull."
+                        },
+                        {
+                            "title": "Bean Black Organic Rinse",
+                            "description": "15oz low sodium for chili. BPA free, liquid drain, and label peel."
+                        },
+                        {
+                            "title": "Tuna Chunk Water Pack",
+                            "description": "5oz dolphin safe for salad. No oil, fork flake, and ring pull."
+                        },
+                        {
+                            "title": "Coconut Milk Full Fat Shake",
+                            "description": "13.5oz Thai for curry. Shake sep, cream thick, and carton pour."
+                        },
+                        {
+                            "title": "Artichoke Heart Quarter Jar",
+                            "description": "14oz marinate for app. Oil olive, drain sieve, and fork fork."
+                        }
+                    ]
+                }
+            },
+            "Street Food & Snacks": {
+                "general": [
+                    {
+                        "title": "Evening Street Bite Crave",
+                        "description": "Need quick empanadas or fries for post-work munch. Hot and crispy, small batch, delivered to street spot."
+                    },
+                    {
+                        "title": "Picnic Pack Portable Pleasures",
+                        "description": "Wrapped sandwiches and chips for park day. Fresh bake, no mess, and cooler bag carry."
+                    },
+                    {
+                        "title": "Movie Night Nacho Nest",
+                        "description": "Loaded nachos with cheese for couch session. Spicy salsa, guac add, and tray stable."
+                    },
+                    {
+                        "title": "Gym Fuel Post-Workout Wrap",
+                        "description": "Protein-packed falafel roll for recovery. Veggie load, sauce light, and napkin stack."
+                    },
+                    {
+                        "title": "Festival Food Fair Fix",
+                        "description": "Assorted skewers and tacos for event vibe. Shareable, flavor bold, and eco-wrap."
+                    }
+                ],
+                "tags": {
+                    "samosa": [
+                        {
+                            "title": "Potato Pea Samosa Steam",
+                            "description": "Spiced fill flaky crust 6 piece for snack. Chutney mint, veg oil, and paper cone."
+                        },
+                        {
+                            "title": "Lamb Keema Samosa Savory",
+                            "description": "Ground meat curry pocket 4 for lunch. Yogurt dip, hot hold, and foil fold."
+                        },
+                        {
+                            "title": "Spinach Paneer Samosa Soft",
+                            "description": "Cheese green duo triangle 5 for app. Tamarind sweet, bake opt, and basket weave."
+                        },
+                        {
+                            "title": "Corn Jalapeño Samosa Spice",
+                            "description": "Cream corn kick fold 6 for party. Salsa side, gluten free, and stick skewer."
+                        },
+                        {
+                            "title": "Sweet Coconut Samosa Surprise",
+                            "description": "Jaggery shred dessert 4 for end. Cardamom hint, fry light, and powder sugar."
+                        },
+                        {
+                            "title": "Veggie Medley Samosa Mix",
+                            "description": "Carrot cauliflower blend 8 for share. Dip trio, air fry, and box stack."
+                        }
+                    ],
+                    "fries": [
+                        {
+                            "title": "Curly Fry Season Salt Shake",
+                            "description": "Spiral spud 1lb for side. Ketchup pack, crisp double, and cone tall."
+                        },
+                        {
+                            "title": "Loaded Bake Chili Cheese",
+                            "description": "Topped wedge  large for meal. Sour cream dollop, jalapeño fresh, and fork fond."
+                        },
+                        {
+                            "title": "Sweet Potato Wedge Warm",
+                            "description": "Orange bake cinnamon  half lb for sweet. Aioli dip, skin on, and tray tin."
+                        },
+                        {
+                            "title": "Truffle Parm Shave Fry",
+                            "description": "Thin cut oil toss 8oz for luxe. Micro green, grate fresh, and bowl wood."
+                        },
+                        {
+                            "title": "Poutine Gravy Curd Crunch",
+                            "description": "Cheese squeak brown sauce  lb for comfort. Fresh fry, pull stretch, and gravy ladle."
+                        }
+                    ],
+                    "churros": [
+                        {
+                            "title": "Classic Cinnamon Sugar Stick",
+                            "description": "Piped fry roll 6 for dessert. Chocolate dip, hot pipe, and paper sleeve."
+                        },
+                        {
+                            "title": "Filled Dulce Cream Core",
+                            "description": "Caramel stuff 4 for indulgent. Powder dust, squeeze fill, and plate share."
+                        },
+                        {
+                            "title": "Matcha Green Tea Twist",
+                            "description": "Powder coat 5 for fusion. White choc pair, green vibrant, and stick bamboo."
+                        },
+                        {
+                            "title": "Mini Bite Loop Loop",
+                            "description": "Small ring 10 for pick. Nutella nub, fry quick, and basket mini."
+                        },
+                        {
+                            "title": "Spicy Chili Choc Drizzle",
+                            "description": "Heat hint sauce 6 for bold. Cayenne kick, melt slow, and napkin heat."
+                        }
+                    ]
+                }
+            },
+            "Tailoring / Fashion Design": {
+                "general": [
+                    {
+                        "title": "Prom Dress Alteration ASAP",
+                        "description": "Need hem and bust adjust for satin gown. Fitting session, rush 2 days, and thread match."
+                    },
+                    {
+                        "title": "Custom Shirt Monogram Make",
+                        "description": "Cotton oxford with initials for gift. Sleeve length, collar stand, and button cuff."
+                    },
+                    {
+                        "title": "Suit Pants Taper Tight",
+                        "description": "Slim leg wool blend for wedding. Cuff no, break full, and zipper fly."
+                    },
+                    {
+                        "title": "Dress Form Fitting Fix",
+                        "description": "Lace sheath take in sides for event. Dart bust, zipper ease, and press final."
+                    },
+                    {
+                        "title": "Jacket Lining Repair Renew",
+                        "description": "Silk replace tear in blazer. Shoulder pad, vent stitch, and clean spot."
+                    }
+                ],
+                "tags": {
+                    "wedding": [
+                        {
+                            "title": "Bridal Veil Hem Harmony",
+                            "description": "Tulle attach comb for aisle walk. Length chapel, gather soft, and lace edge."
+                        },
+                        {
+                            "title": "Groom Tux Cuff Custom",
+                            "description": "Shirt french cuff link for vow. Monogram initial, pleat front, and starch crisp."
+                        },
+                        {
+                            "title": "Bridesmaid Dress Strap Slip",
+                            "description": "Chiffon spaghetti shorten for match. Bust dart, hem even, and press steam."
+                        },
+                        {
+                            "title": "Flower Girl Tutu Tweak",
+                            "description": "Taffeta poof length kid knee. Elastic waist, bow back, and thread pink."
+                        },
+                        {
+                            "title": "Ring Bearer Pillow Patch",
+                            "description": "Satin square ribbon loop for carry. Quilt puff, monogram gold, and fill firm."
+                        },
+                        {
+                            "title": "Mother Dress Neckline Nip",
+                            "description": "Silk boat neck lower for comfort. Facing fold, seam clean, and bone bust."
+                        }
+                    ],
+                    "casual": [
+                        {
+                            "title": "Jeans Leg Lengthen Long",
+                            "description": "Denim cuff add for tall frame. Hem blind, wash match, and rivet realign."
+                        },
+                        {
+                            "title": "T-Shirt Sleeve Shorten Sun",
+                            "description": "Cotton cap sleeve for summer. Raglan seam, hem roll, and dye even."
+                        },
+                        {
+                            "title": "Sweatshirt Hood Repair",
+                            "description": "Fleece drawstring replace for cozy. Cord lock, seam reinforce, and tag tuck."
+                        },
+                        {
+                            "title": "Skirt Waist Let Out Loose",
+                            "description": "Cotton A-line expand for ease. Dart release, zipper extend, and pleat press."
+                        },
+                        {
+                            "title": "Polo Shirt Collar Stand",
+                            "description": "Knit rib stiffen for polo. Interfacing fuse, button hole, and logo place."
+                        }
+                    ],
+                    "formal": [
+                        {
+                            "title": "Evening Gown Side Seam Slim",
+                            "description": "Velvet mermaid take in for gala. Godet insert, lining slip, and hem horsehair."
+                        },
+                        {
+                            "title": "Bow Tie Self Tie Silk",
+                            "description": "Taffeta adjustable for black tie. Knot batwing, loop slide, and press flat."
+                        },
+                        {
+                            "title": "Vest Back Adjust Belt",
+                            "description": "Wool double breast cinch for suit. Button shift, pocket square, and canvas core."
+                        },
+                        {
+                            "title": "Cummerbund Pleat Perfect",
+                            "description": "Satin shawl fold for tux. Grosgrain grip, buckle hide, and match lapel."
+                        },
+                        {
+                            "title": "Opera Coat Sleeve Let Out",
+                            "description": "Cashmere full length arm room. Underarm gusset, cuff vent, and moth proof."
+                        }
+                    ]
+                }
+            },
+            "Makeup Services": {
+                "general": [
+                    {
+                        "title": "Natural Office Look Lesson",
+                        "description": "Need quick 20min application for work day. Dewy base, brow groom, and long wear lip."
+                    },
+                    {
+                        "title": "Evening Smoky Eye Session",
+                        "description": "Full glam for dinner date, last till midnight. Contour cheek, lash curl, and set spray."
+                    },
+                    {
+                        "title": "Bridal Trial Makeup Match",
+                        "description": "Test run waterproof look for wedding. Skin tone foundation, lip liner, and photo flash."
+                    },
+                    {
+                        "title": "Festival Face Paint Fun",
+                        "description": "Bold glitter and gems for music fest. Hypoallergenic, sweat proof, and removal wipe."
+                    },
+                    {
+                        "title": "Teen Prom Pretty Polish",
+                        "description": "Subtle shine for dance, parent approved. Mascara clump free, blush soft, and clear gloss."
+                    }
+                ],
+                "tags": {
+                    "bridal": [
+                        {
+                            "title": "Classic Red Lip Vow Vibe",
+                            "description": "Matte crimson with nude eye for ceremony. Last kiss proof, blend seamless, and veil view."
+                        },
+                        {
+                            "title": "Smoky Neutral Reception Radiance",
+                            "description": "Taupe shadow liner for dance floor. False lash light, highlighter high, and powder pat."
+                        },
+                        {
+                            "title": "Golden Glow Bridal Base",
+                            "description": "Bronze skin with shimmer lid for sunset. SPF tint, contour natural, and mist hold."
+                        },
+                        {
+                            "title": "Romantic Pink Flush Fresh",
+                            "description": "Rose petal cheek with lash lift for portraits. Brow arch, liner wing, and set silk."
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}

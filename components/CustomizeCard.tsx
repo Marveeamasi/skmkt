@@ -168,8 +168,8 @@ export default function CustomizeCard({
             {value}
           </div>
         ))}
-        <div className="md:col-span-2">
-          <h3 className="text-xl font-semibold mb-4" style={{ fontFamily: brandStyles.heading, color: brandStyles.primary }}>
+        <div className="md:col-span-2 mt-10">
+          <h3 className="text-xl font-semibold mb-4 text-[var(--dark)]" style={{ fontFamily: brandStyles.heading}}>
             Hero Section
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -288,7 +288,7 @@ export default function CustomizeCard({
           </div>
         </div>
         <div className="md:col-span-2 mt-10 mb-5">
-          <h3 className="text-xl font-semibold mb-4" style={{ fontFamily: brandStyles.heading, color: brandStyles.primary }}>
+          <h3 className="text-xl font-semibold mb-4 text-[var(--dark)]" style={{ fontFamily: brandStyles.heading }}>
             Offers Style Section
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -314,9 +314,9 @@ export default function CustomizeCard({
             </div>
           </div>
         </div>
-        <div className="md:col-span-2 mb-20">
-          <h3 className="text-xl font-semibold mb-4" style={{ fontFamily: brandStyles.heading, color: brandStyles.primary }}>
-            Footer
+        <div className="md:col-span-2 mt-5 mb-20">
+          <h3 className="text-xl font-semibold mb-4 text-[var(--dark)]" style={{ fontFamily: brandStyles.heading }}>
+            Footer Section
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
