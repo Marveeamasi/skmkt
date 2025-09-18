@@ -35,14 +35,17 @@ const ToastNote = ({ toast, setToast }: ToastNoteProps) => {
             toast.type === 'success'
               ? 'text-[var(--black)]'
               : toast.type === 'error'
-              ? 'text-[var(--accent)]'
-              : 'text-[var(--black)]'
+              ? 'text-[var(--danger)]'
+              : toast.type === 'info'?
+              'text-[var(--black)]'
+              :
+              'text-[var(--accent)]'
           }`}
         >
           <span>{toast.message}</span>
           <button
             onClick={() => setToast(null)}
-            className="ml-4 text-[var(--white)] hover:text-[var(--accent)]"
+            className="ml-4 text-[var(--black)] text-xl hover:text-[var(--accent)]"
           >
             ×
           </button>

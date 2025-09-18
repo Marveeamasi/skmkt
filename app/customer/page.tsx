@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Need, Category, Toast, NetworkInformation, NavigatorNetwork, currencyCodes } from '@/types';
 import { IoReturnUpBack } from 'react-icons/io5';
@@ -19,6 +19,9 @@ import { CiViewTimeline } from "react-icons/ci";
 import Image from 'next/image';
 import { emailToName, truncateText } from '@/utils/charFormatter';
 import { NotificationIcon } from '@/components/NotificationIcon';
+import { getSuggestions } from '@/utils/getSuggestions';
+import { useDebounce } from '@/utils/useDebounce';
+import { rateLimitThis } from '@/utils/rateLimitThis';
 
 export default function CustomerNeedsPage() {
   const router = useRouter();
@@ -42,6 +45,9 @@ export default function CustomerNeedsPage() {
   const [hasMore, setHasMore] = useState<boolean>(true);
   const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
   const [isPoorNetwork, setIsPoorNetwork] = useState<boolean>(false);
+    const [previousSuggestion, setPreviousSuggestion] = useState<{ title: string; description: string } | null>(null);
+    const [availableTags, setAvailableTags] = useState<string[]>([]);
+    const [tagsInput, setTagsInput] = useState('');
 
   const prevNetworkStatus = useRef<'online' | 'poor' | 'offline'>(
     navigator.onLine ? 'online' : 'offline'
@@ -348,6 +354,7 @@ export default function CustomerNeedsPage() {
   };
 
   const handleSubmitNeed = async (): Promise<void> => {
+    rateLimitThis(1, 10000);
     if (!user) {
       router.push('/login?customer');
       return;
@@ -404,7 +411,7 @@ export default function CustomerNeedsPage() {
 
     setToast({ message: 'Need created successfully.', type: 'success' });
     try {
-        await getUserInteraction({ recentPrice: newNeed.price, recentCurrency: newNeed.currency, recentCategory: newNeed.category, recentLocation: newNeed.location, recentTags: newNeed.tags || [] });
+        await getUserInteraction({ recentPrice: newNeed.price, recentCurrency: newNeed.currency?? 'NGN', recentCategory: newNeed.category, recentLocation: newNeed.location, recentTags: newNeed.tags || [] });
       } catch (error) {
          setToast({ message: 'A slight error occured.', type: 'error' });
       console.log('Failed to update user interactions.', error);
@@ -448,6 +455,108 @@ export default function CustomerNeedsPage() {
     setPage(0);
     mutate();
   };
+
+   useEffect(() => {
+      let isMounted = true;
+  
+      const updateOffer = async () => {
+        if (typeof window === 'undefined' || !isMounted) return; // --- ADDED: Skip during SSR or unmounted ---
+        if (category !== null) {
+          setNewNeed((prev) => ({ ...prev, category }));
+          try {
+            const suggestion = await getSuggestions(
+              'need',
+              category,
+              null,
+              newNeed?.title,
+              newNeed?.description ?? '',
+              previousSuggestion
+            );
+            if (suggestion && isMounted) {
+              setNewNeed((prev) => ({
+                ...prev,
+                title: suggestion.title,
+                description: suggestion.description,
+              }));
+              setPreviousSuggestion(suggestion);
+            }
+          } catch (error) {
+            console.error('Failed to load category suggestions:', error);
+          }
+        }
+        if (currency !== null && isMounted) {
+          setNewNeed((prev) => ({ ...prev, currency }));
+        }
+      };
+  
+      updateOffer();
+      return () => {
+        isMounted = false;
+      };
+    }, [category, currency, setNewNeed, newNeed?.title, newNeed?.description, previousSuggestion]);
+  
+    useEffect(() => {
+    const fetchTags = async () => {
+      if (!category) {
+        setAvailableTags([]);
+        return;
+      }
+  
+      const suggestionsData = await (await fetch(`/offer_suggestions.json`)).json();
+      if (suggestionsData && suggestionsData[category]?.tags) {
+        setAvailableTags(Object.keys(suggestionsData[category].tags));
+      }
+    };
+  
+    fetchTags();
+  }, [category]);
+  
+  const handleTagsChange = useDebounce(
+    useCallback(
+      async (tagsInput: string) => {
+        const tags = tagsInput
+          .split(',')
+          .map((tag) => tag.trim())
+          .filter((tag) => tag);
+  
+        try {
+          const suggestion = await getSuggestions(
+            'offer',
+            newNeed?.category || null,
+            tags,
+            newNeed?.title,
+            newNeed?.description ?? '',
+            previousSuggestion
+          );
+  
+          setNewNeed((prev) => {
+            if (!prev) return prev;
+            let updated = { ...prev, tags };
+  
+            if (
+              suggestion &&
+              (!prev.title ||
+                prev.title === 'New Offer' ||
+                prev.title === previousSuggestion?.title)
+            ) {
+              updated.title = suggestion.title;
+              updated.description = suggestion.description;
+            }
+  
+            return updated;
+          });
+  
+          if (suggestion) setPreviousSuggestion(suggestion);
+        } catch (error) {
+          console.error('Failed to load tag suggestions:', error);
+          setNewNeed((prev) => (prev ? { ...prev, tags } : prev));
+        }
+      },
+      [newNeed?.category, newNeed?.title, newNeed?.description, previousSuggestion, setNewNeed]
+    ),
+    300
+  );
+  
 
   const NeedSkeleton = () => (
     <div className="bg-[var(--secondary)] rounded-md w-full animate-pulse h-12 p-2 px-3">
@@ -590,21 +699,21 @@ export default function CustomerNeedsPage() {
             </button>
 
             {isEditing && (
-              <div className="mt-5 p-3.5 rounded grid grid-cols-2 max-md:grid-cols-1 md:gap-5 text-sm">
+              <div className="mt-5 rounded grid grid-cols-2 max-md:grid-cols-1 md:gap-5 text-sm">
                 <input
                   type="text"
                   value={newNeed.title || ''}
                   onChange={(e) => setNewNeed((prev) => ({ ...prev, title: e.target.value }))}
                   placeholder="Title"
-                  className="w-full p-2 mb-2 border-b border-[var(--primary)] outline-none"
+                  className="w-full p-2 mb-2 border-b border-[var(--secondary)] outline-none"
                 />
                 <textarea
                   value={newNeed.description || ''}
                   onChange={(e) => setNewNeed((prev) => ({ ...prev, description: e.target.value }))}
                   placeholder="Description"
-                  className="w-full p-2 mb-2 border-b py-0 border-[var(--primary)] outline-none min-h-[30px]"
+                  className="w-full p-2 mb-2 border-b py-0 border-[var(--secondary)] outline-none min-h-[30px]"
                 />
-                <div className="flex items-center p-2 mb-2 border-b border-[var(--primary)] gap-2">
+                <div className="flex items-center p-2 mb-2 border-b border-[var(--secondary)] gap-2">
                   <Dropdown
                     label="Category"
                     options={categoryOptions}
@@ -623,16 +732,16 @@ export default function CustomerNeedsPage() {
                   value={newNeed.price || ''}
                   onChange={(e) => setNewNeed((prev) => ({ ...prev, price: Number(e.target.value) }))}
                   placeholder="Price"
-                  className="w-full p-2 mb-2 border-b border-[var(--primary)] outline-none"
+                  className="w-full p-2 mb-2 border-b border-[var(--secondary)] outline-none"
                 />
                 <input
                   type="text"
                   value={newNeed.priceunit || ''}
                   onChange={(e) => setNewNeed((prev) => ({ ...prev, priceunit: e.target.value }))}
                   placeholder="Price Unit (e.g., per unit)"
-                  className="w-full p-2 mb-2 border-b border-[var(--primary)] outline-none"
+                  className="w-full p-2 mb-2 border-b border-[var(--secondary)] outline-none"
                 />
-                <div className="flex items-center p-2 mb-2 border-b border-[var(--primary)] gap-2">
+                <div className="flex items-center p-2 mb-2 border-b border-[var(--secondary)] gap-2">
                   <Dropdown
                     label="Currency"
                     options={currencyCodes}
@@ -648,23 +757,25 @@ export default function CustomerNeedsPage() {
                 </div>
                 <input
                   type="text"
-                  value={newNeed.tags?.join(', ') || ''}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    setNewNeed((prev) => ({
-                      ...prev,
-                      tags: value.split(',').map((k) => k.trim()),
-                    }));
-                  }}
-                  placeholder="tags (comma-separated)"
-                  className="w-full p-2 mb-2 border-b border-[var(--primary)] outline-none"
+                  value={tagsInput}
+  onChange={(e) => {
+    const val = e.target.value;
+    setTagsInput(val);
+    handleTagsChange(val);
+  }}
+  placeholder={
+    availableTags.length > 0
+      ? `Try tags like: ${availableTags.slice(0, 3).join(', ')}...`
+      : 'Enter tags, comma-separated'
+  }
+                  className="w-full p-2 mb-2 border-b border-[var(--secondary)] outline-none"
                 />
                 <input
                   type="text"
                   value={newNeed.location || ''}
                   onChange={(e) => setNewNeed((prev) => ({ ...prev, location: e.target.value }))}
                   placeholder="Location"
-                  className="w-full p-2 mb-2 border-b border-[var(--primary)] outline-none"
+                  className="w-full p-2 mb-2 border-b border-[var(--secondary)] outline-none"
                 />
                 <button
                   onClick={handleSubmitNeed}

@@ -1,9 +1,11 @@
 import { Offer, Category, User, currencyCodes } from '@/types/index';
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { FaPlus } from 'react-icons/fa';
 import { IoIosRemoveCircleOutline } from 'react-icons/io';
 import Dropdown from './DropDown';
+import { getSuggestions } from '@/utils/getSuggestions';
+import { useDebounce } from '@/utils/useDebounce';
 
 interface OffersEditCardProps {
   newOffer: Partial<Offer> | null;
@@ -41,16 +43,111 @@ export default function OffersEditCard({
 }: OffersEditCardProps) {
   const [category, setCategory] = useState<Category | null>(null);
   const [currency, setCurrency] = useState<string | null>(null);
+  const [previousSuggestion, setPreviousSuggestion] = useState<{ title: string; description: string } | null>(null);
+  const [availableTags, setAvailableTags] = useState<string[]>([]);
+  const [tagsInput, setTagsInput] = useState('');
   const categoryOptions = Object.values(Category);
 
-   useEffect(() => {
+    useEffect(() => {
+    let isMounted = true;
+
+    const updateOffer = async () => {
+      if (typeof window === 'undefined' || !isMounted) return; // --- ADDED: Skip during SSR or unmounted ---
       if (category !== null) {
         setNewOffer((prev) => ({ ...prev, category }));
+        try {
+          const suggestion = await getSuggestions(
+            'offer',
+            category,
+            null,
+            newOffer?.title,
+            newOffer?.description ?? '',
+            previousSuggestion
+          );
+          if (suggestion && isMounted) {
+            setNewOffer((prev) => ({
+              ...prev,
+              title: suggestion.title,
+              description: suggestion.description,
+            }));
+            setPreviousSuggestion(suggestion);
+          }
+        } catch (error) {
+          console.error('Failed to load category suggestions:', error);
+        }
       }
-      if (currency !== null) {
+      if (currency !== null && isMounted) {
         setNewOffer((prev) => ({ ...prev, currency }));
       }
-    }, [category, currency, setNewOffer]);
+    };
+
+    updateOffer();
+    return () => {
+      isMounted = false;
+    };
+  }, [category, currency, setNewOffer, newOffer?.title, newOffer?.description, previousSuggestion]);
+
+  useEffect(() => {
+  const fetchTags = async () => {
+    if (!category) {
+      setAvailableTags([]);
+      return;
+    }
+
+    const suggestionsData = await (await fetch(`/offer_suggestions.json`)).json();
+    if (suggestionsData && suggestionsData[category]?.tags) {
+      setAvailableTags(Object.keys(suggestionsData[category].tags));
+    }
+  };
+
+  fetchTags();
+}, [category]);
+
+const handleTagsChange = useDebounce(
+  useCallback(
+    async (tagsInput: string) => {
+      const tags = tagsInput
+        .split(',')
+        .map((tag) => tag.trim())
+        .filter((tag) => tag);
+
+      try {
+        const suggestion = await getSuggestions(
+          'offer',
+          newOffer?.category || null,
+          tags,
+          newOffer?.title,
+          newOffer?.description ?? '',
+          previousSuggestion
+        );
+
+        setNewOffer((prev) => {
+          if (!prev) return prev;
+          let updated = { ...prev, tags };
+
+          if (
+            suggestion &&
+            (!prev.title ||
+              prev.title === 'New Offer' ||
+              prev.title === previousSuggestion?.title)
+          ) {
+            updated.title = suggestion.title;
+            updated.description = suggestion.description;
+          }
+
+          return updated;
+        });
+
+        if (suggestion) setPreviousSuggestion(suggestion);
+      } catch (error) {
+        console.error('Failed to load tag suggestions:', error);
+        setNewOffer((prev) => (prev ? { ...prev, tags } : prev));
+      }
+    },
+    [newOffer?.category, newOffer?.title, newOffer?.description, previousSuggestion, setNewOffer]
+  ),
+  300
+);
 
   return (
     <div className="bg-[var(--white)] text-[var(--black)] p-8 rounded-xl border border-[#88888830] max-w-4xl mx-auto mb-8">
@@ -137,12 +234,21 @@ export default function OffersEditCard({
                 </div>
                 <div className="md:col-span-1">
                   <label className="block text-sm font-medium mb-2">Tags (comma-separated)</label>
-                  <input
-                    type="text"
-                    value={newOffer?.tags?.join(', ') ?? ''}
-                    onChange={(e) => setNewOffer((prev) => (prev ? { ...prev, tags: e.target.value.split(',').map(k => k.trim()) } : prev))}
-                    className="w-full p-3 border border-[#88888830] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--dark)]"
-                  />
+                    <input
+            type="text"
+             value={tagsInput}
+  onChange={(e) => {
+    const val = e.target.value;
+    setTagsInput(val);
+    handleTagsChange(val);
+  }}
+  placeholder={
+    availableTags.length > 0
+      ? `Try tags like: ${availableTags.slice(0, 3).join(', ')}...`
+      : 'Enter tags, comma-separated'
+  }
+            className="w-full p-3 border border-[#88888830] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--dark)]"
+          />
                 </div>
                 <div className="md:col-span-2">
                   <label className="block text-sm font-medium mb-2">{vendor?.ispremium && vendor.subbed? `Media (5+ images, up to 15mb quality video)`:`Media (3-5 images, 15 secs quality video)`}</label>

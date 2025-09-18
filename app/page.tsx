@@ -392,10 +392,10 @@ const OfferCard = ({ offer, userId, mutate, setToast }: { offer: Offer; userId: 
 const NeedCard = ({ need }: { need: Need }) => (
   <Link href={`/need/${need.id}`} className="bg-[var(--secondary)] text-[var(--black)] shadow-md rounded-xl w-full p-3 flex flex-col cardmove">
     <h3 className="text-sm truncate text-[var(--primary)] font-bold">{need.title ?? 'Untitled'}</h3>
-    <p className="text-xs line-clamp-3 text-[var(--dark)] mb-2">{need.description ?? ''}</p>
-    <p className="text-xs font-bold">
+    <p className="text-xs line-clamp-3 text-[var(--black)] mb-2">{need.description ?? ''}</p>
+    <p className="text-xs font-bold text-[var(--accent)]">
       {getCurrencySymbol(need.currency ?? 'USD')}
-      {formatNumber(need.price ?? 0)} <span className='font-light'>{need.priceunit ?? ''}</span>
+      {formatNumber(need.price ?? 0)} <span className='font-light text-[var(--black)]'>{need.priceunit ?? ''}</span>
     </p>
     <p className="text-xs mt-2 text-[var(--dark)]">@{need.location ?? 'Unknown'}</p>
     <div className="text-[10px] w-full flex items-center justify-end gap-2 pt-5">

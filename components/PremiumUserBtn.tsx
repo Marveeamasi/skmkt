@@ -25,13 +25,12 @@ const PremiumUserBtn = ({ user, brandStyles }: PremiumUserBtnProps) => {
 
   return (
     <div className="relative">
-      {showVIPPayment && <IoIosPricetag className='absolute' style={{color: brandStyles.button_text}}/>}
+      {!showVIPPayment && <IoIosPricetag className='absolute' style={{color: brandStyles.button_text}}/>}
       <button
         onClick={() => setShowVIPPayment(!showVIPPayment)}
-        className="p-2 px-4 text-sm font-medium hover:opacity-80 transition cursor-pointer flex items-center justify-center gap-2"
+        className="p-2 px-4 text-sm font-medium hover:opacity-80 transition text-[black] cursor-pointer flex items-center justify-center gap-2"
         style={{
           background: brandStyles.accent,
-          color: brandStyles.button_text || '#ffffff',
           fontFamily: brandStyles.action,
           borderRadius: `${brandStyles.buttonStyle || '0'}px`,
         }}

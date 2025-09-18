@@ -23,6 +23,7 @@ import { processVideo } from '@/utils/videoUtils';
 import { OfferList } from '@/components/OfferList';
 import { IoIosPricetag } from 'react-icons/io';
 import PremiumUserBtn from '@/components/PremiumUserBtn';
+import { rateLimitThis } from '@/utils/rateLimitThis';
 
   const getOnlineUsers = async (): Promise<Set<string>> => {
   return new Promise((resolve, reject) => {
@@ -206,19 +207,19 @@ export default function BrandPage() {
        title: 'My Brand',
         banner: { type: 'image' as const, url: '/dummy.webp' },
         colors: {
-          primary: '#4F7942',
-          accent: '#ffae00',
-          secondary: '#888888',
-          topbar_background: '#ffffff',
-          topbar_text: '#1a1a1a',
-          body_background: '#f9f9f9',
-          body_text: '#333333',
-          hero_background: '#ffffff',
-          hero_text: '#000000',
-          brandname_text: "#4F7942",
-          button_text: "#ffffff"
-        },
-        fonts: { title: 'dirt', heading: 'bubbles', body: 'manrope', action: 'manrope' },
+      primary: '#4F7942',
+      accent: '#ffae00',
+      secondary: '#f0fff7',
+      topbar_background: '#f0fff7',
+      topbar_text: '#1a1a1a',
+      body_background: '#ffffff',
+      body_text: '#333333',
+      hero_background: '#f0fff7',
+      hero_text: '#000000',
+      brandname_text: "#4F7942",
+      button_text: "#ffffff"
+    },
+    fonts: { title: 'caveat', heading: 'caveat', body: 'manrope', action: 'manrope' },
         about: 
         ` -center-
 ##### **About Us**
@@ -270,17 +271,17 @@ Or reach us anytime at _hello@email.com_ ✨
         loyalists: [],
         offers: [],
         ispremium: false,
-        hero: {
-          layout: 'split',
-          title: 'Welcome to Your Brand',
-          description: 'Discover our services and book your appointment today!',
-          actionText: 'Book Now',
-          actionLink: '#offers',
-          buttonStyle: '0',
-          bannerBlendWidth: 'full',
-          bannerStyle: 'sharp',
-          bannerFit: 'fill',
-        },
+       hero: {
+      layout: 'split',
+      title: 'Welcome to Your Brand',
+      description: 'Discover our services and book your appointment today!',
+      actionText: 'Book Now',
+      actionLink: '#offers',
+      buttonStyle: '0',
+      bannerBlendWidth: 'full',
+      bannerStyle: 'normal full',
+      bannerFit: 'cover',
+    },
         footer: {
           email: fetchedVendor.email,
           phone: '+234-000-000-0000',
@@ -319,19 +320,19 @@ Or reach us anytime at _hello@email.com_ ✨
         createdat: new Date().toISOString(),
         banner: { type: 'image' as const, url: '/dummy.webp' },
         colors: {
-          primary: '#4F7942',
-          accent: '#ffae00',
-          secondary: '#888888',
-          topbar_background: '#ffffff',
-          topbar_text: '#1a1a1a',
-          body_background: '#f9f9f9',
-          body_text: '#333333',
-          hero_background: '#ffffff',
-          hero_text: '#000000',
-          brandname_text: "#4F7942",
-          button_text: "#ffffff"
-        },
-        fonts: { title: 'dirt', heading: 'bubbles', body: 'manrope', action: 'manrope' },
+      primary: '#4F7942',
+      accent: '#ffae00',
+      secondary: '#f0fff7',
+      topbar_background: '#f0fff7',
+      topbar_text: '#1a1a1a',
+      body_background: '#ffffff',
+      body_text: '#333333',
+      hero_background: '#f0fff7',
+      hero_text: '#000000',
+      brandname_text: "#4F7942",
+      button_text: "#ffffff"
+    },
+    fonts: { title: 'caveat', heading: 'caveat', body: 'manrope', action: 'manrope' },
         about: `-center-
 ##### **About Us**
 # **Welcome** to our *brand*!
@@ -382,16 +383,16 @@ Or reach us anytime at _hello@email.com_ ✨
         offers: [],
         ispremium: false,
         hero: {
-          layout: 'split',
-          title: 'Welcome to Your Brand',
-          description: 'Discover our services and book your appointment today!',
-          actionText: 'Book Now',
-          actionLink: '#offers',
-          buttonStyle: '0',
-          bannerBlendWidth: 'full',
-          bannerStyle: 'sharp',
-          bannerFit: 'fill',
-        },
+      layout: 'split',
+      title: 'Welcome to Your Brand',
+      description: 'Discover our services and book your appointment today!',
+      actionText: 'Book Now',
+      actionLink: '#offers',
+      buttonStyle: '0',
+      bannerBlendWidth: 'full',
+      bannerStyle: 'normal full',
+      bannerFit: 'cover',
+    },
         footer: {
           email: currentUser?.email || '',
           phone: '+234-000-000-0000',
@@ -816,6 +817,7 @@ try {
 
   // Save new offer
   const saveNewOffer = async () => {
+    rateLimitThis(1, 10000);
     if (!newOffer || !vendor) return;
 
     if (
@@ -1163,6 +1165,7 @@ try {
 
   // Save user updates
   const handleSave = async () => {
+    rateLimitThis(1,10000);
     try {
       setIsLoadingSave(true);
       if (!vendor?.title || vendor.title.trim() === '') {
@@ -1397,7 +1400,7 @@ try {
                 <p className="text-lg max-md:text-center max-w-lg" style={{ fontFamily: brandStyles.body }}>{vendor.hero.description}</p>
                 <Link
                   href={vendor.hero.actionLink}
-                  className="inline-block px-5 py-3 text-lg font-medium hover:opacity-80 transition"
+                  className="inline-block px-5 py-[6px] text-lg font-medium hover:opacity-80 transition"
                   style={{ background: brandStyles.primary, color: brandStyles.button_text, fontFamily: brandStyles.action, borderRadius: `${vendor.hero.buttonStyle}px` }}
                 >
                   {vendor.hero.actionText}
@@ -1416,7 +1419,7 @@ try {
                   <p className="text-lg mb-5 max-w-2xl" style={{ fontFamily: brandStyles.body, color: brandStyles.hero_text }}>{vendor.hero?.description}</p>
                   <Link
                     href={vendor.hero?.actionLink ?? '#'}
-                    className="inline-block px-5 py-3 text-lg font-medium hover:opacity-80 transition"
+                    className="inline-block px-5 py-[6px] text-lg font-medium hover:opacity-80 transition"
                     style={{ background: brandStyles.primary, color: brandStyles.button_text, fontFamily: brandStyles.action, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
                   >
                     {vendor.hero?.actionText ?? 'Book Now'}
@@ -1428,7 +1431,7 @@ try {
         </section>
 
         <section id='about' className="py-12 max-w-4xl w-full mx-auto px-5">
-          {vendor.about ? formattedText(vendor.about, brandStyles.accent)
+          {vendor.about ? formattedText(vendor.about, brandStyles.accent, brandStyles.heading)
             :
             <>
               <p className="font-semibold">Craft Your About Section</p>
@@ -1491,7 +1494,7 @@ try {
             {isVendor && (
               <button
                 onClick={handleCreateNewOffer}
-                className="p-3 px-5 text-sm font-medium hover:opacity-80 transition cursor-pointer"
+                className="px-5 text-sm font-medium hover:opacity-80 transition cursor-pointer"
                 style={{ background: brandStyles.primary, color: brandStyles.button_text, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
               >
                 Create
@@ -1571,7 +1574,7 @@ try {
             </div>
           </div>
         </div>
-         {isVendor &&
+         {isVendor && currentUser?.title &&
       <PremiumUserBtn
           user={vendor}
           brandStyles={{

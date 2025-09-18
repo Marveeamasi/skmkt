@@ -9,6 +9,8 @@ import { IoPricetagOutline } from 'react-icons/io5';
 import { BiMessageSquareEdit } from 'react-icons/bi';
 import { User } from '@/types';
 import { CiGlobe } from 'react-icons/ci';
+import { CgWebsite } from 'react-icons/cg';
+import { TbBuildingBroadcastTower } from 'react-icons/tb';
 
 // Utility to get greeting based on user's timezone
 const getTimeBasedGreeting = () => {
@@ -84,19 +86,19 @@ const HeroSection = ({ user }: { user: User | CurrentUser | null }) => {
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           animate={controls}
-          className="flex gap-4 flex-wrap"
+          className="flex gap-4"
         >
           <Link
             href={user?.title ?? 'new'}
-            className="px-6 py-3 rounded-3xl bg-[var(--primary)] max-sm:w-full text-[var(--white)] hover:bg-[var(--black)] font-semibold transition-colors text-sm"
+            className="px-6 py-3 max-sm:flex-[1] max-sm:flex max-sm:items-center max-sm:gap-2 rounded-3xl bg-[var(--primary)] text-[var(--white)] hover:bg-[var(--black)] font-semibold transition-colors text-sm"
           >
-            Create Webpage
+            Create <b className='font-semibold max-sm:hidden'>Webpage</b><CgWebsite className='sm:hidden text-xl'/>
           </Link>
           <Link
             href="/#search-bar"
-            className="px-6 py-3 rounded-3xl border border-[var(--primary)] max-sm:w-full text-[var(--black)] hover:bg-[var(--primary)] hover:text-[var(--white)] transition-colors text-sm font-semibold"
+            className="px-6 py-3 max-sm:flex-[1] max-sm:flex max-sm:items-center max-sm:gap-2 rounded-3xl border border-[var(--primary)] text-[var(--black)] hover:bg-[var(--primary)] hover:text-[var(--white)] transition-colors text-sm font-semibold"
           >
-            Explore Market
+            Explore <b className='font-semibold max-sm:hidden'>Market</b><TbBuildingBroadcastTower className='sm:hidden text-xl'/>
           </Link>
         </motion.div>
       </div>

@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 
-export function formattedText(text: string | undefined | null, accentColor: string = '#ffae00'): ReactNode {
+export function formattedText(text: string | undefined | null, accentColor: string = '#ffae00', headFont: string = 'poppins'): ReactNode {
   // Return default message if no text is provided
   if (!text || text.trim() === '') return;
 
@@ -103,7 +103,7 @@ export function formattedText(text: string | undefined | null, accentColor: stri
       const headerLevel = headerMatch[1].length; // Number of # symbols
       const { content, marginClass, headerClass } = processText(headerMatch[2], headerLevel);
       formattedLines.push(
-        <h1 key={`h-${i}`} className={`${marginClass} ${headerClass} ${alignment === 'center' ? 'text-center' : alignment === 'right' ? 'text-right' : 'text-left'}`} dangerouslySetInnerHTML={{ __html: content }} />
+        <h1 key={`h-${i}`} className={`${marginClass} ${headerClass+' '+headFont} ${alignment === 'center' ? 'text-center' : alignment === 'right' ? 'text-right' : 'text-left'}`} dangerouslySetInnerHTML={{ __html: content }} />
       );
       continue;
     }
