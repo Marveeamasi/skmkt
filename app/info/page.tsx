@@ -11,6 +11,7 @@ import { User } from '@/types';
 import { CiGlobe } from 'react-icons/ci';
 import { CgWebsite } from 'react-icons/cg';
 import { TbBuildingBroadcastTower } from 'react-icons/tb';
+import { FaCrown } from 'react-icons/fa';
 
 // Utility to get greeting based on user's timezone
 const getTimeBasedGreeting = () => {
@@ -21,9 +22,9 @@ const getTimeBasedGreeting = () => {
 };
 
 const heroTexts = [
-  'You can create your business website with no technical skills needed, completely free, no payment needed, and stress free!',
-  'You can write whatever you need with the price you want it, and get offers to meet your needs',
-  'You can craft your offers in your website you\'ve created and meet the needs of the market so easily',
+  'You can BUILD your own business webpage in seconds, free, no tech skills, no stress at all!',
+  'You can WRITE whatever you need, set your price as you want it, and connect with sellers instantly.',
+  'You can SHARE your products or services (no limits) and reach loyal customers with one tap.',
 ];
 
 const HeroSection = ({ user }: { user: User | CurrentUser | null }) => {
@@ -86,19 +87,19 @@ const HeroSection = ({ user }: { user: User | CurrentUser | null }) => {
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           animate={controls}
-          className="flex gap-4"
+          className="flex gap-4 mt-10"
         >
           <Link
             href={user?.title ?? 'new'}
             className="px-6 py-3 max-sm:flex-[1] max-sm:flex max-sm:items-center max-sm:gap-2 rounded-3xl bg-[var(--primary)] text-[var(--white)] hover:bg-[var(--black)] font-semibold transition-colors text-sm"
           >
-            Create <b className='font-semibold max-sm:hidden'>Webpage</b><CgWebsite className='sm:hidden text-xl'/>
+            Create <b className='font-semibold max-sm:hidden'>Webpage Now!</b><CgWebsite className='sm:hidden text-xl'/>
           </Link>
           <Link
             href="/#search-bar"
             className="px-6 py-3 max-sm:flex-[1] max-sm:flex max-sm:items-center max-sm:gap-2 rounded-3xl border border-[var(--primary)] text-[var(--black)] hover:bg-[var(--primary)] hover:text-[var(--white)] transition-colors text-sm font-semibold"
           >
-            Explore <b className='font-semibold max-sm:hidden'>Market</b><TbBuildingBroadcastTower className='sm:hidden text-xl'/>
+            Explore <b className='font-semibold max-sm:hidden'>The Market</b><TbBuildingBroadcastTower className='sm:hidden text-xl'/>
           </Link>
         </motion.div>
       </div>
@@ -127,32 +128,32 @@ const WhatYouCanDoSection = () => {
     };
   }, [controls]);
 
-  const features = [
-    {
-      title: 'Brand page: your mini website that sells for you.',
-      description:
-        'Create a fully customizable sales page for your business in minutes, no coding, no stress, no cost! Add your hero banner, about section, social links, bank details, and choose from stunning themes like Minimal, Vibrant, Modern, or Elegant.',
-      video: '/demo.mp4',
-    },
-    {
-      title: 'Showcase Your Offers',
-      description:
-        'List your products or services with up to 5 media (3 images minimum, optional 15-second video). Add titles, descriptions, prices, locations, and tags. Notify your loyalists instantly and chat privately with interested buyers!',
-      video: '/demo.mp4',
-    },
-    {
-      title: 'Express Your Needs',
-      description:
-        'Not just for sellers, buyers can post needs with their desired price, location, and category. Connect with sellers through private chats and get notified when your needs match available offers.',
-      video: '/demo.mp4',
-    },
-  ];
+const features = [
+  {
+    title: 'Your Free Webpage',
+    description:
+      `Create your own website in just few seconds at ${process.env.NEXT_PUBLIC_APP_URL}/your-name, no tech skills, no cost! Pick a theme (Minimal, Vibrant, Modern, or Elegant), add a hero banner, about section, social links, and bank details for easy payments. Customize fonts, colors, and hover effects like Lift, Pulse, or Tilt. Upload your details, hit save, and go live instantly. Check your dashboard to see visitor counts and grow your loyalists!`,
+    video: '/demo-website.mp4',
+  },
+  {
+    title: 'Sell with Offers',
+    description:
+      'List your products or services in 3 easy steps: add 3 to 5 images (and an optional 15 second video), set your price, location, and category (like Catering or Phone Repairs), then publish to notify your loyalists instantly. Want more reach?  You can place an alert on your offer, you’ll get notified forever whenever anyone posts a need matching it, even if they’re not your loyalist! Chat privately with buyers, track offer engagments, and visit your notification page for instant messages and need alerts.',
+    video: '/demo-offers.mp4',
+  },
+  {
+    title: 'Write Your Needs',
+    description:
+      'Looking for something? Post your need in 2 minutes: describe what you want, set your price, choose a category (like Hair Styling or Furniture), and add your location. Sellers matching your need get notified instantly, and you can chat privately to finalize deals. Your loyalists’ needs always trigger instant alerts for you, so check your notification page regularly for updates and messages. Rate offers to build trust and comment to connect with the Skwermkt community!',
+    video: '/demo-needs.mp4',
+  },
+];
 
   return (
-    <section id="what-you-can-do" className="py-20 max-sm:py-10 bg-[var(--white)]">
-      <div className="max-w-7xl mx-auto px-5">
+    <section id="what-you-can-do" className="max-sm:py-10">
+      <div className="max-w-7xl mx-auto px-5 py-20 dark:bg-[#030301] bg-[#16140b0a] rounded-t-[60px] max-sm:rounded-[60px]">
         <h2 className="text-3xl max-sm:text-xl font-semibold text-center mb-5 text-[var(--black)]">
-          What You Can Do with Skwermkt
+          How Skwermkt Works for You
         </h2>
         <hr className="w-15 mb-20 mx-auto border-2 text-[var(--accent)] rounded-full" />
         {features.map((feature, index) => (
@@ -173,8 +174,8 @@ const WhatYouCanDoSection = () => {
               />
             </div>
             <div className="w-1/2 max-sm:w-full">
-              <h3 className="text-xl max-sm:text-lg font-semibold mb-4 text-[var(--black)]">{feature.title}</h3>
-              <p className="font-light text-[var(--dark)]">{feature.description}</p>
+              <h3 className="text-xl max-sm:text-lg font-semibold mb-4 text-[var(--black)] max-sm:text-center">{feature.title}</h3>
+              <p className="font-light text-[var(--dark)] max-sm:text-center">{feature.description}</p>
             </div>
           </motion.div>
         ))}
@@ -207,26 +208,26 @@ const FeaturesSection = () => {
   const features = [
     {
       icon: <CiGlobe className="text-3xl text-[var(--primary)]" />,
-      title: 'Your Own Website',
-      description: 'Get a unique URL (skmkt.com/your-title) with full customization—hero, about, footer, and more—for free.',
+      title: 'Instant Webpage',
+      description: `Get ${process.env.NEXT_PUBLIC_APP_URL}/your-name with a hero image, about section, and footer. Customize fonts, colors, and layouts for free—no coding, no fees.`,
     },
     {
-      icon: <IoPricetagOutline className="text-3xl text-[var(--primary)]" />,
-      title: 'Engage with Loyalists',
-      description: 'Build a community of loyalists who follow your brand and get instant notifications for your new offers.',
+      icon: <IoPricetagOutline className="text-3xl text-[var(--accent)]" />,
+      title: 'Grow Loyalists',
+      description: 'Your followers get instant alerts for new offers. Hit 1,000 loyalists to unlock free VIP status forever—more reach, zero cost!',
     },
     {
       icon: <BiMessageSquareEdit className="text-3xl text-[var(--primary)]" />,
-      title: 'Buy or Sell Easily',
-      description: 'Post offers or needs, chat privately, and use approval ratings to ensure trust and quality.',
+      title: 'Buy or Sell Smart',
+      description: 'Post offers or needs, chat privately, and use ratings to ensure trust. Choose your currency (NGN or USD) for seamless transactions.',
     },
   ];
 
   return (
     <section id="features" className="py-20 max-sm:py-10 bg-[var(--secondary)]">
       <div className="max-w-7xl mx-auto px-5">
-        <h2 className="text-3xl max-sm:text-xl font-semibold text-center mb-12 text-[var(--primary)]">
-          Why Choose Skwermkt?
+        <h2 className="text-5xl max-sm:text-3xl font-semibold text-center mb-12 text-[var(--black)] bubbles">
+          Skwermkt Rocks
         </h2>
         <div className="grid grid-cols-3 max-lg:grid-cols-2 max-sm:grid-cols-1 gap-8">
           {features.map((feature, index) => (
@@ -301,6 +302,70 @@ const CommunitySection = () => {
   );
 };
 
+const SuccessStoriesSection = () => {
+  const controls = useAnimation();
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          controls.start({ opacity: 1, scale: 1, transition: { duration: 1, ease: 'easeOut' } });
+        }
+      },
+      { threshold: 0.2 }
+    );
+
+    const section = document.getElementById('success-stories');
+    if (section) observer.observe(section);
+    return () => {
+      if (section) observer.unobserve(section);
+      observer.disconnect();
+    };
+  }, [controls]);
+
+  const stories = [
+    {
+      name: 'Mama Ayo’s Kitchen',
+      quote: 'I sell small chops with no shop, just my phone. Skwermkt gave me a website in 5 minutes, and now I get orders daily from loyalists!',
+      category: 'Personal Chef',
+    },
+    {
+      name: 'Chidi’s Tech Fix',
+      quote: 'I posted my phone repair service and got 3 needs matched the same day. The private chat made closing deals so easy!',
+      category: 'Phone Repairs',
+    },
+    {
+      name: 'Ada’s Fashion Hub',
+      quote: 'My tailoring business went from local to online with a free website. I hit 1,000 loyalists and became VIP for free!',
+      category: 'Tailoring',
+    },
+  ];
+
+  return (
+    <section id="success-stories" className="py-20 max-sm:py-10 bg-[var(--white)]">
+      <div className="max-w-7xl mx-auto px-5">
+        <h2 className="text-3xl max-sm:text-xl font-semibold text-center mb-12 text-[var(--black)]">
+          Real People, Real Wins
+        </h2>
+        <div className="grid grid-cols-3 max-lg:grid-cols-2 max-sm:grid-cols-1 gap-8">
+          {stories.map((story, index) => (
+            <motion.div
+              key={index}
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={controls}
+              className="p-6 bg-[var(--secondary)] rounded-xl shadow-md text-center"
+            >
+              <h3 className="text-lg font-semibold mb-2 text-[var(--black)]">{story.name}</h3>
+              <p className="font-light text-[var(--dark)] mb-2">“{story.quote}”</p>
+              <p className="text-sm text-[var(--primary)]">{story.category}</p>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
 const PremiumSection = () => {
   const controls = useAnimation();
 
@@ -322,6 +387,12 @@ const PremiumSection = () => {
     };
   }, [controls]);
 
+  const plans = [
+    { duration: '24 Hours', priceNGN: '₦500', priceUSD: '$0.35', perks: 'Try VIP for a day!' },
+    { duration: '3 Days', priceNGN: '₦1000', priceUSD: '$0.70', perks: 'Perfect for a quick boost!' },
+    { duration: '7 Days', priceNGN: '₦3000', priceUSD: '$2.10', perks: 'Max exposure for a week!' },
+  ];
+
   return (
     <section id="premium" className="py-20 max-sm:py-10 bg-[var(--secondary)]">
       <div className="max-w-7xl mx-auto px-5 text-center">
@@ -330,26 +401,45 @@ const PremiumSection = () => {
           animate={controls}
           className="text-3xl max-sm:text-xl font-semibold mb-6 text-[var(--primary)]"
         >
-          Coming Soon: VIP Features
+          Go VIP: Unlock Superpowers
         </motion.h2>
         <motion.p
           initial={{ opacity: 0, scale: 0.8 }}
           animate={controls}
           className="font-light max-w-2xl mx-auto mb-8 text-[var(--black)]"
         >
-          Unlock premium perks with our VIP plan! Post up to 2-minute videos, add up to 10 media, get featured in our showcase, and receive notifications for non-loyalist needs that match your offers. Stay tuned for more themes, hover effects, and display styles!
+          Become a VIP to reach more buyers! Post up to 10 media (including full-quality 15MB videos), get featured on our homepage showcase, and send alerts to anyone whose needs match your offers. Or hit 1,000 loyalists for <b>free VIP forever</b>—race to it!
         </motion.p>
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
           animate={controls}
+          className="grid grid-cols-3 max-lg:grid-cols-2 max-sm:grid-cols-1 gap-6 mb-8"
         >
-          <Link
-            href="/#"
-            className="px-6 py-3 rounded-3xl bg-[var(--primary)] text-[var(--white)] hover:bg-[var(--black)] transition-colors font-semibold"
-          >
-            Learn More
-          </Link>
+          {plans.map((plan, index) => (
+            <div
+              key={index}
+              className="p-6 bg-[var(--white)] rounded-xl shadow-md text-center"
+            >
+              <FaCrown className="text-3xl text-[var(--accent)] mx-auto mb-4" />
+              <h3 className="text-lg font-semibold mb-2 text-[var(--black)]">{plan.duration}</h3>
+              <p className="text-xl font-bold text-[var(--primary)]">{plan.priceNGN} <span className="text-sm font-normal">or {plan.priceUSD}</span></p>
+              <p className="font-light text-[var(--dark)] mb-4">{plan.perks}</p>
+              <Link
+                href="/subscribe"
+                className="px-4 py-2 rounded-3xl bg-[var(--primary)] text-[var(--white)] hover:bg-[var(--black)] transition-colors text-sm font-semibold"
+              >
+                Get VIP
+              </Link>
+            </div>
+          ))}
         </motion.div>
+        <motion.p
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={controls}
+          className="font-light max-w-2xl mx-auto text-[var(--black)]"
+        >
+          <b>Pro Tip:</b> Grow your loyalists to 1,000 and enjoy all VIP perks for free—no payments, ever! Your followers are your superpower.
+        </motion.p>
       </div>
     </section>
   );
@@ -392,8 +482,9 @@ export default function InfoPage() {
       <HeroSection user={user} />
       <WhatYouCanDoSection />
       <FeaturesSection />
-      <CommunitySection />
+      <SuccessStoriesSection />
       <PremiumSection />
+      <CommunitySection />
       <Footer />
     </div>
   );
