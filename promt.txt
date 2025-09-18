@@ -24,7 +24,7 @@ CREATE TABLE users (
   sub_type TEXT,  -- e.g., '24h', '3d', 'week', 'gifted'
   sub_expiry TIMESTAMP WITH TIME ZONE,  -- Expiry timestamp; NULL for gifted
   payment_status TEXT DEFAULT 'pending',  -- 'pending', 'paid', 'failed'
-  payment_ref TEXT;
+  payment_ref TEXT,
   visits INTEGER DEFAULT 0,
   interactions JSONB DEFAULT '{"recentCategory": null, "recentPrice": null, "recentLocation": null, "recentCurrency": null, "recentTags": []}'::jsonb
 );
@@ -47,10 +47,10 @@ CREATE TABLE offers (
   commentlength INTEGER DEFAULT 0,
   createdat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
   updatedat TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-  tags TEXT[]
+  tags TEXT[],
   is_premium BOOLEAN DEFAULT false,
-  premium_features TEXT[] DEFAULT '{}';
-  premium_payment_ref TEXT;
+  premium_features TEXT[] DEFAULT '{}',
+  premium_payment_ref TEXT
 );
 
 -- Create needs table for customer needs

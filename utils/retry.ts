@@ -1,3 +1,4 @@
+import { logError } from "./logError";
 
 export async function withRetry<T>(
   fn: () => Promise<T>,
@@ -16,7 +17,7 @@ export async function withRetry<T>(
           setTimeout(resolve, delayMs * Math.pow(2, attempt - 1))
         );
       } else {
-        console.log(error, { context: 'withRetry', attempt });
+        logError(error, { context: `withRetry: ${attempt}` });
         break;
       }
     }

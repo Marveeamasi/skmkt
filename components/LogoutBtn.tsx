@@ -1,6 +1,7 @@
 'use client';
 
 import { useUser } from '@/context/UserContext';
+import { logError } from '@/utils/logError';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -27,7 +28,7 @@ export default function LogoutBtn({ setToast, redirect }: LogoutBtnProps) {
      setToast({ message: 'You have just logged out successfully', type: 'success' });
     } catch (error) {
      setToast({ message: 'Failed to log out. Please try again.', type: 'error' });
-     console.log(error);
+     logError(error, {context: `Failed to log out. Please try again.`});
     } finally {
       setIsLoading(false);
     }

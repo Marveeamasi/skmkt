@@ -8,6 +8,8 @@ import { useRouter } from 'next/navigation';
 import { z } from 'zod';
 import { supabase } from '@/lib/supabase';
 import { KnownError, MessageType } from '@/types';
+import { rateLimitThis } from '@/utils/rateLimitThis';
+import { logError } from '@/utils/logError';
 
 interface Message {
   type: 'success' | 'error' | 'warning' | 'info';
@@ -101,6 +103,7 @@ export default function ForgotPasswordForm() {
 
   // Handle forgot password
   const handleForgotPassword = async (e: React.FormEvent<HTMLFormElement>) => {
+    rateLimitThis(1, 5000, `forgot password`);
     e.preventDefault();
     setIsLoading(true);
     setMessage(null);
@@ -159,7 +162,7 @@ export default function ForgotPasswordForm() {
       });
 
       if (!response.ok) {
-        console.log(new Error('Failed to send OTP email'), { context: 'ForgotPasswordForm', action: 'send_email' });
+        logError(new Error('Failed to send OTP email'), { context: 'ForgotPasswordForm', action: 'send_email' });
       }
 
       setCurrentStep('Redirecting...');
@@ -173,7 +176,7 @@ export default function ForgotPasswordForm() {
         router.push('/verify-otp');
       }, 2000);
     } catch (error: unknown) {
-      console.log(error, { context: 'ForgotPasswordForm', email });
+      logError(error, { context: 'ForgotPasswordForm', email });
       const allowedTypes: MessageType[] = ['success', 'error', 'warning'];
       if (typeof error === 'object' && error !== null && ('type' in error || 'message' in error)) {
         const type: MessageType = allowedTypes.includes((error as KnownError).type as MessageType)

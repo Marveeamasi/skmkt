@@ -6,6 +6,7 @@ import { IoIosRemoveCircleOutline } from 'react-icons/io';
 import Dropdown from './DropDown';
 import { getSuggestions } from '@/utils/getSuggestions';
 import { useDebounce } from '@/utils/useDebounce';
+import { logError } from '@/utils/logError';
 
 interface OffersEditCardProps {
   newOffer: Partial<Offer> | null;
@@ -73,7 +74,7 @@ export default function OffersEditCard({
             setPreviousSuggestion(suggestion);
           }
         } catch (error) {
-          console.error('Failed to load category suggestions:', error);
+          logError(error, {context: 'Failed to load category suggestions:'});
         }
       }
       if (currency !== null && isMounted) {
@@ -140,7 +141,7 @@ const handleTagsChange = useDebounce(
 
         if (suggestion) setPreviousSuggestion(suggestion);
       } catch (error) {
-        console.error('Failed to load tag suggestions:', error);
+        logError(error, {context: 'Failed to load tag suggestions'});
         setNewOffer((prev) => (prev ? { ...prev, tags } : prev));
       }
     },

@@ -10,6 +10,8 @@ import { supabase } from '@/lib/supabase';
 import { KnownError, MessageType } from '@/types';
 import { RxEyeOpen } from 'react-icons/rx';
 import { LuEyeClosed } from 'react-icons/lu';
+import { rateLimitThis } from '@/utils/rateLimitThis';
+import { logError } from '@/utils/logError';
 
 interface Message {
   type: 'success' | 'error' | 'warning' | 'info';
@@ -116,6 +118,7 @@ export default function ResetPasswordForm() {
 
   // Handle password reset
   const handleResetPassword = async (e: React.FormEvent<HTMLFormElement>) => {
+    rateLimitThis(1, 5000, `reset password`)
     e.preventDefault();
     setIsLoading(true);
     setMessage(null);
@@ -169,7 +172,7 @@ export default function ResetPasswordForm() {
         router.push('/login');
       }, 2000);
     } catch (error: unknown) {
-      console.log(error, { context: 'ResetPasswordForm', email });
+      logError(error, { context: 'ResetPasswordForm', email });
       const allowedTypes: MessageType[] = ['success', 'error', 'warning'];
       if (typeof error === 'object' && error !== null && ('type' in error || 'message' in error)) {
         const type: MessageType = allowedTypes.includes((error as KnownError).type as MessageType)

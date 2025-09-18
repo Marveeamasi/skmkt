@@ -1,41 +1,110 @@
-import nodemailer from 'nodemailer';
+// lib/email.ts
+import { logError } from '@/utils/logError';
+import nodemailer, { Transporter } from 'nodemailer';
+import PQueue from 'p-queue';
 import { z } from 'zod';
-import { withRetry } from '../utils/retry';
+
+interface SMTPTransportOptions {
+  host?: string;
+  port?: number;
+  secure?: boolean;
+}
 
 const EmailOptionsSchema = z.object({
-  to: z.string().email(),
+  to: z.email(),
   subject: z.string().min(1),
   text: z.string().min(1),
   html: z.string().optional(),
 });
 
-export const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  host: 'smtp.gmail.com',
-  secure: true,
-  port: 465,
-  auth: {
-    user: process.env.GMAIL_USER,
-    pass: process.env.GMAIL_PASSWORD,
-  },
+const transports: Transporter[] = [
+  nodemailer.createTransport({
+    service: 'gmail',
+    host: 'smtp.gmail.com',
+    port: 465,
+    secure: true,
+    auth: {
+      user: process.env.GMAIL_USER,
+      pass: process.env.GMAIL_PASSWORD,
+    },
+  }),
+  nodemailer.createTransport({
+    service: 'gmail',
+    host: 'smtp.gmail.com',
+    port: 587,
+    secure: false,
+    auth: {
+      user: process.env.ETH_USER,
+      pass: process.env.ETH_PASSWORD,
+    },
+  }),
+  nodemailer.createTransport({
+    host: 'mail.enthernetservices.com',
+    port: 465,
+    secure: true,
+    auth: {
+      user: process.env.ETH_USER,
+      pass: process.env.ETH_PASSWORD,
+    },
+  }),
+   nodemailer.createTransport({
+    host: 'mail.enthernetservices.com',
+    port: 587,
+    secure: false,
+    auth: {
+      user: process.env.GMAIL_USER,
+      pass: process.env.GMAIL_PASSWORD,
+    },
+  }),
+];
+
+async function tryTransports(
+  mailOptions: any
+): Promise<void> {
+  let lastError: unknown;
+  for (const transporter of transports) {
+    try {
+      await transporter.sendMail({
+        from: process.env.SMTP_FROM,
+        ...mailOptions,
+      });
+      return;
+    } catch (err) {
+      lastError = err;
+      const options = transporter.options as SMTPTransportOptions;
+    logError(err, {
+        context: 'EmailTransport',
+        transport: {
+          host: options.host || 'unknown',
+          port: options.port ?? 0,
+          secure: options.secure ?? false,
+        },
+        to: mailOptions.to,
+      });
+    }
+  }
+  throw lastError;
+}
+
+const emailQueue = new PQueue({
+  concurrency: 3,
+  intervalCap: 30, 
+  interval: 1000 * 60,
 });
 
-export async function sendEmail(options: {
-  to: string;
-  subject: string;
-  text: string;
-  html?: string;
-}): Promise<void> {
-  try {
-    EmailOptionsSchema.parse(options);
-    await withRetry(() =>
-      transporter.sendMail({
-        from: process.env.SMTP_FROM,
-        ...options,
-      })
-    );
-  } catch (error) {
-    console.log(error, { context: 'sendEmail', options });
-    throw new Error('Failed to send email');
+export async function sendEmail(
+  options: z.infer<typeof EmailOptionsSchema>,
+  useQueue = false
+): Promise<void> {
+  EmailOptionsSchema.parse(options);
+
+  const job = async () => {
+    await tryTransports(options);
+  };
+
+  if (useQueue) {
+    await emailQueue.add(job);
+  } else {
+    await job();
   }
 }

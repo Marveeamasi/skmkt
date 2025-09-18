@@ -19,6 +19,8 @@ import { NotificationIcon } from '@/components/NotificationIcon';
 import ReturnableComponent from '@/components/ReturnableComponent';
 import Dropdown from '@/components/DropDown';
 import { useUserPresence } from '@/hooks/useUserPresence';
+import { rateLimitThis } from '@/utils/rateLimitThis';
+import { logError } from '@/utils/logError';
 
 export default function NeedsPage() {
   const { id } = useParams();
@@ -122,7 +124,7 @@ export default function NeedsPage() {
           if (error) throw error;
           setCustomerEmail(data.email);
         } catch (error) {
-          console.error('Error fetching customer email:', error);
+          logError(error, {context:'Error fetching customer email'});
           setToast({ message: 'Error fetching customer email.', type: 'error' });
         }
       };
@@ -194,7 +196,7 @@ export default function NeedsPage() {
           setToast({ message: 'Error loading need and no cached data available.', type: 'error' });
         }
       } catch (e) {
-        console.error('Failed to parse cached need:', e);
+        logError(e, {context: 'Failed to parse cached need'});
         setToast({ message: 'Error loading cached data.', type: 'error' });
       }
     }
@@ -211,7 +213,7 @@ export default function NeedsPage() {
           setToast({ message: 'Error loading messages and no cached data available.', type: 'error' });
         }
       } catch (e) {
-        console.error('Failed to parse cached messages:', e);
+        logError(e, {context: 'Failed to parse cached messages'});
         setToast({ message: 'Error loading cached messages.', type: 'error' });
       }
     }
@@ -322,7 +324,7 @@ export default function NeedsPage() {
     .eq('id', newMessage.receiverid)
     .single();
   if (recipientError) {
-    console.log(recipientError, { context: 'fetch recipient email in addMessage', recipientId: newMessage.receiverid });
+    logError(recipientError, { context: 'fetch recipient email in addMessage', recipientId: newMessage.receiverid });
     throw recipientError;
   }
 
@@ -353,14 +355,14 @@ export default function NeedsPage() {
       }),
     });
   } catch (emailError) {
-    console.log(emailError);
+    logError(emailError);
     setToast({ message: 'Message sent, but user is offline.', type: 'info' });
   }
 }
 
       mutateMessages();
     } catch (error) {
-      console.error('Error sending message or creating notification:', error);
+      logError(error, {context:'Error sending message or creating notification'});
       setMessagesList((prev) => prev.filter((m) => m.id !== tempMessageId));
       setToast({ message: 'Error sending message.', type: 'error' });
     }
@@ -391,7 +393,7 @@ export default function NeedsPage() {
       setIsConfirm(false);
       setToast({ message: 'Message deleted successfully.', type: 'success' });
     } catch (error) {
-      console.error('Error deleting message:', error);
+      logError(error, {context: 'Error deleting message'});
       mutateMessages();
       setIsLoadingDelete(false);
       setIsConfirm(false);
@@ -461,13 +463,13 @@ export default function NeedsPage() {
             }),
           });
         } catch (emailError) {
-          console.log('Failed to send email to loyalist:', emailError);
+          logError(emailError, {context: 'Failed to send email to loyalist'});
         }
       }
 
-      console.log('Notifications and emails sent for users with current user in their loyalists');
+      logError('Notifications and emails sent for users with current user in their loyalists');
     } catch (error) {
-      console.error('Error creating notifications for loyalists:', error);
+      logError(error, {context:'Error creating notifications for loyalists'});
       setToast({ message: 'Error occured.', type: 'error' });
     }
   };
@@ -546,19 +548,20 @@ export default function NeedsPage() {
             }),
           });
         } catch (emailError) {
-          console.log('Failed to send email to premium vendor:', emailError);
+          logError(emailError, {context: 'Failed to send email to premium vendor'});
         }
       }
 
-      console.log('Notifications and emails created for premium offer owners with relevant need alerts');
+      logError('Notifications and emails created for premium offer owners with relevant need alerts');
     } catch (error) {
-      console.error('Error creating notifications for premium offers:', error);
+      logError(error, {context: 'Error creating notifications for premium offers'});
       setToast({ message: 'Error creating premium notifications.', type: 'error' });
     }
   };
 
   // Save edited need (MODIFIED: Now also calls createNotificationsForPremiumOffers after loyalist notifications for 'updated' action)
   const saveEdit = async () => {
+    rateLimitThis(1, 5000, `updating this need`);
   if (!isOnline) {
     setToast({ message: 'You are offline. Changes cannot be saved.', type: 'error' });
     return;
@@ -630,13 +633,13 @@ export default function NeedsPage() {
       });
     } catch (error) {
       setToast({ message: 'A slight error occurred.', type: 'error' });
-      console.log('Failed to update user interactions.', error);
+      logError( error, {context: 'Failed to update user interactions.'});
     }
     localStorage.setItem(`need_cache_${id}`, JSON.stringify(updatedNeed));
     setIsLoading(false);
     setToast({ message: 'Need updated successfully.', type: 'success' });
   } catch (error) {
-    console.error('Error updating need:', error);
+    logError(error, {context: 'Error updating need'});
     setIsLoading(false);
     setNeed(need);
     setEditedNeed({ ...need });

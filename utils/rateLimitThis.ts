@@ -1,7 +1,6 @@
 const callRecords = new Map<string, number[]>();
 
-export function rateLimitThis(limit: number, delay: number ): boolean {
-  const key = (new Error().stack || '').split('\n')[2]?.trim() || 'default';
+export function rateLimitThis(limit: number, delay: number, key: string = 'default'): void {
   const now = Date.now();
 
   if (!callRecords.has(key)) {
@@ -15,9 +14,8 @@ export function rateLimitThis(limit: number, delay: number ): boolean {
   }
 
   if (calls.length >= limit) {
-    return false;
+    throw new Error('Rate limit exceeded. Please try again later.');
   }
 
   calls.push(now);
-  return true;
 }

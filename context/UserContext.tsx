@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { supabase } from '@/lib/supabase';
+import { logError } from '@/utils/logError';
 
 // Define User type based on Supabase users table
 export interface CurrentUser {
@@ -60,7 +61,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         setUser(JSON.parse(storedUser));
       }
     } catch (error) {
-      console.log(error, { context: 'UserContext', action: 'load_user_from_storage' });
+      logError(error, { context: 'UserContext', action: 'load_user_from_storage' })
     }
   }, []);
 
@@ -83,7 +84,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       if (error) throw error;
       setUser(null);
     } catch (error) {
-      console.log(error, { context: 'UserContext', action: 'logout' });
+      logError(error, {context: 'UserContext', action: 'logout'})
       throw error;
     }
   };
@@ -110,7 +111,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         setUser((prev) => (prev ? { ...prev, ...data } : data));
       }
     } catch (error) {
-      console.log(error, { context: 'UserContext', action: 'update_user', updates });
+      logError(error, { context: 'UserContext', action: 'update_user', updates });
       throw error;
     }
   };
@@ -155,7 +156,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       setUser((prev) => (prev ? { ...prev, ...data } : data));
     }
   } catch (error) {
-   console.log(error, { context: 'UserContext', action: 'get_user_interaction', updates });
+   logError(error, { context: 'UserContext', action: 'get_user_interaction', updates });
     throw error;
   }
 };

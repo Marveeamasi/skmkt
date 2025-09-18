@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useUser } from '@/context/UserContext';
+import { logError } from '@/utils/logError';
 
 // Define PaystackPop type
 interface PaystackPop {
@@ -44,12 +45,10 @@ const VIPPayment = () => {
     script.src = 'https://js.paystack.co/v1/inline.js';
     script.async = true;
     script.onload = () => {
-      console.log('Paystack script loaded, PaystackPop:', window.PaystackPop);
       setScriptLoaded(true);
     };
     script.onerror = () => {
-      console.error('Failed to load Paystack script');
-      alert('Failed to load payment script. Please try again later.');
+      alert('Payment not available at the moment, please try again later.');
     };
     document.body.appendChild(script);
     return () => {
@@ -66,20 +65,19 @@ const VIPPayment = () => {
       body: JSON.stringify({ ref: reference, type, userId }),
     });
     const result = await response.json();
-    console.log('Verify payment result:', result);
     if (result.status === 'success') {
       alert('VIP activated! You’ll be featured at the top.');
     } else if (result.status === 'pending') {
       alert('Payment initiated successfully! For bank transfers, confirmation may take a few minutes to 24 hours. Check back soon or contact support if delayed.');
     } else if (result.error) {
       alert(`Payment verification failed: ${result.error}`);
-      console.error('Verification error:', result.error);
+      logError(result.error, {context:'Verification error: Payment verification failed'});
     } else {
       alert('Payment status unclear. Please check your email or contact support.');
     }
   } catch (error) {
     alert('Error verifying payment. Please contact support.');
-    console.error('Verification error:', error);
+    logError(error, {context:'Verification error: Error verifying payment. Please contact support.'});
   }
   setLoading(false);
 };
@@ -90,12 +88,11 @@ const VIPPayment = () => {
       return;
     }
     if (!scriptLoaded) {
-      alert('Payment script not loaded yet. Please try again.');
+      alert('Payment system is unavailable. Please try again later.');
       return;
     }
     if (!window.PaystackPop) {
-      console.error('PaystackPop is undefined');
-      alert('Paystack payment system is unavailable. Please try again later.');
+      alert('Payment system is unavailable. Please try again later.');
       return;
     }
 
@@ -108,12 +105,10 @@ const VIPPayment = () => {
       metadata: { user_id: user.id, sub_type: selectedType },
       channels: isNigeria ? ['card', 'bank', 'bank_transfer'] : ['card'],
       callback: (response: { reference: string; status: string }) => {
-  console.log('Paystack callback response:', response);
   // Always verify, regardless of callback status
   verifyPayment(response.reference, selectedType, user.id);
 },
       onClose: () => {
-        console.log('Paystack payment closed');
         alert('Payment cancelled.');
         setLoading(false);
       },
@@ -121,7 +116,7 @@ const VIPPayment = () => {
     try {
       payment.openIframe();
     } catch (error) {
-      console.error('Error opening Paystack iframe:', error);
+      logError(error, {context:'Error opening Paystack iframe'});
       alert('Failed to initiate payment. Please try again.');
       setLoading(false);
     }

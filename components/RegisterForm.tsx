@@ -11,6 +11,8 @@ import { KnownError, MessageType } from '@/types';
 import Dropdown from '@/components/DropDown';
 import { RxEyeOpen } from 'react-icons/rx';
 import { LuEyeClosed } from 'react-icons/lu';
+import { rateLimitThis } from '@/utils/rateLimitThis';
+import { logError } from '@/utils/logError';
 
 interface Message {
   type: 'success' | 'error' | 'warning' | 'info';
@@ -312,6 +314,7 @@ export default function RegisterForm() {
 
   // Handle registration
   const handleRegister = async (e: React.FormEvent<HTMLFormElement>) => {
+    rateLimitThis(1, 5000, `registering user`);
     e.preventDefault();
     setIsLoading(true);
     setMessage(null);
@@ -381,7 +384,7 @@ Welcome aboard — people are already looking. Let’s get your first listing li
       });
 
       if (notificationError) {
-        console.log(notificationError, { context: 'RegisterForm', action: 'insert_notification' });
+        logError(notificationError, { context: 'RegisterForm', action: 'insert_notification' });
       }
 
       setCurrentStep('A moment...');
@@ -433,7 +436,7 @@ Welcome to SkwerMkt! Your OTP for verifying your email is ${otp}. Please visit $
       });
 
       if (!emailResponse.ok) {
-        console.log(new Error('Failed to send email'), { context: 'RegisterForm', action: 'send_email' });
+        logError(new Error('Failed to send email'), { context: 'RegisterForm', action: 'send_email' });
       }
 
       setCurrentStep('Redirecting...');
@@ -447,7 +450,7 @@ Welcome to SkwerMkt! Your OTP for verifying your email is ${otp}. Please visit $
         router.push('/login');
       }, 5000);
     } catch (error: unknown) {
-      console.log(error, { context: 'RegisterForm', email, country });
+      logError(error, { context: 'RegisterForm', email, country });
       const allowedTypes: MessageType[] = ['success', 'error', 'warning'];
       if (typeof error === 'object' && error !== null && ('type' in error || 'message' in error)) {
         const type: MessageType = allowedTypes.includes((error as KnownError).type as MessageType)
@@ -615,7 +618,7 @@ Welcome to SkwerMkt! Your OTP for verifying your email is ${otp}. Please visit $
                   : 'bg-[var(--accent)36] text-[var(--accent)]'
                   }`}
               >
-                <p className="text-sm">{message.message}</p>
+                <p className="text-sm">{message.type === 'warning'? '' : message.message}</p>
               </div>
             )}
           </motion.div>

@@ -22,6 +22,7 @@ import { NotificationIcon } from '@/components/NotificationIcon';
 import { getSuggestions } from '@/utils/getSuggestions';
 import { useDebounce } from '@/utils/useDebounce';
 import { rateLimitThis } from '@/utils/rateLimitThis';
+import { logError } from '@/utils/logError';
 
 export default function CustomerNeedsPage() {
   const router = useRouter();
@@ -134,7 +135,7 @@ export default function CustomerNeedsPage() {
           setToast({ message: 'Error loading needs and no cached data available.', type: 'error' });
         }
       } catch (e) {
-        console.error('Failed to parse cached needs:', e);
+        logError(e, {context:'Failed to parse cached needs'});
         setToast({ message: 'Error loading cached data.', type: 'error' });
       }
     }
@@ -249,13 +250,13 @@ export default function CustomerNeedsPage() {
             }),
           });
         } catch (emailError) {
-          console.log('Failed to send email to loyalist:', emailError);
+          logError(emailError, {context: 'Failed to send email to loyalist'});
         }
       }
 
-      console.log('Notifications and emails sent for users with current user in their loyalists');
+      logError('Notifications and emails sent for users with current user in their loyalists');
     } catch (error) {
-      console.error('Error creating notifications for loyalists:', error);
+      logError(error, {context:'Error creating notifications for loyalists'});
       setToast({ message: 'Error creating notifications for loyalists.', type: 'error' });
     }
   };
@@ -342,19 +343,19 @@ export default function CustomerNeedsPage() {
             }),
           });
         } catch (emailError) {
-          console.log('Failed to send email to premium vendor:', emailError);
+          logError(emailError, {context: 'Failed to send email to premium vendor'});
         }
       }
 
-      console.log('Notifications and emails created for premium offer owners with relevant need alerts');
+      logError('Notifications and emails created for premium offer owners with relevant need alerts');
     } catch (error) {
-      console.error('Error creating notifications for premium offers:', error);
+      logError(error, {context:'Error creating notifications for premium offers'});
       setToast({ message: 'Error creating premium notifications.', type: 'error' });
     }
   };
 
   const handleSubmitNeed = async (): Promise<void> => {
-    rateLimitThis(1, 10000);
+    rateLimitThis(1, 5000, `Submitting new need`);
     if (!user) {
       router.push('/login?customer');
       return;
@@ -391,7 +392,7 @@ export default function CustomerNeedsPage() {
       .single();
     if (error) {
       setIsLoadingSubmit(false);
-      console.error('Error inserting need:', error);
+      logError(error, {context: 'Error inserting need'});
       setToast({ message: 'Error occurred while saving need, please try again.', type: 'error' });
       return;
     }
@@ -414,7 +415,7 @@ export default function CustomerNeedsPage() {
         await getUserInteraction({ recentPrice: newNeed.price, recentCurrency: newNeed.currency?? 'NGN', recentCategory: newNeed.category, recentLocation: newNeed.location, recentTags: newNeed.tags || [] });
       } catch (error) {
          setToast({ message: 'A slight error occured.', type: 'error' });
-      console.log('Failed to update user interactions.', error);
+      logError(error, {context: 'Failed to update user interactions.'});
       }
       setIsLoadingSubmit(false);
     setNewNeed({ customerid: user!.id, tags: [] });
@@ -439,7 +440,7 @@ export default function CustomerNeedsPage() {
     setIsLoadingDelete(true);
     const { error: deleteError } = await supabase.from('needs').delete().eq('id', needId);
     if (deleteError) {
-      console.error('Error deleting need:', deleteError);
+      logError(deleteError, {context: 'Error deleting need'});
       setToast({ message: 'Error occurred while deleting need, please try again.', type: 'error' });
       setIsLoadingDelete(false);
       setIsConfirm(false);
@@ -481,7 +482,7 @@ export default function CustomerNeedsPage() {
               setPreviousSuggestion(suggestion);
             }
           } catch (error) {
-            console.error('Failed to load category suggestions:', error);
+            logError(error, {context:'Failed to load category suggestions'});
           }
         }
         if (currency !== null && isMounted) {
@@ -548,7 +549,7 @@ export default function CustomerNeedsPage() {
   
           if (suggestion) setPreviousSuggestion(suggestion);
         } catch (error) {
-          console.error('Failed to load tag suggestions:', error);
+          logError(error, {context: 'Failed to load tag suggestions'});
           setNewNeed((prev) => (prev ? { ...prev, tags } : prev));
         }
       },

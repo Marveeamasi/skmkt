@@ -11,6 +11,8 @@ import { KnownError, MessageType } from '@/types';
 import { useUser } from '@/context/UserContext';
 import { LuEyeClosed } from "react-icons/lu";
 import { RxEyeOpen } from "react-icons/rx";
+import { rateLimitThis } from '@/utils/rateLimitThis';
+import { logError } from '@/utils/logError';
 
 interface Message {
   type: 'success' | 'error' | 'warning' | 'info';
@@ -131,6 +133,7 @@ export default function LoginForm() {
 
   // Handle login
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
+    rateLimitThis(1, 5000, `Logging in user`);
     e.preventDefault();
     setIsLoading(true);
     setMessage(null);
@@ -202,7 +205,7 @@ export default function LoginForm() {
         }
       }, 2000);
     } catch (error: unknown) {
-      console.log(error, { context: 'LoginForm', email });
+      logError(error, { context: 'LoginForm', email });
       const allowedTypes: MessageType[] = ['success', 'error', 'warning'];
       if (typeof error === 'object' && error !== null && ('type' in error || 'message' in error)) {
         const type: MessageType = allowedTypes.includes((error as KnownError).type as MessageType)

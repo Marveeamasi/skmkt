@@ -3,6 +3,7 @@
 import { useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { MdOutlineScubaDiving } from 'react-icons/md';
+import { logError } from '@/utils/logError';
 
 // Define TypeScript interface for props
 interface ErrorProps {
@@ -44,7 +45,7 @@ export default function Error({ error, reset }: ErrorProps) {
   }, []);
 
   useEffect(()=> {
-    console.error(error);
+    logError(error, {context: 'from error boundary'})
   }, [error]);
 
   return (

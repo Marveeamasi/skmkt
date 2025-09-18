@@ -8,6 +8,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { z } from 'zod';
 import { supabase } from '@/lib/supabase';
 import { KnownError, MessageType } from '@/types';
+import { rateLimitThis } from '@/utils/rateLimitThis';
+import { logError } from '@/utils/logError';
 
 interface Message {
   type: 'success' | 'error' | 'warning' | 'info';
@@ -110,6 +112,7 @@ export default function VerifyEmailForm() {
 
   // Handle OTP verification
   const handleVerifyEmail = async (e: React.FormEvent<HTMLFormElement>) => {
+    rateLimitThis(1, 5000, `verify email`);
     e.preventDefault();
     setIsLoading(true);
     setMessage(null);
@@ -160,7 +163,7 @@ export default function VerifyEmailForm() {
         router.push(`/login?to=${encodeURIComponent(email)}`);
       }, 2000);
     } catch (error: unknown) {
-      console.log(error, { context: 'VerifyEmailForm', email, otp });
+      logError(error, { context: 'VerifyEmailForm', email, otp });
       const allowedTypes: MessageType[] = ['success', 'error', 'warning'];
       if (typeof error === 'object' && error !== null && ('type' in error || 'message' in error)) {
         const type: MessageType = allowedTypes.includes((error as KnownError).type as MessageType)

@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { withRetry } from '../utils/retry';
 import { RateLimiter } from '../utils/rateLimiter';
 import { RealtimePostgresChangesPayload } from '@supabase/supabase-js';
+import { logError } from '@/utils/logError';
 
 const rateLimiter = new RateLimiter(100, 60 * 1000);
 
@@ -19,7 +20,7 @@ const fetcher = async <T>(query: () => Promise<T>, key: string): Promise<T> => {
   try {
     return await withRetry(query);
   } catch (error) {
-    console.log(error, { context: `Fetcher: ${key}` });
+    logError(error, { context: `Fetcher: ${key}`})
     throw error;
   }
 };

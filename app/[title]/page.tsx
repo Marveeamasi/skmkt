@@ -817,7 +817,7 @@ try {
 
   // Save new offer
   const saveNewOffer = async () => {
-    rateLimitThis(1, 10000);
+    rateLimitThis(1, 5000, `Saving new offer`);
     if (!newOffer || !vendor) return;
 
     if (
@@ -1165,7 +1165,7 @@ try {
 
   // Save user updates
   const handleSave = async () => {
-    rateLimitThis(1,10000);
+rateLimitThis(1, 5000, `Updating brand page`);
     try {
       setIsLoadingSave(true);
       if (!vendor?.title || vendor.title.trim() === '') {

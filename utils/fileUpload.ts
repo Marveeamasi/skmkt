@@ -5,6 +5,7 @@ import { MediaSchema } from '../types';
 import sharp from 'sharp';
 import { v2 as cloudinary } from 'cloudinary';
 import { Readable } from 'stream';
+import { logError } from './logError';
 
 // Configure Cloudinary (server-side only)
 const USE_CLOUDINARY = process.env.USE_CLOUDINARY === 'true';
@@ -60,18 +61,14 @@ export async function uploadMedia(file: File): Promise<string> {
         MediaSchema.parse({ type: isImage ? 'image' : 'video', url: publicUrl });
         return publicUrl;
       } catch (cError) {
-        console.warn('Cloudinary upload failed, falling back to Supabase', {
-          context: 'uploadMedia',
-          error: cError,
-          fileName: file.name,
-        });
+        logError(cError, { context: 'uploadMedia: Cloudinary upload failed, falling back to Supabase', filename: file.name });
       }
     }
 
     // Fallback to Supabase upload
     return await uploadToSupabase(fileToUpload, fileName, mimeType, isImage);
   } catch (error) {
-    console.error('Upload failed', { context: 'uploadMedia', fileName: file.name, error });
+    logError(error, { context: 'uploadMedia: Upload failed for both', filename: file.name });
     throw new Error(`Failed to upload ${file.type.split('/')[0]}`);
   }
 }
@@ -95,7 +92,7 @@ async function uploadToSupabase(fileToUpload: File | Blob, fileName: string, mim
     MediaSchema.parse({ type: isImage ? 'image' : 'video', url: data.publicUrl });
     return data.publicUrl;
   } catch (error) {
-    console.error('Supabase upload failed', { context: 'uploadToSupabase', fileName, error });
+    logError(error, {context: 'uploadToSupabase: Supabase upload failed', fileName})
     throw error;
   }
 }
@@ -150,11 +147,7 @@ async function compressImageToWebP(file: File): Promise<Blob> {
     return new Blob([new Uint8Array(compressedBuffer)], { type: 'image/webp' });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    console.error('Image compression failed', {
-      context: 'compressImageToWebP',
-      fileName: file.name,
-      error,
-    });
+    logError(error, {context: 'compressImageToWebP: Image compression failed', filename: file.name})
     throw new Error(`Image compression failed: ${errorMessage}`);
   }
 }
@@ -175,13 +168,8 @@ export async function removeMediaFromStorage(url: string): Promise<void> {
           });
           return;
         }
-        console.log("Delete attempt", { url, match });
       } catch (cError) {
-        console.warn('Cloudinary deletion failed, attempting Supabase', {
-          context: 'removeMedia',
-          url,
-          error: cError,
-        });
+        logError(cError, {context: 'removeMedia: Cloudinary deletion failed, attempting Supabase', url})
         cloudinaryAttempted = true;
       }
     }
@@ -196,7 +184,7 @@ export async function removeMediaFromStorage(url: string): Promise<void> {
         return; // Success
       }
     } catch (sError) {
-      console.warn('Supabase deletion failed', { context: 'removeMedia', url, error: sError });
+       logError(sError, {context: 'removeMedia: Supabase deletion failed', url})
       supabaseAttempted = true;
     }
 
@@ -212,11 +200,7 @@ export async function removeMediaFromStorage(url: string): Promise<void> {
           return; // Success
         }
       } catch (cError) {
-        console.warn('Cloudinary fallback deletion failed', {
-          context: 'removeMedia',
-          url,
-          error: cError,
-        });
+        logError(cError, {context: 'removeMedia: Cloudinary fallback deletion failed', url})
       }
     }
 
@@ -231,17 +215,13 @@ export async function removeMediaFromStorage(url: string): Promise<void> {
           return; // Success
         }
       } catch (sError) {
-        console.warn('Supabase fallback deletion failed', {
-          context: 'removeMedia',
-          url,
-          error: sError,
-        });
+        logError(sError, {context:'removeMedia: Supabase fallback deletion failed', url})
       }
     }
 
     throw new Error('Media not found in Cloudinary or Supabase');
   } catch (error) {
-    console.error('Failed to remove media', { context: 'removeMedia', url, error });
+    logError(error, {context:'removeMedia: Failed to remove media', url})
     throw new Error('Failed to remove media from storage');
   }
 }

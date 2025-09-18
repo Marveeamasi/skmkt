@@ -20,6 +20,7 @@ import { emailToName, truncateText } from '@/utils/charFormatter';
 import ReturnableComponent from '@/components/ReturnableComponent';
 import { useUserPresence } from '@/hooks/useUserPresence';
 import { formattedText } from '@/utils/formattedText';
+import { logError } from '@/utils/logError';
 
 export default function NotificationPage() {
   const router = useRouter();
@@ -35,7 +36,7 @@ export default function NotificationPage() {
   const [isConfirm, setIsConfirm] = useState<boolean>(false);
   const [clickedMessageId, setClickedMessageId] = useState<string | null>(null);
   const [userEmails, setUserEmails] = useState<{ [key: string]: string }>({});
-  const [notificationToDelete, setNotificationToDelete] = useState<string[] | null>(null); // Changed to string[] for thread IDs
+  const [notificationToDelete, setNotificationToDelete] = useState<string[] | null>(null);
   const [isLoadingDelete, setIsLoadingDelete] = useState<boolean>(false);
   const prevNetworkStatus = useRef<'online' | 'poor' | 'offline'>(
     navigator.onLine ? 'online' : 'offline'
@@ -68,8 +69,10 @@ export default function NotificationPage() {
       // Welcome notifications are not threaded
       return [...acc, { notifications: [notification], key: notification.id }];
     }
-    const key = notification.type === 'others' || notification.type === 'chat message'
-      ? `${notification.type}-${notification.senderid}-${notification.itemid}`
+    // Treat any type other than 'welcome' or 'chat message' as 'others'
+    const effectiveType = notification.type === 'chat message' ? 'chat message' : 'others';
+    const key = effectiveType === 'others' || effectiveType === 'chat message'
+      ? `${effectiveType}-${notification.senderid}-${notification.itemid}`
       : notification.id;
     const existingThread = acc.find(thread => thread.key === key);
     if (existingThread) {
@@ -174,7 +177,7 @@ export default function NotificationPage() {
           setToast({ message: 'Error loading notifications and no cached data available.', type: 'error' });
         }
       } catch (e) {
-        console.error('Failed to parse cached notifications:', e);
+        logError(e, {context: 'Failed to parse cached notifications:'});
         setToast({ message: 'Error loading cached notifications.', type: 'error' });
       }
     }
@@ -192,7 +195,7 @@ export default function NotificationPage() {
           setToast({ message: 'Error loading messages and no cached data available.', type: 'error' });
         }
       } catch (e) {
-        console.error('Failed to parse cached messages:', e);
+        logError(e, {context: 'Failed to parse cached messages:'});
         setToast({ message: 'Error loading cached messages.', type: 'error' });
       }
     }
@@ -227,7 +230,7 @@ export default function NotificationPage() {
           setItemDetails(null);
         }
       } catch (error) {
-        console.error('Error fetching item details:', error);
+        logError(error, {context: 'Error fetching item details:'});
         setToast({ message: 'Error fetching item details.', type: 'error' });
       }
     };
@@ -256,7 +259,7 @@ export default function NotificationPage() {
             setUserEmails((prev) => ({ ...prev, [String(selectedNotification.senderid)]: data.email }));
           }
         } catch (error) {
-          console.error('Error fetching sender email:', error);
+          logError(error, {context: 'Error fetching sender email'});
           setToast({ message: 'Error fetching sender email.', type: 'error' });
         }
       }
@@ -280,7 +283,7 @@ export default function NotificationPage() {
       if (!user) {
         router.push('/login?notifications');
       }
-    }, 500); // Small delay to allow user context to load
+    }, 500);
     return () => clearTimeout(timer);
   }, [user, router]);
 
@@ -296,7 +299,7 @@ export default function NotificationPage() {
           if (error) throw error;
           mutateNotifications();
         } catch (error) {
-          console.error('Error updating read status:', error);
+          logError(error, {context: 'Error updating read status'});
           setToast({ message: 'Error updating notification read status.', type: 'error' });
         }
       };
@@ -337,7 +340,7 @@ export default function NotificationPage() {
       }
       setToast({ message: 'Notification thread deleted successfully.', type: 'success' });
     } catch (error) {
-      console.error('Error deleting notification thread:', error);
+      logError(error, {context: 'Error deleting notification thread'});
       setToast({ message: 'Error deleting notification thread.', type: 'error' });
     } finally {
       setIsLoadingDelete(false);
@@ -407,15 +410,15 @@ export default function NotificationPage() {
         .from('notifications')
         .insert([notification]);
       if (notificationError) throw notificationError;
-       // Send email to offline recipient
-      if (isRecipientOnline === false) { // Conservative approach; use `isRecipientOnline === false || isRecipientOnline === null` for inclusive
+
+      if (isRecipientOnline === false) {
         const { data: recipientData, error: recipientError } = await supabase
           .from('users')
           .select('email')
           .eq('id', newMessage.receiverid)
           .single();
         if (recipientError) {
-          console.error('Error fetching recipient email:', recipientError);
+          logError(recipientError, {context: 'Error fetching recipient email'});
           setToast({ message: 'Message sent, but failed to fetch recipient email.', type: 'info' });
           throw recipientError;
         }
@@ -449,18 +452,18 @@ export default function NotificationPage() {
           });
 
           if (!response.ok) {
-            console.error('Failed to send email:', response.statusText);
+            logError(response.statusText, {context: 'Failed to send email'});
             setToast({ message: 'Message sent, but user is offline.', type: 'info' });
           }
         } catch (emailError) {
-          console.error('Error sending email:', emailError);
+          logError(emailError, {context: 'Error sending email'});
           setToast({ message: 'Message sent, but user is offline.', type: 'info' });
         }
       }
 
       mutateMessages();
     } catch (error) {
-      console.error('Error sending message or creating notification:', error);
+      logError(error, {context: 'Error sending message or creating notification'});
       setMessagesList((prev) => prev.filter((m) => m.id !== tempMessageId));
       setToast({ message: 'Error sending message.', type: 'error' });
     }
@@ -489,7 +492,7 @@ export default function NotificationPage() {
       mutateMessages();
       setToast({ message: 'Message deleted successfully.', type: 'success' });
     } catch (error) {
-      console.error('Error deleting message:', error);
+      logError(error, {context: 'Error deleting message'});
       mutateMessages();
       setToast({ message: 'Error deleting message.', type: 'error' });
     } finally {
@@ -510,14 +513,15 @@ export default function NotificationPage() {
       <ToastNote toast={toast} setToast={setToast} />
       <div className='flex items-center justify-center max-w-7xl mx-auto px-5 max-sm:px-0 py-2'>
         <div className='flex items-center justify-between rounded-4xl w-full px-3 py-2 gap-5 bg-[var(--secondary)]'>
-          <span className='dirt flex items-center gap-2 text-[var(--black)]'>SkwerMkt{isPoorNetwork && <span className='text-[10px] poppins text-[var(--accent)]'>(2G)</span>} </span>                    <span className='flex items-center gap-2 md:gap-5'>
+          <span className='dirt flex items-center gap-2 text-[var(--black)]'>SkwerMkt{isPoorNetwork && <span className='text-[10px] poppins text-[var(--accent)]'>(2G)</span>} </span>
+          <span className='flex items-center gap-2 md:gap-5'>
             <p className='text-sm font-light flex items-center gap-1 text-[var(--dark)]'>{user?.email && <FaRegUserCircle className='text-lg text-[var(--primary)]' />} {truncateText(emailToName(user?.email ?? ''), 8)}</p>
             <LogoutBtn setToast={setToast} redirect={"notifications"} />
           </span>
         </div>
       </div>
       {/* Sticky Header */}
-      <div className="max-w-7xl mx-auto px-5 pt-10 pb-5  sticky top-0 z-10 bg-[var(--white)] text-lg flex items-center justify-between flex-wrap gap-2">
+      <div className="max-w-7xl mx-auto px-5 pt-10 pb-5 sticky top-0 z-10 bg-[var(--white)] text-lg flex items-center justify-between flex-wrap gap-2">
         <button
           onClick={() => router.back()}
           className="flex items-center gap-2 text-sm text-[var(--black)] hover:text-[var(--primary)] transition-colors"
@@ -541,7 +545,7 @@ export default function NotificationPage() {
           </h2>
           <ul className="list-none p-4 px-0 max-sm:max-h-[500px] max-h-[700px] w-full overflow-y-auto">
             {threadedNotifications.map((thread) => {
-              const latestNotification = thread.notifications[0]; // Latest notification (sorted by createdat)
+              const latestNotification = thread.notifications[0];
               const isThreadUnread = thread.notifications.some(n => !n.isread);
               return (
                 <li
@@ -628,7 +632,7 @@ export default function NotificationPage() {
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   deleteMessage(message.id);
-                                  setClickedMessageId(null); // optional: close after delete
+                                  setClickedMessageId(null);
                                 }}
                                 className="text-[10px] text-[var(--white)] bg-[var(--light)] hover:bg-[var(--accent)] px-2 py-1 rounded-full transition-colors"
                                 aria-label="Delete message"
@@ -675,11 +679,10 @@ export default function NotificationPage() {
                 <div className="bg-[var(--light)] p-4 rounded-lg">
                   <p className="text-sm font-medium text-[var(--black)]">
                     <span className="font-semibold">From: </span>
-                    {selectedNotification.type === 'welcome' || selectedNotification.type === 'others' ? 'skwermkt' : userEmails[String(selectedNotification.senderid)]}
+                    {selectedNotification.type === 'welcome' ? 'skwermkt' : userEmails[String(selectedNotification.senderid)]}
                   </p>
                   <div className="text-sm mt-2">
-                    {selectedNotification.type === 'others' ? (
-                      // href should be href={`/offer/${the-offer-id}`} or href={`/need/${the-need-id}`} depending where the notification was craeted from
+                    {selectedNotification.type !== 'welcome' && selectedNotification.type !== 'chat message' ? (
                       <Link
                         href={
                           selectedNotification.itemtype === 'offer'
@@ -691,7 +694,7 @@ export default function NotificationPage() {
                         {selectedNotification.message}
                       </Link>
                     ) : (
-                     formattedText(selectedNotification.message)
+                      formattedText(selectedNotification.message)
                     )}
                   </div>
                   <p className="text-xs text-[var(--secondary)] mt-2">

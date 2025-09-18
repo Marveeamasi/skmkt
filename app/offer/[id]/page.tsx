@@ -24,6 +24,8 @@ import { processVideo } from '@/utils/videoUtils';
 import { useUserPresence } from '@/hooks/useUserPresence';
 import Link from 'next/link';
 import PremiumOfferBtn from '@/components/PremiumOfferBtn';
+import { rateLimitThis } from '@/utils/rateLimitThis';
+import { logError } from '@/utils/logError';
 
 const getOnlineUsers = async (): Promise<Set<string>> => {
   return new Promise((resolve, reject) => {
@@ -175,7 +177,7 @@ export default function OfferPage() {
           if (error) throw error;
           setVendorTitle(data.title);
         } catch (error) {
-          console.error('Error fetching vendor title:', error);
+          logError(error, {context: 'Error fetching vendor title:'});
           setToast({ message: 'Error fetching title.', type: 'error' });
         }
       };
@@ -247,7 +249,7 @@ export default function OfferPage() {
           setToast({ message: 'Error loading offer and no cached data available.', type: 'error' });
         }
       } catch (e) {
-        console.error('Failed to parse cached offer:', e);
+        logError(e, {context:'Failed to parse cached offer:'});
         setToast({ message: 'Error loading cached data.', type: 'error' });
       }
     }
@@ -264,7 +266,7 @@ export default function OfferPage() {
           setToast({ message: 'Error loading comments and no cached data available.', type: 'error' });
         }
       } catch (e) {
-        console.error('Failed to parse cached comments:', e);
+        logError(e, {context: 'Failed to parse cached comments:'});
         setToast({ message: 'Error loading cached comments.', type: 'error' });
       }
     }
@@ -281,7 +283,7 @@ export default function OfferPage() {
           setToast({ message: 'Error loading messages and no cached data available.', type: 'error' });
         }
       } catch (e) {
-        console.error('Failed to parse cached messages:', e);
+        logError(e, {context:'Failed to parse cached messages'});
         setToast({ message: 'Error loading cached messages.', type: 'error' });
       }
     }
@@ -322,7 +324,7 @@ export default function OfferPage() {
 
           setUserEmails(emailMap);
         } catch (error) {
-          console.error('Error fetching comment user emails:', error);
+          logError(error, {context: 'Error fetching comment user emails'});
           setToast({ message: 'Error occured while getting comments.', type: 'error' });
         }
       };
@@ -367,6 +369,7 @@ export default function OfferPage() {
 
   // Handle approval
   const handleApproval = async () => {
+    rateLimitThis(1, 3000, `approving offer`)
     if (!isOnline) {
       setToast({ message: 'You are offline. Approvals cannot be updated.', type: 'error' });
       return;
@@ -396,11 +399,11 @@ export default function OfferPage() {
       if (error) throw error;
       if (audioApproveRef.current && !hasApproved) {
         audioApproveRef.current.currentTime = 0;
-        audioApproveRef.current.play().catch((e) => console.log('Sound play error:', e));
+        audioApproveRef.current.play().catch((e) => logError(e, {context:'Sound play error'}));
       }
       setToast({ message: hasApproved ? 'Approval removed.' : 'Offer approved.', type: 'success' });
     } catch (error) {
-      console.error('Error updating approvals:', error);
+      logError(error, {context: 'Error updating approvals'});
       setOffer((prev) => (prev ? { ...prev, approvals: offer.approvals, disapprovals: offer.disapprovals } : prev));
       setToast({ message: 'Error updating approval.', type: 'error' });
     }
@@ -408,6 +411,7 @@ export default function OfferPage() {
 
   // Handle disapproval
   const handleDisapproval = async () => {
+    rateLimitThis(1, 3000, `disapproving offer`)
     if (!isOnline) {
       setToast({ message: 'You are offline. Disapprovals cannot be updated.', type: 'error' });
       return;
@@ -437,11 +441,11 @@ export default function OfferPage() {
       if (error) throw error;
       if (audioDisapproveRef.current && !hasDisapproved) {
         audioDisapproveRef.current.currentTime = 0;
-        audioDisapproveRef.current.play().catch((e) => console.log('Sound play error:', e));
+        audioDisapproveRef.current.play().catch((e) => logError(e, {context: 'Sound play error:'}));
       }
       setToast({ message: hasDisapproved ? 'Disapproval removed.' : 'Offer disapproved.', type: 'success' });
     } catch (error) {
-      console.error('Error updating disapprovals:', error);
+      logError(error, {context: 'Error updating disapprovals'});
       setOffer((prev) => (prev ? { ...prev, disapprovals: offer.disapprovals, approvals: offer.approvals } : prev));
       setToast({ message: 'Error updating disapproval.', type: 'error' });
     }
@@ -496,7 +500,7 @@ export default function OfferPage() {
       mutateComments();
       setToast({ message: 'Comment added successfully.', type: 'success' });
     } catch (error) {
-      console.error('Error adding comment:', error);
+      logError(error, {context: 'Error adding comment'});
       setCommentsList((prev) => prev.filter((c) => c.id !== tempCommentId));
       setOffer((prev) => (prev ? { ...prev, commentlength: offer.commentlength } : prev));
       setToast({ message: 'Error adding comment.', type: 'error' });
@@ -505,7 +509,6 @@ export default function OfferPage() {
 
   // Delete comment
   const deleteComment = async (commentId: string) => {
-    console.log(commentId)
     if (!isOnline) {
       setToast({ message: 'You are offline. Comments cannot be deleted.', type: 'error' });
       return;
@@ -538,7 +541,7 @@ export default function OfferPage() {
       mutateComments();
       setToast({ message: 'Comment deleted successfully.', type: 'success' });
     } catch (error) {
-      console.error('Error deleting comment:', error);
+      logError(error, {context: 'Error deleting comment'});
       setCommentsList((prev) => [...prev, commentsList.find((c) => c.id === commentId)!]);
       setOffer((prev) => (prev ? { ...prev, commentlength: prev.commentlength } : prev));
       setToast({ message: 'Error deleting comment.', type: 'error' });
@@ -648,14 +651,14 @@ export default function OfferPage() {
             }),
           });
         } catch (emailError) {
-          console.log(emailError);
+          logError(emailError, {context: `add message`});
           setToast({ message: 'Message sent, but user is offline.', type: 'info' });
         }
       }
 
       mutateMessages();
     } catch (error) {
-      console.error('Error sending message or creating notification:', error);
+      logError(error, {context: 'Error sending message or creating notification'});
       setMessagesList((prev) => prev.filter((m) => m.id !== tempMessageId));
       setToast({ message: 'Error sending message.', type: 'error' });
     }
@@ -688,7 +691,7 @@ export default function OfferPage() {
       mutateMessages();
       setToast({ message: 'Message deleted successfully.', type: 'success' });
     } catch (error) {
-      console.error('Error deleting message:', error);
+      logError(error, {context: 'Error deleting message'});
       setMessagesList((prev) => [...prev, messagesList.find((m) => m.id === messageId)!]);
       setToast({ message: 'Error deleting message.', type: 'error' });
     } finally {
@@ -746,7 +749,7 @@ export default function OfferPage() {
 try {
   onlineUsers = await getOnlineUsers();
 } catch (error) {
-  console.error('Error fetching presence:', error);
+  logError(error, {context: 'Error fetching presence'});
   onlineUsers = new Set(); // Fallback: assume all offline (or skip emails if preferred)
 }
 
@@ -777,7 +780,7 @@ for (const userId of targetUsers) {
       .eq('id', userId)
       .single();
     if (recipientError) {
-      console.error(`Error fetching email for user ${userId}:`, recipientError);
+      logError(recipientError, {context: `Error fetching email for user ${userId}`});
       continue;
     }
 
@@ -807,21 +810,21 @@ for (const userId of targetUsers) {
         }),
       });
     } catch (emailError) {
-      console.error(`Error sending email to ${recipientData.email}:`, emailError);
+      logError(emailError, {context: `Error sending email to ${recipientData.email}`});
       setToast({ message: `Notification sent, but email to ${emailToName(recipientData.email)} failed.`, type: 'info' });
     }
   }
 }
 
-      console.log('Notifications created for target users');
     } catch (error) {
-      console.error('Error creating notifications:', error);
+      logError(error, {context:'Error creating notifications'});
       setToast({ message: 'Error creating notifications.', type: 'error' });
     }
   };
 
 // Modified saveEdit function
 const saveEdit = async () => {
+  rateLimitThis(1, 5000, `updating this offer`)
   if (!isOnline) {
     setToast({ message: 'You are offline. Changes cannot be saved.', type: 'error' });
     return;
@@ -878,10 +881,10 @@ const saveEdit = async () => {
             });
             const data = await response.json();
             if (!response.ok) {
-              console.error('Error removing old media:', data.error || 'Failed to delete media');
+              logError(data.error || 'Failed to delete media',  {context: 'save edit'});
             }
           } catch (error) {
-            console.error('Error removing old media:', error);
+            logError(error || 'Error removing old media',  {context: 'save edit'});
           }
         }
 
@@ -899,7 +902,7 @@ const saveEdit = async () => {
           }
           return { type: media.type, url: data.url };
         } catch (error) {
-          console.error('Media upload error:', error);
+          logError(error, {context: 'Media upload error'});
           setToast({ message: `Failed to upload media: ${(error as Error).message}`, type: 'error' });
           throw error;
         }
@@ -953,12 +956,12 @@ const saveEdit = async () => {
       });
     } catch (error) {
       setToast({ message: 'A slight error occurred.', type: 'error' });
-      console.log('Failed to update user interactions.', error);
+      logError(error, {context: 'Failed to update user interactions.'});
     }
     localStorage.setItem(`offer_cache_${id}`, JSON.stringify(updatedOffer));
     setToast({ message: 'Offer updated successfully.', type: 'success' });
   } catch (error) {
-    console.error('Error updating offer:', error);
+    logError(error, {context: 'Error updating offer:'});
     setOffer(offer);
     setEditedOffer({ ...offer });
     setToast({ message: 'Error updating offer.', type: 'error' });
@@ -991,11 +994,11 @@ const saveEdit = async () => {
             });
             const data = await response.json();
             if (!response.ok) {
-              console.error('Error removing old media:', data.error || 'Failed to delete media');
+              logError(data.error || 'Failed to delete media', {context: 'Error removing old media:'});
               // Continue even if deletion fails to avoid blocking the update
             }
           } catch (error) {
-            console.error('Error removing old media:', error);
+            logError(error, {context: 'Error removing old media:'});
             // Continue even if deletion fails to avoid blocking the update
           }
     }

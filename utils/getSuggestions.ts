@@ -22,7 +22,6 @@ const loadSuggestions = async (context: 'offer' | 'need'): Promise<SuggestionsDa
   try {
     const response = await fetch(`/${context}_suggestions.json`);
     if (!response.ok) {
-      console.error(`Failed to load ${context}_suggestions.json: ${response.statusText}`);
       return null;
     }
 
@@ -30,7 +29,6 @@ const loadSuggestions = async (context: 'offer' | 'need'): Promise<SuggestionsDa
     suggestionsCache.set(context, data as SuggestionsData);
     return suggestionsCache.get(context)!;
   } catch (error) {
-    console.error(`Error loading ${context}_suggestions.json:`, error);
     return null; 
   }
 };

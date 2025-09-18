@@ -27,6 +27,8 @@ import { FaRegUserCircle } from 'react-icons/fa';
 import { IoIosPricetag } from 'react-icons/io';
 import { TbArrowBadgeLeft, TbArrowBadgeRight } from 'react-icons/tb';
 import InfoMenu from '@/components/InfoMenu';
+import { rateLimitThis } from '@/utils/rateLimitThis';
+import { logError } from '@/utils/logError';
 
 // Showcase Skeleton Component
 const ShowcaseSkeleton = () => (
@@ -185,7 +187,7 @@ const Showcase = ({ isOnline, setToast }: { isOnline: boolean; setToast: (toast:
           setPremiumItems(items);
         }
       } catch (e) {
-        console.log(e);
+      logError(e, {context: 'showcase'});
         setToast({ message: "Oops, a slight error occurred", type: "error" });
       }
     }
@@ -311,6 +313,7 @@ const OfferCard = ({ offer, userId, mutate, setToast }: { offer: Offer; userId: 
   const audioRef = useRef<HTMLAudioElement>(null);
 
   const handleApproval = useCallback(async () => {
+    rateLimitThis(1, 3000, `approving offer from market updates`);
     if (!userId) {
       router.push('/login');
       return;
@@ -328,12 +331,12 @@ const OfferCard = ({ offer, userId, mutate, setToast }: { offer: Offer; userId: 
       mutate();
       if (audioRef.current && !isApproved) {
         audioRef.current.currentTime = 0;
-        audioRef.current.play().catch((e) => console.log('Sound play error:', e));
+        audioRef.current.play().catch((e) => logError(e, {context:'Sound play error:'}));
       }
       setToast({ message: isApproved ? 'Approval removed!' : 'Offer approved!', type: 'success' });
     } catch (error) {
       setToast({ message: 'This approval failed, you can try again.', type: 'error' });
-      console.log(error);
+      logError(error, {context: 'This approval failed, you can try again.', userId});
     }
   }, [offer, userId, isApproved, mutate, router, setToast]);
 
@@ -721,7 +724,7 @@ export default function Home() {
           mutateNeeds(JSON.parse(cachedNeeds) as Need[]);
         }
       } catch (e) {
-        console.log(e);
+        logError(e, {context: 'useeffext to fetch needs and offers'});
         setToast({ message: "Oops, an error occurred, it's getting fixed.", type: 'error' });
       }
     }
@@ -796,8 +799,8 @@ export default function Home() {
           localStorage.setItem('unique_locations_cache', JSON.stringify(locations));
         }
       } catch (e) {
-        console.log(e);
-        setToast({ message: 'Error loading locations.', type: 'error' });
+        logError(e, {context: 'Error loading locations.'});
+        setToast({ message: 'Error getting locations.', type: 'error' });
       }
     } else if (locationData) {
       // Cache the fetched locations
@@ -877,7 +880,7 @@ export default function Home() {
           localStorage.setItem('unique_prices_cache', JSON.stringify(prices.sort((a, b) => a - b)));
         }
       } catch (e) {
-        console.log(e);
+        logError(e, {context: 'Error loading prices.'});
         setToast({ message: 'Error loading prices.', type: 'error' });
       }
     } else if (priceData) {
@@ -916,7 +919,7 @@ export default function Home() {
           await getUserInteraction({ recentPrice: null, recentCurrency: null });
         } catch (error) {
           setToast({ message: 'A slight error occured.', type: 'error' });
-          console.log('Failed to update user interactions.', error);
+          logError(error, {context: 'Failed to update user interactions.'});
         }
       }
       return;
@@ -931,7 +934,7 @@ export default function Home() {
           await getUserInteraction({ recentPrice: exactPrice, recentCurrency: user?.country === "Nigeria" ? 'NGN' : 'USD' }); // Assuming NGN as default, adjust as needed
         } catch (error) {
           setToast({ message: 'A slight error occured.', type: 'error' });
-          console.log('Failed to update user interactions.', error);
+          logError(error, {context: 'Failed to update user interactions.'});
         }
       }
     } else {
@@ -952,7 +955,7 @@ export default function Home() {
         await getUserInteraction({ recentCategory: value });
       } catch (error) {
         setToast({ message: 'A slight error occured.', type: 'error' });
-        console.log('Failed to update user interactions.', error);
+        logError(error, {context:'Failed to update user interactions.'});
       }
     }
   }, [setToast, getUserInteraction, user]);
@@ -964,14 +967,14 @@ export default function Home() {
         await getUserInteraction({ recentLocation: value });
       } catch (error) {
         setToast({ message: 'A slight error occured.', type: 'error' });
-        console.log('Failed to update user interactions.', error);
+        logError(error, {context:'Failed to update user interactions.'});
       }
     }
   }, [user, getUserInteraction]);
 
   useEffect(() => {
     if (isPoorNetwork) {
-      console.log('your nework is poor right now');
+      logError('your nework is poor right now', {context: 'poor network'});
     }
   }, [isPoorNetwork])
 
