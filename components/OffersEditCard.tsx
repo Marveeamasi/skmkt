@@ -123,7 +123,7 @@ const handleTagsChange = useDebounce(
 
         setNewOffer((prev) => {
           if (!prev) return prev;
-          let updated = { ...prev, tags };
+          const updated = { ...prev, tags };
 
           if (
             suggestion &&

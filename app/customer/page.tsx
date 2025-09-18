@@ -531,7 +531,7 @@ export default function CustomerNeedsPage() {
   
           setNewNeed((prev) => {
             if (!prev) return prev;
-            let updated = { ...prev, tags };
+            const updated = { ...prev, tags };
   
             if (
               suggestion &&
