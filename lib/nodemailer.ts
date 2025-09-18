@@ -59,7 +59,7 @@ const transports: Transporter[] = [
 ];
 
 async function tryTransports(
-  mailOptions: any
+  mailOptions: z.infer<typeof EmailOptionsSchema>
 ): Promise<void> {
   let lastError: unknown;
   for (const transporter of transports) {
