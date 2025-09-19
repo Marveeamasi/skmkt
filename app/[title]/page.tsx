@@ -25,7 +25,7 @@ import { IoIosPricetag } from 'react-icons/io';
 import PremiumUserBtn from '@/components/PremiumUserBtn';
 import { rateLimitThis } from '@/utils/rateLimitThis';
 
-  const getOnlineUsers = async (): Promise<Set<string>> => {
+const getOnlineUsers = async (): Promise<Set<string>> => {
   return new Promise((resolve, reject) => {
     const channel = supabase.channel('presence-channel');
 
@@ -204,24 +204,24 @@ export default function BrandPage() {
       }
       const vendorToSet = (isNewBrand && !fetchedVendor.title) ? {
         ...fetchedVendor,
-       title: 'My Brand',
+        title: 'My Brand',
         banner: { type: 'image' as const, url: '/dummy.webp' },
         colors: {
-      primary: '#4F7942',
-      accent: '#ffae00',
-      secondary: '#f0fff7',
-      topbar_background: '#f0fff7',
-      topbar_text: '#1a1a1a',
-      body_background: '#ffffff',
-      body_text: '#333333',
-      hero_background: '#f0fff7',
-      hero_text: '#000000',
-      brandname_text: "#4F7942",
-      button_text: "#ffffff"
-    },
-    fonts: { title: 'caveat', heading: 'caveat', body: 'manrope', action: 'manrope' },
-        about: 
-        ` -center-
+          primary: '#4F7942',
+          accent: '#ffae00',
+          secondary: '#f0fff7',
+          topbar_background: '#f0fff7',
+          topbar_text: '#1a1a1a',
+          body_background: '#ffffff',
+          body_text: '#333333',
+          hero_background: '#f0fff7',
+          hero_text: '#000000',
+          brandname_text: "#4F7942",
+          button_text: "#ffffff"
+        },
+        fonts: { title: 'caveat', heading: 'caveat', body: 'manrope', action: 'manrope' },
+        about:
+          ` -center-
 ##### **About Us**
 # **Welcome** to our *brand*!
 
@@ -271,17 +271,17 @@ Or reach us anytime at _hello@email.com_ ✨
         loyalists: [],
         offers: [],
         ispremium: false,
-       hero: {
-      layout: 'split',
-      title: 'Welcome to Your Brand',
-      description: 'Discover our services and book your appointment today!',
-      actionText: 'Book Now',
-      actionLink: '#offers',
-      buttonStyle: '0',
-      bannerBlendWidth: 'full',
-      bannerStyle: 'normal full',
-      bannerFit: 'cover',
-    },
+        hero: {
+          layout: 'split',
+          title: 'Welcome to Your Brand',
+          description: 'Discover our services and book your appointment today!',
+          actionText: 'Book Now',
+          actionLink: '#offers',
+          buttonStyle: '0',
+          bannerBlendWidth: 'full',
+          bannerStyle: 'normal full',
+          bannerFit: 'cover',
+        },
         footer: {
           email: fetchedVendor.email,
           phone: '+234-000-000-0000',
@@ -291,12 +291,12 @@ Or reach us anytime at _hello@email.com_ ✨
         offerdisplay: 'grid',
         offerhover: 'none',
         sub: 'weekly',
-              subbed: false,
+        subbed: false,
         visits: 0,
-         sub_type: "gifted",
-  sub_expiry: "",
-  payment_status:  "pending",
-  payment_ref: "",
+        sub_type: "gifted",
+        sub_expiry: "",
+        payment_status: "pending",
+        payment_ref: "",
       } : fetchedVendor;
       setVendor(vendorToSet);
       setOldVendor(vendorToSet);
@@ -320,19 +320,19 @@ Or reach us anytime at _hello@email.com_ ✨
         createdat: new Date().toISOString(),
         banner: { type: 'image' as const, url: '/dummy.webp' },
         colors: {
-      primary: '#4F7942',
-      accent: '#ffae00',
-      secondary: '#f0fff7',
-      topbar_background: '#f0fff7',
-      topbar_text: '#1a1a1a',
-      body_background: '#ffffff',
-      body_text: '#333333',
-      hero_background: '#f0fff7',
-      hero_text: '#000000',
-      brandname_text: "#4F7942",
-      button_text: "#ffffff"
-    },
-    fonts: { title: 'caveat', heading: 'caveat', body: 'manrope', action: 'manrope' },
+          primary: '#4F7942',
+          accent: '#ffae00',
+          secondary: '#f0fff7',
+          topbar_background: '#f0fff7',
+          topbar_text: '#1a1a1a',
+          body_background: '#ffffff',
+          body_text: '#333333',
+          hero_background: '#f0fff7',
+          hero_text: '#000000',
+          brandname_text: "#4F7942",
+          button_text: "#ffffff"
+        },
+        fonts: { title: 'caveat', heading: 'caveat', body: 'manrope', action: 'manrope' },
         about: `-center-
 ##### **About Us**
 # **Welcome** to our *brand*!
@@ -383,16 +383,16 @@ Or reach us anytime at _hello@email.com_ ✨
         offers: [],
         ispremium: false,
         hero: {
-      layout: 'split',
-      title: 'Welcome to Your Brand',
-      description: 'Discover our services and book your appointment today!',
-      actionText: 'Book Now',
-      actionLink: '#offers',
-      buttonStyle: '0',
-      bannerBlendWidth: 'full',
-      bannerStyle: 'normal full',
-      bannerFit: 'cover',
-    },
+          layout: 'split',
+          title: 'Welcome to Your Brand',
+          description: 'Discover our services and book your appointment today!',
+          actionText: 'Book Now',
+          actionLink: '#offers',
+          buttonStyle: '0',
+          bannerBlendWidth: 'full',
+          bannerStyle: 'normal full',
+          bannerFit: 'cover',
+        },
         footer: {
           email: currentUser?.email || '',
           phone: '+234-000-000-0000',
@@ -406,10 +406,10 @@ Or reach us anytime at _hello@email.com_ ✨
         sub: 'weekly',
         subbed: false,
         visits: 0,
-         sub_type: "gifted",
-  sub_expiry: "",
-  payment_status:  "pending",
-  payment_ref: "",
+        sub_type: "gifted",
+        sub_expiry: "",
+        payment_status: "pending",
+        payment_ref: "",
       } : null;
       setVendor(vendorToSet);
       setOldVendor(vendorToSet);
@@ -421,7 +421,7 @@ Or reach us anytime at _hello@email.com_ ✨
       });
       setIsVendor(true);
     }
-  }, [fetchedVendor, isNewBrand, router,userLoaded, currentUserId, currentUser?.country, currentUser?.email]);
+  }, [fetchedVendor, isNewBrand, router, userLoaded, currentUserId, currentUser?.country, currentUser?.email]);
 
   const { data: fetchedOffers, mutate: mutateOffers } = useSupabaseQuery<Offer[]>(
     vendor ? `offers_for_${vendor.id}` : '',
@@ -476,33 +476,45 @@ Or reach us anytime at _hello@email.com_ ✨
 
   // Handle patronize/unpatronize action
   const handlePatronize = async (): Promise<void> => {
-    if (!vendor) return;
-    if (!currentUserId) {
-      router.push(`/login?${encodeURIComponent(normalizedTitle)}`);
-      return;
-    }
-    const isPatron = vendor.loyalists?.includes(currentUserId) ?? false;
-    const updatedLoyalists = isPatron
-      ? vendor.loyalists?.filter((id: string): boolean => id !== currentUserId) ?? []
-      : [...(vendor.loyalists ?? []), currentUserId];
-    const prevLoyalists = vendor.loyalists;
-    setVendor((prev: User | null) => prev ? { ...prev, loyalists: updatedLoyalists } : null);
-    setIsLoadingPatronize(true);
-    const { error } = await supabase.from('users').update({ loyalists: updatedLoyalists }).eq('id', vendor.id);
-    if (error) {
-      setIsLoadingPatronize(false);
-      setVendor((prev: User | null) => prev ? { ...prev, loyalists: prevLoyalists } : null);
-      setToast({ message: 'Following failed, please try again' + normalizedTitle, type: 'success' })
-      console.error(error);
-    } else {
-      setIsLoadingPatronize(false);
-      setToast({
-        message: `You are ${isPatron ? 'no longer' : 'now'} a loyalist of ${normalizedTitle}`,
-        type: 'success'
-      }); mutateVendor();
-    }
-  };
+  if (!vendor) return;
+  if (!currentUserId) {
+    router.push(`/login?${encodeURIComponent(normalizedTitle)}`);
+    return;
+  }
+  const isPatron = vendor.loyalists?.includes(currentUserId) ?? false;
+  const updatedLoyalists = isPatron
+    ? vendor.loyalists?.filter((id: string): boolean => id !== currentUserId) ?? []
+    : [...(vendor.loyalists ?? []), currentUserId];
+  const prevLoyalists = vendor.loyalists;
+  setVendor((prev: User | null) => prev ? { ...prev, loyalists: updatedLoyalists } : null);
+  setIsLoadingPatronize(true);
 
+  // ADDED: Check if loyalists count reaches 100 and update ispremium and subbed
+  const updates: Partial<User> = { loyalists: updatedLoyalists };
+  if (!isPatron && updatedLoyalists.length >= 100) {
+    updates.ispremium = true;
+    updates.subbed = false; // Ensure subbed is false to indicate non-subscription premium
+  }
+
+  const { error } = await supabase.from('users').update(updates).eq('id', vendor.id);
+  if (error) {
+    setIsLoadingPatronize(false);
+    setVendor((prev: User | null) => prev ? { ...prev, loyalists: prevLoyalists } : null);
+    setToast({ message: 'Following failed, please try again', type: 'error' });
+    console.error(error);
+  } else {
+    setIsLoadingPatronize(false);
+    setToast({
+      message: `You are ${isPatron ? 'no longer' : 'now'} a loyalist of ${normalizedTitle}`,
+      type: 'success'
+    });
+    // ADDED: Update vendor state with premium status if applicable
+    if (!isPatron && updatedLoyalists.length >= 100) {
+      setVendor((prev: User | null) => prev ? { ...prev, ispremium: true, subbed: false } : null);
+    }
+    mutateVendor();
+  }
+};
   // Handle customization
   const handleCustomize = (field: string, value: string | Media | SocialMedia[] | HeroSection | Footer): void => {
     setIsChangesMade(true);
@@ -528,7 +540,7 @@ Or reach us anytime at _hello@email.com_ ✨
       const colorKey = field.split('-')[1] as keyof User['colors'];
       setVendor((prev: User | null) => prev && prev.colors ? { ...prev, colors: { ...prev.colors, [colorKey]: value } } : null);
     } else if (field.startsWith('font')) {
-       const fontKey = field.split('-')[1] as keyof User['fonts'];
+      const fontKey = field.split('-')[1] as keyof User['fonts'];
       setVendor((prev: User | null) => prev && prev.fonts ? { ...prev, fonts: { ...prev.fonts, [fontKey]: value } } : null);
     } else if (field === 'hero') {
       setVendor((prev: User | null) => prev ? { ...prev, hero: value as HeroSection } : null);
@@ -672,7 +684,7 @@ Or reach us anytime at _hello@email.com_ ✨
       id: newOfferId,
       title: 'New Offer',
       description: 'New offer description',
-      category: Category.Accessories, // Default to first enum value
+      category: null, // Default to first enum value
       price: 0,
       priceunit: 'per unit',
       currency: 'NGN',
@@ -689,6 +701,7 @@ Or reach us anytime at _hello@email.com_ ✨
       commentlength: 0,
       createdat: new Date().toISOString(),
       updatedat: new Date().toISOString(),
+      is_service: null,
     };
     setNewOffer(defaultOffer);
     setIsCreatingOffer(true);
@@ -700,7 +713,7 @@ Or reach us anytime at _hello@email.com_ ✨
       // Fetch the current user's data to check ispremium and subbed status
       const { data: userData, error: userError } = await supabase
         .from('users')
-        .select('loyalists, ispremium, subbed')
+        .select('loyalists, ispremium')
         .eq('id', vendor?.id)
         .single();
       if (userError) throw userError;
@@ -709,7 +722,7 @@ Or reach us anytime at _hello@email.com_ ✨
       let targetUsers: string[] = [...loyalists];
 
       // Added: If user is premium and subbed, fetch additional users based on interactions and needs
-      if (userData?.ispremium && userData?.subbed) {
+      if (userData?.ispremium) {
         // Fetch users with matching interactions.recentCategory or overlapping recentTags
         const { data: matchedUsers, error: interactionError } = await supabase
           .from('users')
@@ -756,16 +769,16 @@ Or reach us anytime at _hello@email.com_ ✨
       if (notificationError) throw notificationError;
 
       let onlineUsers: Set<string>;
-try {
-  onlineUsers = await getOnlineUsers();
-} catch (error) {
-  console.error('Error fetching presence:', error);
-  onlineUsers = new Set(); // Fallback: assume all offline or handle as needed
-}
+      try {
+        onlineUsers = await getOnlineUsers();
+      } catch (error) {
+        console.error('Error fetching presence:', error);
+        onlineUsers = new Set(); // Fallback: assume all offline or handle as needed
+      }
 
       // Added: Send email notifications to offline users
       for (const userId of targetUsers) {
-       if (!onlineUsers.has(userId)) {
+        if (!onlineUsers.has(userId)) {
           const { data: recipientData, error: recipientError } = await supabase
             .from('users')
             .select('email')
@@ -869,7 +882,7 @@ try {
       }) ?? []
     );
 
-   const maxMedia = vendor.ispremium && vendor.subbed ? 10 : 5;
+    const maxMedia = vendor.ispremium ? 10 : 5;
     if (uploadedMedia.length < 3 || uploadedMedia.length > maxMedia) {
       setIsLoadingOfferSave(false);
       setToast({ message: `Please add between 3 and ${maxMedia} media items.`, type: 'error' });
@@ -880,7 +893,7 @@ try {
       vendorid: vendor.id,
       title: newOffer.title ?? 'My offer',
       description: newOffer.description ?? '',
-      category: newOffer.category ?? Category.Accessories,
+      category: newOffer.category ?? null,
       price: newOffer.price ?? 0,
       priceunit: newOffer.priceunit ?? 'per unit',
       currency: newOffer.currency ?? 'NGN',
@@ -893,6 +906,7 @@ try {
       is_premium: newOffer.is_premium ?? false,
       premium_features: newOffer.premium_features ?? [],
       premium_payment_ref: newOffer.premium_payment_ref ?? '',
+      is_service: newOffer.is_service ?? false,
     };
 
     const { data: insertedOffer, error: insertError } = await supabase.from('offers').insert(offerToInsert).select().single();
@@ -1065,10 +1079,10 @@ try {
 
   // Add new media item
   const addMedia = () => {
-    const maxMedia = vendor?.ispremium && vendor?.subbed ? 10 : 5;
+    const maxMedia = vendor?.ispremium ? 10 : 5;
     if (newOffer?.media && newOffer.media.length >= maxMedia) {
       setToast({ message: `Maximum of ${maxMedia} media items (images or videos) allowed.`, type: 'error' });
-    return;
+      return;
     }
     setNewOffer((prev) => {
       if (!prev) return prev;
@@ -1083,28 +1097,25 @@ try {
     const validImageTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
     const validVideoTypes = ['video/mp4', 'video/webm', 'video/ogg'];
 
+    const isPremiumWithMoreMedia = vendor?.ispremium;
+
     if (!validImageTypes.includes(file.type) && !validVideoTypes.includes(file.type)) {
       setToast({ message: 'Only images (JPEG, PNG, JPG, WEBP) or videos (MP4, WEBM, OGG) are allowed.', type: 'error' });
       return;
     }
 
-      // Check file size for videos in premium offers with "more media"
-  const isPremiumWithMoreMedia = vendor?.ispremium && vendor?.subbed;
-   if (file.type.startsWith('video') && isPremiumWithMoreMedia) {
-    const maxSizeMB = 15;
-    if (file.size > maxSizeMB * 1024 * 1024) {
+    if (file.type.startsWith('video') && !isPremiumWithMoreMedia) {
       setToast({
-        message: `Video file size exceeds ${maxSizeMB}MB limit for premium offers.`,
+        message: 'Currently you can upload ONLY images. Try VIP to upload videos',
         type: 'error',
       });
       return;
     }
-  }
 
     let processedFile = file;
     let isTrimmed = false;
 
-    if (validVideoTypes.includes(file.type) && !isPremiumWithMoreMedia) {
+    if (validVideoTypes.includes(file.type)) {
       setIsProcessingVideo({ index, value: true });
       try {
         const video = document.createElement('video');
@@ -1165,7 +1176,7 @@ try {
 
   // Save user updates
   const handleSave = async () => {
-rateLimitThis(1, 5000, `Updating brand page`);
+    rateLimitThis(1, 5000, `Updating brand page`);
     try {
       setIsLoadingSave(true);
       if (!vendor?.title || vendor.title.trim() === '') {
@@ -1299,22 +1310,37 @@ rateLimitThis(1, 5000, `Updating brand page`);
 
   return (
     <div className="min-h-screen w-full flex flex-col max-w-[1600px]" style={{ fontFamily: brandStyles.body, background: brandStyles.body_background, color: brandStyles.body_text }}>
-           <ToastNote toast={toast} setToast={setToast} />
+      <ToastNote toast={toast} setToast={setToast} />
       <nav className="px-5 sm:px-20 lg:px-40 py-2 sm:py-3 sticky top-0 z-20 transition-all duration-500 ease-in-out bg-[var(--white)]" style={{ background: brandStyles.topbar_background, color: brandStyles.topbar_text }}>
         <div className="mx-auto flex items-center justify-between">
           <div className="flex items-center gap-4">
             <h1 className="text-2xl font-semibold" style={{ fontFamily: brandStyles.title, color: brandStyles.brandname_text }}>{vendor.title}</h1>
           </div>
-          <div className="hidden sm:flex items-center gap-4">
-            {isVendor && <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
-              {vendor.visits} Visit{vendor.visits !== 1 ? 's' : ''}
-            </span>}
-            <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
-              {(vendor.loyalists ?? []).length} Loyalist{(vendor.loyalists ?? []).length !== 1 ? 's' : ''}
-            </span>
-            <span className="text-sm flex items-center gap-1" style={{ fontFamily: brandStyles.body }}>
-              {vendor.ispremium ? <><IoIosPricetag className='text-[var(--accent)]' /> VIP</> : <><GrStatusGood /> Basic</>}
-            </span>
+         <div className="hidden sm:flex items-center gap-4">
+  {isVendor && <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
+    {vendor.visits} Visit{vendor.visits !== 1 ? 's' : ''}
+  </span>}
+  <div className="flex flex-col items-start">
+    {!isVendor || (vendor.loyalists ?? []).length >100 && <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
+      {(vendor.loyalists ?? []).length} Loyalist{(vendor.loyalists ?? []).length !== 1 ? 's' : ''}
+    </span>}
+    {/* ADDED: Progress bar for loyalist count */}
+     {isVendor && (vendor.loyalists ?? []).length <100 && <span className="text-xs" style={{ fontFamily: brandStyles.body, color: brandStyles.body_text }}>
+      {Math.min((vendor.loyalists ?? []).length, 100)}/100 to VIP
+    </span>}
+   {isVendor && (vendor.loyalists ?? []).length <100 && <div className="w-24 h-1 rounded-full mt-1" style={{background: `${brandStyles.accent}20`}}>
+      <div
+        className="h-full rounded-full transition-all duration-300"
+        style={{
+          width: `${Math.min(((vendor.loyalists ?? []).length / 100) * 100, 100)}%`,
+          background: brandStyles.accent,
+        }}
+      ></div>
+    </div>}
+  </div>
+  <span className="text-sm flex items-center gap-1" style={{ fontFamily: brandStyles.body }}>
+    {vendor.ispremium ? <><IoIosPricetag className='text-[var(--accent)]' /> VIP</> : <><GrStatusGood /> Basic</>}
+  </span>
             {!isVendor ? (
               <button
                 onClick={handlePatronize}
@@ -1350,16 +1376,31 @@ rateLimitThis(1, 5000, `Updating brand page`);
         {isMenuOpen && (
           <div className="sm:hidden mt-4 flex flex-col gap-4 p-4 bg-[#88888810] rounded-lg">
             <div className="flex gap-5 flex-wrap items-center">
-            {isVendor && <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
-              {vendor.visits} Visit{vendor.visits !== 1 ? 's' : ''}
-            </span>}
-            <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
-              {(vendor.loyalists ?? []).length} Loyalist{(vendor.loyalists ?? []).length !== 1 ? 's' : ''}
-            </span>
-            <span className="text-sm flex items-center gap-1" style={{ fontFamily: brandStyles.body }}>
-              {vendor.ispremium ? <><IoIosPricetag className='text-[var(--accent)]' /> VIP</> : <><GrStatusGood /> Basic</>}
-            </span>
-              </div>
+      {isVendor && <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
+        {vendor.visits} Visit{vendor.visits !== 1 ? 's' : ''}
+      </span>}
+      <div className="flex flex-col items-start">
+        {!isVendor || (vendor.loyalists ?? []).length >100 && <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
+          {(vendor.loyalists ?? []).length} Loyalist{(vendor.loyalists ?? []).length !== 1 ? 's' : ''}
+        </span>}
+        {/* ADDED: Progress bar for loyalist count */}
+           {isVendor && (vendor.loyalists ?? []).length <100 && <span className="text-xs" style={{ fontFamily: brandStyles.body, color: brandStyles.body_text }}>
+          {Math.min((vendor.loyalists ?? []).length, 100)}/100 to VIP
+        </span>}
+        {isVendor && (vendor.loyalists ?? []).length <100 && <div className="w-24 h-1 rounded-full mt-1" style={{background: `${brandStyles.accent}20`}}>
+          <div
+            className="h-full rounded-full transition-all duration-300"
+            style={{
+              width: `${Math.min(((vendor.loyalists ?? []).length / 100) * 100, 100)}%`,
+              background: brandStyles.accent,
+            }}
+          ></div>
+        </div>}
+      </div>
+      <span className="text-sm flex items-center gap-1" style={{ fontFamily: brandStyles.body }}>
+        {vendor.ispremium ? <><IoIosPricetag className='text-[var(--accent)]' /> VIP</> : <><GrStatusGood /> Basic</>}
+      </span>
+    </div>
             {isVendor && isEditing && (
               <button
                 onClick={handleSave}
@@ -1411,8 +1452,8 @@ rateLimitThis(1, 5000, `Updating brand page`);
               </div>
             </div>
           ) : (
-            <div className="relative min-h-[80vh] flex flex-col items-center justify-center">
-              <Image className='w-full h-full max-h-[80vh] object-contain' src={bannerUrl ? bannerUrl : vendor.banner?.url ?? '/card-image.svg'} alt={`${vendor.title} banner`} width={800} height={800} priority style={{ objectFit: vendor.hero?.bannerFit as React.CSSProperties["objectFit"], }} />
+            <div className="relative sm:min-h-[80vh] h-[80vh] flex flex-col items-center justify-center">
+              <Image className='w-full h-full sm:h-full sm:max-h-[80vh] object-contain' src={bannerUrl ? bannerUrl : vendor.banner?.url ?? '/card-image.svg'} alt={`${vendor.title} banner`} width={800} height={800} priority style={{ objectFit: vendor.hero?.bannerFit as React.CSSProperties["objectFit"], }} />
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="text-center p-8 flex flex-col items-center justify-center" style={{ background: `${brandStyles.hero_background}cc`, width: vendor.hero?.bannerBlendWidth === 'full' ? '100%' : 'fit-content', height: vendor.hero?.bannerBlendWidth === 'full' ? '100%' : 'fit-content', borderRadius: vendor.hero?.bannerBlendWidth === 'fit' ? `${vendor.hero.buttonStyle}px` : '0px' }}>
                   <h2 className="text-4xl font-bold mb-4 max-w-2xl" style={{ fontFamily: brandStyles.heading, color: brandStyles.hero_text }}>{vendor.hero?.title}</h2>
@@ -1574,16 +1615,16 @@ rateLimitThis(1, 5000, `Updating brand page`);
             </div>
           </div>
         </div>
-         {isVendor && currentUser?.title &&
-      <PremiumUserBtn
-          user={vendor}
-          brandStyles={{
-            accent: brandStyles.accent,
-            button_text: brandStyles.body_text,
-            action: brandStyles.action,
-            buttonStyle: vendor.hero?.buttonStyle,
-          }}
-        />
+        {isVendor && currentUser?.title &&
+          <PremiumUserBtn
+            user={vendor}
+            brandStyles={{
+              accent: brandStyles.accent,
+              button_text: brandStyles.body_text,
+              action: brandStyles.action,
+              buttonStyle: vendor.hero?.buttonStyle,
+            }}
+          />
         }
       </footer>
       <Confirm

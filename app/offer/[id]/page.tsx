@@ -87,14 +87,15 @@ export default function OfferPage() {
   const [tagsText, setTagsText] = useState(editedOffer?.tags?.join(", ") || "");
   const [category, setCategory] = useState<Category | null>(null);
   const [currency, setCurrency] = useState<string | null>(null);
-  const categoryOptions = Object.values(Category);
   const [isProcessingVideo, setIsProcessingVideo] = useState<{ index: number, value: boolean }>({ index: -1, value: false });
   const isRecipientOnline = useUserPresence(offer?.vendorid);
+  const [showTypePopup, setShowTypePopup] = useState<boolean>(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (category !== null) {
       setEditedOffer((prev) => ({ ...prev, category }));
-    } 
+    }
     if (currency !== null) {
       setEditedOffer((prev) => ({ ...prev, currency }));
     }
@@ -138,6 +139,28 @@ export default function OfferPage() {
     }
   );
 
+
+  // MODIFIED: Update category handling to include is_service
+  const handleCategorySelect = (category: string, is_service?: boolean) => {
+    setCategory(category as Category);
+    setEditedOffer((prev) => ({ ...prev, category, is_service: is_service ?? null }));
+    setShowTypePopup(false); // ADDED: Hide popup when selecting from dropdown
+  };
+
+  // ADDED: Handle custom category input
+  const handleCategoryInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setCategory(value as Category);
+    setEditedOffer((prev) => ({ ...prev, category: value, is_service: null }));
+    setShowTypePopup(!!value); // Show popup when typing
+  };
+
+  // ADDED: Handle service/product selection
+  const handleTypeSelect = (is_service: boolean) => {
+    setEditedOffer((prev) => ({ ...prev, is_service }));
+    setShowTypePopup(false);
+  };
+
   // Fetch messages from Supabase
   const { data: messagesData, error: messagesError, mutate: mutateMessages } = useSupabaseQuery<Message[]>(
     `messages:offer:${id}`,
@@ -177,7 +200,7 @@ export default function OfferPage() {
           if (error) throw error;
           setVendorTitle(data.title);
         } catch (error) {
-          logError(error, {context: 'Error fetching vendor title:'});
+          logError(error, { context: 'Error fetching vendor title:' });
           setToast({ message: 'Error fetching title.', type: 'error' });
         }
       };
@@ -249,7 +272,7 @@ export default function OfferPage() {
           setToast({ message: 'Error loading offer and no cached data available.', type: 'error' });
         }
       } catch (e) {
-        logError(e, {context:'Failed to parse cached offer:'});
+        logError(e, { context: 'Failed to parse cached offer:' });
         setToast({ message: 'Error loading cached data.', type: 'error' });
       }
     }
@@ -266,7 +289,7 @@ export default function OfferPage() {
           setToast({ message: 'Error loading comments and no cached data available.', type: 'error' });
         }
       } catch (e) {
-        logError(e, {context: 'Failed to parse cached comments:'});
+        logError(e, { context: 'Failed to parse cached comments:' });
         setToast({ message: 'Error loading cached comments.', type: 'error' });
       }
     }
@@ -283,7 +306,7 @@ export default function OfferPage() {
           setToast({ message: 'Error loading messages and no cached data available.', type: 'error' });
         }
       } catch (e) {
-        logError(e, {context:'Failed to parse cached messages'});
+        logError(e, { context: 'Failed to parse cached messages' });
         setToast({ message: 'Error loading cached messages.', type: 'error' });
       }
     }
@@ -324,7 +347,7 @@ export default function OfferPage() {
 
           setUserEmails(emailMap);
         } catch (error) {
-          logError(error, {context: 'Error fetching comment user emails'});
+          logError(error, { context: 'Error fetching comment user emails' });
           setToast({ message: 'Error occured while getting comments.', type: 'error' });
         }
       };
@@ -399,11 +422,11 @@ export default function OfferPage() {
       if (error) throw error;
       if (audioApproveRef.current && !hasApproved) {
         audioApproveRef.current.currentTime = 0;
-        audioApproveRef.current.play().catch((e) => logError(e, {context:'Sound play error'}));
+        audioApproveRef.current.play().catch((e) => logError(e, { context: 'Sound play error' }));
       }
       setToast({ message: hasApproved ? 'Approval removed.' : 'Offer approved.', type: 'success' });
     } catch (error) {
-      logError(error, {context: 'Error updating approvals'});
+      logError(error, { context: 'Error updating approvals' });
       setOffer((prev) => (prev ? { ...prev, approvals: offer.approvals, disapprovals: offer.disapprovals } : prev));
       setToast({ message: 'Error updating approval.', type: 'error' });
     }
@@ -441,11 +464,11 @@ export default function OfferPage() {
       if (error) throw error;
       if (audioDisapproveRef.current && !hasDisapproved) {
         audioDisapproveRef.current.currentTime = 0;
-        audioDisapproveRef.current.play().catch((e) => logError(e, {context: 'Sound play error:'}));
+        audioDisapproveRef.current.play().catch((e) => logError(e, { context: 'Sound play error:' }));
       }
       setToast({ message: hasDisapproved ? 'Disapproval removed.' : 'Offer disapproved.', type: 'success' });
     } catch (error) {
-      logError(error, {context: 'Error updating disapprovals'});
+      logError(error, { context: 'Error updating disapprovals' });
       setOffer((prev) => (prev ? { ...prev, disapprovals: offer.disapprovals, approvals: offer.approvals } : prev));
       setToast({ message: 'Error updating disapproval.', type: 'error' });
     }
@@ -500,7 +523,7 @@ export default function OfferPage() {
       mutateComments();
       setToast({ message: 'Comment added successfully.', type: 'success' });
     } catch (error) {
-      logError(error, {context: 'Error adding comment'});
+      logError(error, { context: 'Error adding comment' });
       setCommentsList((prev) => prev.filter((c) => c.id !== tempCommentId));
       setOffer((prev) => (prev ? { ...prev, commentlength: offer.commentlength } : prev));
       setToast({ message: 'Error adding comment.', type: 'error' });
@@ -541,7 +564,7 @@ export default function OfferPage() {
       mutateComments();
       setToast({ message: 'Comment deleted successfully.', type: 'success' });
     } catch (error) {
-      logError(error, {context: 'Error deleting comment'});
+      logError(error, { context: 'Error deleting comment' });
       setCommentsList((prev) => [...prev, commentsList.find((c) => c.id === commentId)!]);
       setOffer((prev) => (prev ? { ...prev, commentlength: prev.commentlength } : prev));
       setToast({ message: 'Error deleting comment.', type: 'error' });
@@ -651,14 +674,14 @@ export default function OfferPage() {
             }),
           });
         } catch (emailError) {
-          logError(emailError, {context: `add message`});
+          logError(emailError, { context: `add message` });
           setToast({ message: 'Message sent, but user is offline.', type: 'info' });
         }
       }
 
       mutateMessages();
     } catch (error) {
-      logError(error, {context: 'Error sending message or creating notification'});
+      logError(error, { context: 'Error sending message or creating notification' });
       setMessagesList((prev) => prev.filter((m) => m.id !== tempMessageId));
       setToast({ message: 'Error sending message.', type: 'error' });
     }
@@ -691,7 +714,7 @@ export default function OfferPage() {
       mutateMessages();
       setToast({ message: 'Message deleted successfully.', type: 'success' });
     } catch (error) {
-      logError(error, {context: 'Error deleting message'});
+      logError(error, { context: 'Error deleting message' });
       setMessagesList((prev) => [...prev, messagesList.find((m) => m.id === messageId)!]);
       setToast({ message: 'Error deleting message.', type: 'error' });
     } finally {
@@ -707,7 +730,7 @@ export default function OfferPage() {
       // Fetch the current user's data to check ispremium and subbed status
       const { data: userData, error: userError } = await supabase
         .from('users')
-        .select('loyalists, ispremium, subbed')
+        .select('loyalists, ispremium')
         .eq('id', user?.id)
         .single();
       if (userError) throw userError;
@@ -716,7 +739,7 @@ export default function OfferPage() {
       let targetUsers: string[] = [...loyalists];
 
       // Added: If user is premium and subbed, fetch additional users based on interactions and needs
-      if (userData?.ispremium && userData?.subbed) {
+      if (userData?.ispremium) {
         // Fetch users with matching interactions.recentCategory or overlapping recentTags
         const { data: matchedUsers, error: interactionError } = await supabase
           .from('users')
@@ -746,12 +769,12 @@ export default function OfferPage() {
       if (targetUsers.length === 0) return; // No users to notify
 
       let onlineUsers: Set<string>;
-try {
-  onlineUsers = await getOnlineUsers();
-} catch (error) {
-  logError(error, {context: 'Error fetching presence'});
-  onlineUsers = new Set(); // Fallback: assume all offline (or skip emails if preferred)
-}
+      try {
+        onlineUsers = await getOnlineUsers();
+      } catch (error) {
+        logError(error, { context: 'Error fetching presence' });
+        onlineUsers = new Set(); // Fallback: assume all offline (or skip emails if preferred)
+      }
 
       // Create notifications for all target users
       const notifications = targetUsers.map((userId: string) => ({
@@ -770,22 +793,22 @@ try {
         .insert(notifications);
       if (notificationError) throw notificationError;
 
-// Added: Send email notifications to offline users
-for (const userId of targetUsers) {
-  const isUserOnline = onlineUsers.has(userId);  // Use the fetched Set instead of hook
-  if (isUserOnline === false) {
-    const { data: recipientData, error: recipientError } = await supabase
-      .from('users')
-      .select('email')
-      .eq('id', userId)
-      .single();
-    if (recipientError) {
-      logError(recipientError, {context: `Error fetching email for user ${userId}`});
-      continue;
-    }
+      // Added: Send email notifications to offline users
+      for (const userId of targetUsers) {
+        const isUserOnline = onlineUsers.has(userId);  // Use the fetched Set instead of hook
+        if (isUserOnline === false) {
+          const { data: recipientData, error: recipientError } = await supabase
+            .from('users')
+            .select('email')
+            .eq('id', userId)
+            .single();
+          if (recipientError) {
+            logError(recipientError, { context: `Error fetching email for user ${userId}` });
+            continue;
+          }
 
-    const emailText = `An offer you might be interested in, "${itemTitle}", has been ${action} by ${emailToName(user?.email || 'Someone')}. View it at ${process.env.NEXT_PUBLIC_APP_URL}/offer/${itemId}.`;
-    const emailHtml = `
+          const emailText = `An offer you might be interested in, "${itemTitle}", has been ${action} by ${emailToName(user?.email || 'Someone')}. View it at ${process.env.NEXT_PUBLIC_APP_URL}/offer/${itemId}.`;
+          const emailHtml = `
       <div style="font-family: Arial, sans-serif; padding: 20px;">
         <h1>Offer ${action.charAt(0).toUpperCase() + action.slice(1)} Notification</h1>
         <p>An offer you might be interested in, "<strong>${itemTitle}</strong>", has been ${action} by <strong>${emailToName(user?.email || 'Someone')}</strong>.</p>
@@ -798,177 +821,171 @@ for (const userId of targetUsers) {
       </div>
     `;
 
-    try {
-      await fetch('/api/send-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          to: recipientData.email,
-          subject: `Offer ${action.charAt(0).toUpperCase() + action.slice(1)}: ${itemTitle}`,
-          text: emailText,
-          html: emailHtml,
-        }),
-      });
-    } catch (emailError) {
-      logError(emailError, {context: `Error sending email to ${recipientData.email}`});
-      setToast({ message: `Notification sent, but email to ${emailToName(recipientData.email)} failed.`, type: 'info' });
-    }
-  }
-}
+          try {
+            await fetch('/api/send-email', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                to: recipientData.email,
+                subject: `Offer ${action.charAt(0).toUpperCase() + action.slice(1)}: ${itemTitle}`,
+                text: emailText,
+                html: emailHtml,
+              }),
+            });
+          } catch (emailError) {
+            logError(emailError, { context: `Error sending email to ${recipientData.email}` });
+            setToast({ message: `Notification sent, but email to ${emailToName(recipientData.email)} failed.`, type: 'info' });
+          }
+        }
+      }
 
     } catch (error) {
-      logError(error, {context:'Error creating notifications'});
+      logError(error, { context: 'Error creating notifications' });
       setToast({ message: 'Error creating notifications.', type: 'error' });
     }
   };
 
-// Modified saveEdit function
-const saveEdit = async () => {
-  rateLimitThis(1, 5000, `updating this offer`)
-  if (!isOnline) {
-    setToast({ message: 'You are offline. Changes cannot be saved.', type: 'error' });
-    return;
-  }
-  if (!user) {
-    setToast({ message: 'Please log in to edit offers.', type: 'info' });
-    router.push('/login?offer=' + id);
-    return;
-  }
-  if (!editedOffer || !offer) {
-    setToast({ message: 'No changes to save.', type: 'error' });
-    return;
-  }
-  if (
-    !editedOffer.title ||
-    !editedOffer.description ||
-    !editedOffer.category ||
-    !editedOffer.price ||
-    !editedOffer.location
-  ) {
-    setToast({ message: 'Please fill in all required fields.', type: 'error' });
-    return;
-  }
-  const maxMedia = user.ispremium && user.subbed ? 10 : 5;
-  if (!editedOffer.media || editedOffer.media.length < 3 || editedOffer.media.length > maxMedia) {
-    setToast({ message: `Please add between 3 and ${maxMedia} media items.`, type: 'error' });
-    return;
-  }
+  // Modified saveEdit function
+  const saveEdit = async () => {
+    rateLimitThis(1, 5000, `updating this offer`)
+    if (!isOnline) {
+      setToast({ message: 'You are offline. Changes cannot be saved.', type: 'error' });
+      return;
+    }
+    if (!user) {
+      setToast({ message: 'Please log in to edit offers.', type: 'info' });
+      router.push('/login?offer=' + id);
+      return;
+    }
+    if (!editedOffer || !offer) {
+      setToast({ message: 'No changes to save.', type: 'error' });
+      return;
+    }
+    if (
+      !editedOffer.title ||
+      !editedOffer.description ||
+      !editedOffer.category ||
+      !editedOffer.price ||
+      !editedOffer.location
+    ) {
+      setToast({ message: 'Please fill in all required fields.', type: 'error' });
+      return;
+    }
+    const maxMedia = user.ispremium ? 10 : 5;
+    if (!editedOffer.media || editedOffer.media.length < 3 || editedOffer.media.length > maxMedia) {
+      setToast({ message: `Please add between 3 and ${maxMedia} media items.`, type: 'error' });
+      return;
+    }
 
-  const videoCount = editedOffer.media.filter(m => m.type === 'video').length;
-  if (videoCount > 1) {
-    setToast({ message: 'Maximum of 1 video allowed.', type: 'error' });
-    return;
-  }
+    // Ensure tags are updated from tagsText
+    const tagsArray = tagsText
+      .split(',')
+      .map((tag) => tag.trim())
+      .filter((tag) => tag !== '');
 
-  // Ensure tags are updated from tagsText
-  const tagsArray = tagsText
-    .split(',')
-    .map((tag) => tag.trim())
-    .filter((tag) => tag !== '');
+    // Upload new media files and delete old ones if replaced
+    setIsLoading(true);
+    const uploadedMedia = await Promise.all(
+      (editedOffer.media || []).map(async (media, index) => {
+        if (media.url.startsWith('blob:') && mediaFiles[index]?.file) {
+          // Delete old media file if it exists
+          if (mediaFiles[index].oldUrl) {
+            try {
+              const response = await fetch('/api/upload', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: mediaFiles[index].oldUrl }),
+              });
+              const data = await response.json();
+              if (!response.ok) {
+                logError(data.error || 'Failed to delete media', { context: 'save edit' });
+              }
+            } catch (error) {
+              logError(error || 'Error removing old media', { context: 'save edit' });
+            }
+          }
 
-  // Upload new media files and delete old ones if replaced
-  setIsLoading(true);
-  const uploadedMedia = await Promise.all(
-    (editedOffer.media || []).map(async (media, index) => {
-      if (media.url.startsWith('blob:') && mediaFiles[index]?.file) {
-        // Delete old media file if it exists
-        if (mediaFiles[index].oldUrl) {
+          // Upload new media file
+          const formData = new FormData();
+          formData.append('file', mediaFiles[index].file);
           try {
             const response = await fetch('/api/upload', {
-              method: 'DELETE',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ url: mediaFiles[index].oldUrl }),
+              method: 'POST',
+              body: formData,
             });
             const data = await response.json();
             if (!response.ok) {
-              logError(data.error || 'Failed to delete media',  {context: 'save edit'});
+              throw new Error(data.error || 'Failed to upload media');
             }
+            return { type: media.type, url: data.url };
           } catch (error) {
-            logError(error || 'Error removing old media',  {context: 'save edit'});
+            logError(error, { context: 'Media upload error' });
+            setToast({ message: `Failed to upload media: ${(error as Error).message}`, type: 'error' });
+            throw error;
           }
         }
-
-        // Upload new media file
-        const formData = new FormData();
-        formData.append('file', mediaFiles[index].file);
-        try {
-          const response = await fetch('/api/upload', {
-            method: 'POST',
-            body: formData,
-          });
-          const data = await response.json();
-          if (!response.ok) {
-            throw new Error(data.error || 'Failed to upload media');
-          }
-          return { type: media.type, url: data.url };
-        } catch (error) {
-          logError(error, {context: 'Media upload error'});
-          setToast({ message: `Failed to upload media: ${(error as Error).message}`, type: 'error' });
-          throw error;
-        }
-      }
-      return media;
-    })
-  );
-
-  const hasPriceChanged =
-    editedOffer.price !== offer.price ||
-    editedOffer.currency !== offer.currency ||
-    editedOffer.priceunit !== offer.priceunit;
-
-  const updatedOffer = {
-    ...offer,
-    ...editedOffer,
-    media: uploadedMedia,
-    tags: tagsArray,
-    updatedat: new Date().toISOString(),
-    old_price: hasPriceChanged
-      ? `${getCurrencySymbol(offer.currency ?? 'USD')}${formatNumber(offer.price ?? 0)} ${offer.priceunit}`
-      : offer.old_price,
-  };
-  setOffer(updatedOffer);
-  setIsEditing(false);
-  setMediaFiles({});
-  setMediaPreviews({});
-
-  try {
-    setIsLoading(true);
-    const { error } = await supabase
-      .from('offers')
-      .update(updatedOffer)
-      .eq('id', offer.id);
-    if (error) throw error;
-    await createNotifications(
-      offer.id,
-      updatedOffer.title,
-      'offer',
-      'updated',
-      updatedOffer.category || '',
-      updatedOffer.tags || [],
-      updatedOffer.location || ''
+        return media;
+      })
     );
+
+    const hasPriceChanged =
+      editedOffer.price !== offer.price ||
+      editedOffer.currency !== offer.currency ||
+      editedOffer.priceunit !== offer.priceunit;
+
+    const updatedOffer = {
+      ...offer,
+      ...editedOffer,
+      media: uploadedMedia,
+      tags: tagsArray,
+      updatedat: new Date().toISOString(),
+      old_price: hasPriceChanged
+        ? `${getCurrencySymbol(offer.currency ?? 'USD')}${formatNumber(offer.price ?? 0)} ${offer.priceunit}`
+        : offer.old_price,
+    };
+    setOffer(updatedOffer);
+    setIsEditing(false);
+    setMediaFiles({});
+    setMediaPreviews({});
+
     try {
-      await getUserInteraction({
-        recentPrice: updatedOffer.price,
-        recentCategory: updatedOffer.category,
-        recentLocation: updatedOffer.location,
-        recentTags: updatedOffer.tags || [],
-      });
+      setIsLoading(true);
+      const { error } = await supabase
+        .from('offers')
+        .update(updatedOffer)
+        .eq('id', offer.id);
+      if (error) throw error;
+      await createNotifications(
+        offer.id,
+        updatedOffer.title,
+        'offer',
+        'updated',
+        updatedOffer.category || '',
+        updatedOffer.tags || [],
+        updatedOffer.location || ''
+      );
+      try {
+        await getUserInteraction({
+          recentPrice: updatedOffer.price,
+          recentCategory: updatedOffer.category,
+          recentLocation: updatedOffer.location,
+          recentTags: updatedOffer.tags || [],
+        });
+      } catch (error) {
+        setToast({ message: 'A slight error occurred.', type: 'error' });
+        logError(error, { context: 'Failed to update user interactions.' });
+      }
+      localStorage.setItem(`offer_cache_${id}`, JSON.stringify(updatedOffer));
+      setToast({ message: 'Offer updated successfully.', type: 'success' });
     } catch (error) {
-      setToast({ message: 'A slight error occurred.', type: 'error' });
-      logError(error, {context: 'Failed to update user interactions.'});
+      logError(error, { context: 'Error updating offer:' });
+      setOffer(offer);
+      setEditedOffer({ ...offer });
+      setToast({ message: 'Error updating offer.', type: 'error' });
+    } finally {
+      setIsLoading(false);
     }
-    localStorage.setItem(`offer_cache_${id}`, JSON.stringify(updatedOffer));
-    setToast({ message: 'Offer updated successfully.', type: 'success' });
-  } catch (error) {
-    logError(error, {context: 'Error updating offer:'});
-    setOffer(offer);
-    setEditedOffer({ ...offer });
-    setToast({ message: 'Error updating offer.', type: 'error' });
-  } finally {
-    setIsLoading(false);
-  }
-};
+  };
 
   // Update media item
   const updateMedia = (index: number, field: keyof Media, value: string) => {
@@ -987,20 +1004,20 @@ const saveEdit = async () => {
     }
     if (editedOffer?.media?.[index]?.url && !editedOffer.media[index].url.startsWith('/card-')) {
       try {
-            const response = await fetch('/api/upload', {
-              method: 'DELETE',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ url: editedOffer.media[index].url }),
-            });
-            const data = await response.json();
-            if (!response.ok) {
-              logError(data.error || 'Failed to delete media', {context: 'Error removing old media:'});
-              // Continue even if deletion fails to avoid blocking the update
-            }
-          } catch (error) {
-            logError(error, {context: 'Error removing old media:'});
-            // Continue even if deletion fails to avoid blocking the update
-          }
+        const response = await fetch('/api/upload', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: editedOffer.media[index].url }),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          logError(data.error || 'Failed to delete media', { context: 'Error removing old media:' });
+          // Continue even if deletion fails to avoid blocking the update
+        }
+      } catch (error) {
+        logError(error, { context: 'Error removing old media:' });
+        // Continue even if deletion fails to avoid blocking the update
+      }
     }
     setEditedOffer((prev) => {
       if (!prev || !prev.media) return prev;
@@ -1019,47 +1036,44 @@ const saveEdit = async () => {
     });
   };
 
-const addMedia = () => {
-  const maxMedia = user?.ispremium && user?.subbed ? 10 : 5;
-  if (editedOffer?.media && editedOffer.media.length >= maxMedia) {
-    setToast({ message: `Maximum of ${maxMedia} media items (images or videos) allowed.`, type: 'error' });
-    return;
-  }
-  setEditedOffer((prev) => {
-    if (!prev) return prev;
-    const newMedia = [...(prev.media || []), { type: 'image' as const, url: '/dummy.webp' }];
-    return { ...prev, media: newMedia };
-  });
-};
-
-// Modified handleFileUpload function
-const handleFileUpload = async (index: number, file: File) => {
-  const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'video/mp4', 'video/webm', 'video/ogg'];
-  if (!validTypes.includes(file.type)) {
-    setToast({
-      message: 'Only images (JPEG, PNG, GIF, WebP) or videos (MP4, WebM, OGG) are allowed.',
-      type: 'error',
+  const addMedia = () => {
+    const maxMedia = user?.ispremium ? 10 : 5;
+    if (editedOffer?.media && editedOffer.media.length >= maxMedia) {
+      setToast({ message: `Too many media for one offer. You still have more to create`, type: 'error' });
+      return;
+    }
+    setEditedOffer((prev) => {
+      if (!prev) return prev;
+      const newMedia = [...(prev.media || []), { type: 'image' as const, url: '/dummy.webp' }];
+      return { ...prev, media: newMedia };
     });
-    return;
-  }
+  };
 
-  // Check file size for videos in premium offers with "more media"
-  const isPremiumWithMoreMedia = user?.ispremium && user?.subbed;
-  if (file.type.startsWith('video') && isPremiumWithMoreMedia) {
-    const maxSizeMB = 15;
-    if (file.size > maxSizeMB * 1024 * 1024) {
+  // Modified handleFileUpload function
+  const handleFileUpload = async (index: number, file: File) => {
+    const isPremiumWithMoreMedia = user?.ispremium;
+
+    const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm', 'video/ogg'];
+    if (!validTypes.includes(file.type)) {
       setToast({
-        message: `Video file size exceeds ${maxSizeMB}MB limit for premium offers.`,
+        message: 'Only images (JPEG, PNG, WebP) or videos (MP4, WebM, OGG) are allowed.',
         type: 'error',
       });
       return;
     }
-  }
 
-  let processedFile = file;
-  let isTrimmed = false;
+    if (file.type.startsWith('video') && !isPremiumWithMoreMedia) {
+      setToast({
+        message: 'Currently you can upload ONLY images. Try VIP to upload videos',
+        type: 'error',
+      });
+      return;
+    }
 
-  if (file.type.startsWith('video') && !isPremiumWithMoreMedia) {
+    let processedFile = file;
+    let isTrimmed = false;
+
+    if (file.type.startsWith('video')){
     setIsProcessingVideo({ index, value: true });
     try {
       const video = document.createElement('video');
@@ -1084,24 +1098,24 @@ const handleFileUpload = async (index: number, file: File) => {
     } finally {
       setIsProcessingVideo({ index, value: false });
     }
-  }
+    }
 
-  const objectUrl = URL.createObjectURL(processedFile);
-  setMediaPreviews((prev) => ({ ...prev, [index]: objectUrl }));
-  setMediaFiles((prev) => ({
-    ...prev,
-    [index]: {
-      file: processedFile,
-      oldUrl: editedOffer?.media?.[index]?.url && !editedOffer.media[index].url.startsWith('/card-') ? editedOffer.media[index].url : null,
-    },
-  }));
-  updateMedia(index, 'type', file.type.startsWith('video') ? 'video' : 'image');
-  updateMedia(index, 'url', objectUrl);
+    const objectUrl = URL.createObjectURL(processedFile);
+    setMediaPreviews((prev) => ({ ...prev, [index]: objectUrl }));
+    setMediaFiles((prev) => ({
+      ...prev,
+      [index]: {
+        file: processedFile,
+        oldUrl: editedOffer?.media?.[index]?.url && !editedOffer.media[index].url.startsWith('/card-') ? editedOffer.media[index].url : null,
+      },
+    }));
+    updateMedia(index, 'type', file.type.startsWith('video') ? 'video' : 'image');
+    updateMedia(index, 'url', objectUrl);
 
-  if (isTrimmed) {
-    setToast({ message: 'Video trimmed to 15 seconds.', type: 'success' });
-  }
-};
+    if (isTrimmed) {
+      setToast({ message: 'Video trimmed to 15 seconds.', type: 'success' });
+    }
+  };
 
   if (!offer) {
     return (
@@ -1308,15 +1322,15 @@ const handleFileUpload = async (index: number, file: File) => {
         {/* Offer Info Card */}
         <div className='flex max-md:flex-col gap-5 pt-5' style={{ maxWidth: isEditing ? '40rem' : '100%' }}>
           <section className="rounded-lg border border-[var(--light)] w-full h-fit p-6 max-sm:px-5 bg-[var(--white)]">
-           {isEditing && <div className='my-5'>
-                             <PremiumOfferBtn
-                                       offer={editedOffer}
-                                       brandStyles={{
-                                         accent: 'var(--accent)',
-                                         buttonStyle: '12',
-                                       }}
-                                     />
-                                     </div>}
+            {isEditing && <div className='my-5'>
+              <PremiumOfferBtn
+                offer={editedOffer}
+                brandStyles={{
+                  accent: 'var(--accent)',
+                  buttonStyle: '12',
+                }}
+              />
+            </div>}
             <h1 className="text-2xl max-sm:text-center font-bold font-poppins mb-4 text-[var(--primary)]">
               {isEditing ? (
                 <input
@@ -1334,20 +1348,41 @@ const handleFileUpload = async (index: number, file: File) => {
             <div className="flex items-center max-sm:justify-center gap-2 text-sm text-[var(--primary)] mb-4">
               <GoDotFill />
               {isEditing ? (
-                <div className='flex gap-2 items-center'>
+                <div className='flex gap-2 items-center relative'>
                   <Dropdown
                     label="Category"
-                    options={categoryOptions}
-                    onSelect={(val) => setCategory(val as Category)}
+                    onSelect={handleCategorySelect} // MODIFIED: Use new handler
+                    isSearchable
+                    placeholder="Search or select category..."
                   />
                   <input
                     type="text"
                     value={editedOffer?.category ?? ''}
-                    readOnly
-                    placeholder="Enter a category"
                     className="flex-[1] h-full outline-none"
-                    onChange={(e) => setEditedOffer((prev) => (prev ? { ...prev, category: e.target.value as Category } : prev))}
+                    onChange={handleCategoryInputChange} // ADDED: Handle custom input
+                    onFocus={() => setShowTypePopup(!!editedOffer?.category)} // ADDED: Show popup if category exists
+                    placeholder="Enter or select a category"
+                    ref={inputRef}
                   />
+                  {showTypePopup && (
+                    <div className="absolute z-20 bottom-full bg-[var(--white)] border border-[var(--light)] text-[var(--dark)] rounded-xl shadow-xl p-2">
+                      <p className="text-xs mb-2 text-[var(--black)]">This is a?</p>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handleTypeSelect(true)}
+                          className={`text-xs underline ${editedOffer?.is_service === true ? 'text-[var(--accent)] font-bold' : ''}`}
+                        >
+                          Service
+                        </button>
+                        <button
+                          onClick={() => handleTypeSelect(false)}
+                          className={`text-xs underline ${editedOffer?.is_service === false ? 'text-[var(--accent)] font-bold' : ''}`}
+                        >
+                          Product
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ) : (
                 offer.category
@@ -1413,14 +1448,14 @@ const handleFileUpload = async (index: number, file: File) => {
                     </div>
                   </>
                 ) : (
-                 <>
-                 {offer.old_price && offer.old_price === `${getCurrencySymbol(offer.currency ?? 'USD')}${offer.price} ${offer.priceunit}` ? (
-                     <></>
+                  <>
+                    {offer.old_price && offer.old_price === `${getCurrencySymbol(offer.currency ?? 'USD')}${offer.price} ${offer.priceunit}` ? (
+                      <></>
                     ) : offer.old_price ? (
                       <span className="text-[var(--dark)] text-xs flex items-center gap-2">Was <i className='line-through'>{offer.old_price}</i></span>
                     ) : null}
-                   Now {getCurrencySymbol(offer.currency ?? 'USD')}{offer.price} {offer.priceunit}
-                  </> 
+                    Now {getCurrencySymbol(offer.currency ?? 'USD')}{offer.price} {offer.priceunit}
+                  </>
                 )}
               </div>
               <div className="text-sm mt-2">

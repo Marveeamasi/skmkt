@@ -13,6 +13,7 @@ export async function GET(req: Request) {
       .from('users')
       .select('id, email, sub_expiry, sub_type, title')
       .eq('ispremium', true)
+      .eq('subbed', true)
       .not('sub_type', 'eq', 'gifted')
       .lt('sub_expiry', new Date().toISOString());
 
@@ -33,7 +34,8 @@ export async function GET(req: Request) {
           sub_expiry: null,
         })
         .eq('id', user.id)
-        .eq('ispremium', true);
+        .eq('ispremium', true)
+        .eq('subbed', true);
 
       // Send email notification
       const emailText = `Dear ${emailToName(user.email)},\n\nYour ${user.sub_type} subscription has expired on ${new Date(user.sub_expiry).toLocaleDateString()}. To continue enjoying premium features, please renew your subscription at ${process.env.NEXT_PUBLIC_APP_URL}/pricing.\n\nBest regards,\nSkwerMkt Team`;

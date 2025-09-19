@@ -23,14 +23,15 @@ import { getSuggestions } from '@/utils/getSuggestions';
 import { useDebounce } from '@/utils/useDebounce';
 import { rateLimitThis } from '@/utils/rateLimitThis';
 import { logError } from '@/utils/logError';
+import { checkAndUpdateCategory } from '@/utils/catCheck';
 
 export default function CustomerNeedsPage() {
   const router = useRouter();
   const { user, getUserInteraction } = useUser();
-
   const [newNeed, setNewNeed] = useState<Partial<Need>>({
     customerid: user?.id,
     tags: [],
+    is_service: null,
   });
   const [allNeeds, setAllNeeds] = useState<Need[]>([]);
   const [isEditing, setIsEditing] = useState<boolean>(false);
@@ -46,21 +47,22 @@ export default function CustomerNeedsPage() {
   const [hasMore, setHasMore] = useState<boolean>(true);
   const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
   const [isPoorNetwork, setIsPoorNetwork] = useState<boolean>(false);
-    const [previousSuggestion, setPreviousSuggestion] = useState<{ title: string; description: string } | null>(null);
-    const [availableTags, setAvailableTags] = useState<string[]>([]);
-    const [tagsInput, setTagsInput] = useState('');
+  const [previousSuggestion, setPreviousSuggestion] = useState<{ title: string; description: string } | null>(null);
+  const [availableTags, setAvailableTags] = useState<string[]>([]);
+  const [tagsInput, setTagsInput] = useState('');
+  const [showTypePopup, setShowTypePopup] = useState<boolean>(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const prevNetworkStatus = useRef<'online' | 'poor' | 'offline'>(
     navigator.onLine ? 'online' : 'offline'
   );
   const ITEMS_PER_PAGE = 20;
-  const categoryOptions = Object.values(Category);
 
-  useEffect(()=> {
-    if(!isEditing && user){
+  useEffect(() => {
+    if (!isEditing && user) {
       setNewNeed({ customerid: user!.id, tags: [] });
     }
-  },[isEditing, user])
+  }, [isEditing, user])
 
   const {
     data: userNeeds,
@@ -113,14 +115,26 @@ export default function CustomerNeedsPage() {
     }
   }, [userNeeds, isLoadingMore]);
 
-  useEffect(() => {
-    if (category !== null) {
-      setNewNeed((prev) => ({ ...prev, category }));
-    }
-    if (currency !== null) {
-      setNewNeed((prev) => ({ ...prev, currency }));
-    }
-  }, [category, currency]);
+  // MODIFIED: Update category handling to include is_service
+  const handleCategorySelect = (category: string, is_service?: boolean) => {
+    setCategory(category as Category);
+    setNewNeed((prev) => ({ ...prev, category, is_service: is_service ?? null }));
+    setShowTypePopup(false); // ADDED: Hide popup when selecting from dropdown
+  };
+
+  // ADDED: Handle custom category input
+  const handleCategoryInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setCategory(value as Category);
+    setNewNeed((prev) => ({ ...prev, category: value, is_service: null }));
+    setShowTypePopup(!!value); // Show popup when typing
+  };
+
+  // ADDED: Handle service/product selection
+  const handleTypeSelect = (is_service: boolean) => {
+    setNewNeed((prev) => ({ ...prev, is_service }));
+    setShowTypePopup(false);
+  };
 
   useEffect(() => {
     if (error && user) {
@@ -135,7 +149,7 @@ export default function CustomerNeedsPage() {
           setToast({ message: 'Error loading needs and no cached data available.', type: 'error' });
         }
       } catch (e) {
-        logError(e, {context:'Failed to parse cached needs'});
+        logError(e, { context: 'Failed to parse cached needs' });
         setToast({ message: 'Error loading cached data.', type: 'error' });
       }
     }
@@ -250,13 +264,13 @@ export default function CustomerNeedsPage() {
             }),
           });
         } catch (emailError) {
-          logError(emailError, {context: 'Failed to send email to loyalist'});
+          logError(emailError, { context: 'Failed to send email to loyalist' });
         }
       }
 
       logError('Notifications and emails sent for users with current user in their loyalists');
     } catch (error) {
-      logError(error, {context:'Error creating notifications for loyalists'});
+      logError(error, { context: 'Error creating notifications for loyalists' });
       setToast({ message: 'Error creating notifications for loyalists.', type: 'error' });
     }
   };
@@ -343,13 +357,13 @@ export default function CustomerNeedsPage() {
             }),
           });
         } catch (emailError) {
-          logError(emailError, {context: 'Failed to send email to premium vendor'});
+          logError(emailError, { context: 'Failed to send email to premium vendor' });
         }
       }
 
       logError('Notifications and emails created for premium offer owners with relevant need alerts');
     } catch (error) {
-      logError(error, {context:'Error creating notifications for premium offers'});
+      logError(error, { context: 'Error creating notifications for premium offers' });
       setToast({ message: 'Error creating premium notifications.', type: 'error' });
     }
   };
@@ -365,9 +379,17 @@ export default function CustomerNeedsPage() {
       !newNeed.description ||
       !newNeed.category ||
       !newNeed.price ||
-      !newNeed.location
+      !newNeed.location ||
+      newNeed.is_service === null
     ) {
-      setToast({ message: 'Please fill in all required fields.', type: 'error' });
+      setToast({ message: `Please fill in all required fields, ${newNeed.is_service && `including whether the category is a service or product.`}`, type: 'error' });
+      return;
+    }
+
+    const categoryUpdated = await checkAndUpdateCategory(newNeed.category, newNeed?.is_service?? false);
+    if (!categoryUpdated) {
+      setToast({ message: 'An issue occured, try again.', type: 'error' });
+      logError('category not updated', {context: 'handlesubmitneeds'});
       return;
     }
 
@@ -383,7 +405,9 @@ export default function CustomerNeedsPage() {
       createdat: new Date().toISOString(),
       updatedat: new Date().toISOString(),
       tags: newNeed.tags || [],
+      is_service: newNeed.is_service,
     };
+    
     setIsLoadingSubmit(true);
     const { data: insertedNeed, error } = await supabase
       .from('needs')
@@ -392,7 +416,7 @@ export default function CustomerNeedsPage() {
       .single();
     if (error) {
       setIsLoadingSubmit(false);
-      logError(error, {context: 'Error inserting need'});
+      logError(error, { context: 'Error inserting need' });
       setToast({ message: 'Error occurred while saving need, please try again.', type: 'error' });
       return;
     }
@@ -412,14 +436,16 @@ export default function CustomerNeedsPage() {
 
     setToast({ message: 'Need created successfully.', type: 'success' });
     try {
-        await getUserInteraction({ recentPrice: newNeed.price, recentCurrency: newNeed.currency?? 'NGN', recentCategory: newNeed.category, recentLocation: newNeed.location, recentTags: newNeed.tags || [] });
-      } catch (error) {
-         setToast({ message: 'A slight error occured.', type: 'error' });
-      logError(error, {context: 'Failed to update user interactions.'});
-      }
-      setIsLoadingSubmit(false);
-    setNewNeed({ customerid: user!.id, tags: [] });
+      await getUserInteraction({ recentPrice: newNeed.price, recentCurrency: newNeed.currency ?? 'NGN', recentCategory: newNeed.category, recentLocation: newNeed.location, recentTags: newNeed.tags || [] });
+    } catch (error) {
+      setToast({ message: 'A slight error occured.', type: 'error' });
+      logError(error, { context: 'Failed to update user interactions.' });
+    }
+    setIsLoadingSubmit(false);
+    setNewNeed({ customerid: user!.id, tags: [], is_service: null });
     setIsEditing(false);
+    setCategory(null); // ADDED: Reset category
+    setShowTypePopup(false); // ADDED: Hide popup
     setAllNeeds([]);
     setPage(0);
     mutate();
@@ -440,7 +466,7 @@ export default function CustomerNeedsPage() {
     setIsLoadingDelete(true);
     const { error: deleteError } = await supabase.from('needs').delete().eq('id', needId);
     if (deleteError) {
-      logError(deleteError, {context: 'Error deleting need'});
+      logError(deleteError, { context: 'Error deleting need' });
       setToast({ message: 'Error occurred while deleting need, please try again.', type: 'error' });
       setIsLoadingDelete(false);
       setIsConfirm(false);
@@ -457,61 +483,61 @@ export default function CustomerNeedsPage() {
     mutate();
   };
 
-   useEffect(() => {
-      let isMounted = true;
-  
-      const updateOffer = async () => {
-        if (typeof window === 'undefined' || !isMounted) return; // --- ADDED: Skip during SSR or unmounted ---
-        if (category !== null) {
-          setNewNeed((prev) => ({ ...prev, category }));
-          try {
-            const suggestion = await getSuggestions(
-              'need',
-              category,
-              null,
-              newNeed?.title,
-              newNeed?.description ?? '',
-              previousSuggestion
-            );
-            if (suggestion && isMounted) {
-              setNewNeed((prev) => ({
-                ...prev,
-                title: suggestion.title,
-                description: suggestion.description,
-              }));
-              setPreviousSuggestion(suggestion);
-            }
-          } catch (error) {
-            logError(error, {context:'Failed to load category suggestions'});
+useEffect(() => {
+    let isMounted = true;
+
+    const updateNeed = async () => {
+      if (typeof window === 'undefined' || !isMounted) return;
+      if (category !== null) {
+        setNewNeed((prev) => ({ ...prev, category }));
+        try {
+          const suggestion = await getSuggestions(
+            'need',
+            category,
+            null,
+            newNeed?.title,
+            newNeed?.description ?? '',
+            previousSuggestion
+          );
+          if (suggestion && isMounted) {
+            setNewNeed((prev) => ({
+              ...prev,
+              title: suggestion.title,
+              description: suggestion.description,
+            }));
+            setPreviousSuggestion(suggestion);
           }
+        } catch (error) {
+          logError(error, { context: 'Failed to load category suggestions' });
         }
-        if (currency !== null && isMounted) {
-          setNewNeed((prev) => ({ ...prev, currency }));
-        }
-      };
-  
-      updateOffer();
-      return () => {
-        isMounted = false;
-      };
-    }, [category, currency, setNewNeed, newNeed?.title, newNeed?.description, previousSuggestion]);
-  
-    useEffect(() => {
+          }
+      if (currency !== null && isMounted) {
+        setNewNeed((prev) => ({ ...prev, currency }));
+      }
+    };
+
+    updateNeed();
+    return () => {
+      isMounted = false;
+    };
+  }, [category, currency, newNeed?.title, newNeed?.description, previousSuggestion]);
+
+  useEffect(() => {
     const fetchTags = async () => {
       if (!category) {
         setAvailableTags([]);
         return;
       }
-  
+
       const suggestionsData = await (await fetch(`/offer_suggestions.json`)).json();
       if (suggestionsData && suggestionsData[category]?.tags) {
         setAvailableTags(Object.keys(suggestionsData[category].tags));
       }
     };
-  
+
     fetchTags();
   }, [category]);
-  
+
   const handleTagsChange = useDebounce(
     useCallback(
       async (tagsInput: string) => {
@@ -519,7 +545,7 @@ export default function CustomerNeedsPage() {
           .split(',')
           .map((tag) => tag.trim())
           .filter((tag) => tag);
-  
+
         try {
           const suggestion = await getSuggestions(
             'offer',
@@ -529,11 +555,11 @@ export default function CustomerNeedsPage() {
             newNeed?.description ?? '',
             previousSuggestion
           );
-  
+
           setNewNeed((prev) => {
             if (!prev) return prev;
             const updated = { ...prev, tags };
-  
+
             if (
               suggestion &&
               (!prev.title ||
@@ -543,13 +569,13 @@ export default function CustomerNeedsPage() {
               updated.title = suggestion.title;
               updated.description = suggestion.description;
             }
-  
+
             return updated;
           });
-  
+
           if (suggestion) setPreviousSuggestion(suggestion);
         } catch (error) {
-          logError(error, {context: 'Failed to load tag suggestions'});
+          logError(error, { context: 'Failed to load tag suggestions' });
           setNewNeed((prev) => (prev ? { ...prev, tags } : prev));
         }
       },
@@ -557,7 +583,7 @@ export default function CustomerNeedsPage() {
     ),
     300
   );
-  
+
 
   const NeedSkeleton = () => (
     <div className="bg-[var(--secondary)] rounded-md w-full animate-pulse h-12 p-2 px-3">
@@ -668,160 +694,183 @@ export default function CustomerNeedsPage() {
   };
 
   return (
-      <div className="min-h-screen w-full bg-[var(--white)]">
-        <ToastNote toast={toast} setToast={setToast} />
-        <div className='flex items-center justify-center max-w-7xl mx-auto px-5 py-2 max-sm:px-0'>
-          <div className='flex items-center justify-between rounded-4xl w-full px-3 py-2 gap-5 bg-[var(--secondary)]'>
-           <span className='dirt flex items-center gap-2 text-[var(--black)]'>SkwerMkt{isPoorNetwork && <span className='text-[10px] poppins text-[var(--accent)]'>(2G)</span>} </span>
-            <span className='flex items-center gap-2 md:gap-5'>
-              <p className='text-sm font-light flex items-center gap-1 text-[var(--dark)]'>{user?.email && <FaRegUserCircle className='text-lg text-[var(--primary)]' />} {truncateText(emailToName(user?.email ?? ''), 8)}</p>
-              <LogoutBtn setToast={setToast} redirect={'customer'} />
-            </span>
-          </div>
+    <div className="min-h-screen w-full bg-[var(--white)]">
+      <ToastNote toast={toast} setToast={setToast} />
+      <div className='flex items-center justify-center max-w-7xl mx-auto px-5 py-2 max-sm:px-0'>
+        <div className='flex items-center justify-between rounded-4xl w-full px-3 py-2 gap-5 bg-[var(--secondary)]'>
+          <span className='dirt flex items-center gap-2 text-[var(--black)]'>SkwerMkt{isPoorNetwork && <span className='text-[10px] poppins text-[var(--accent)]'>(2G)</span>} </span>
+          <span className='flex items-center gap-2 md:gap-5'>
+            <p className='text-sm font-light flex items-center gap-1 text-[var(--dark)]'>{user?.email && <FaRegUserCircle className='text-lg text-[var(--primary)]' />} {truncateText(emailToName(user?.email ?? ''), 8)}</p>
+            <LogoutBtn setToast={setToast} redirect={'customer'} />
+          </span>
         </div>
-        <div className="max-w-7xl mx-auto px-5 pt-10 pb-5  sticky top-0 z-10 bg-[var(--white)] text-lg flex items-center justify-between flex-wrap gap-2">
-          <div onClick={() => router.back()} className="flex items-center gap-2 cursor-pointer">
-            <IoReturnUpBack /> <span className="text-xs">Back</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <BiMessageSquareEdit className="text-xl" /> I need..
-          </div>
-        </div>
-
-        <div className="max-w-7xl mx-auto px-5 pb-10 flex max-md:flex-col gap-5">
-          {/* Create New Need */}
-          <section className="rounded-lg border border-[var(--light)] w-full p-6 max-sm:px-5 mb-6 bg-[var(--white)]">
-            <h2 className="text-[var(--primary)] font-bold mb-5 mt-10">Create a New Need</h2>
-            <button
-              onClick={() => setIsEditing(!isEditing)}
-              className={`bg-[var(--light)] h-10 w-10 rounded-full flex justify-center text-[var(--primary)] items-center animate-pulse hover:animate-none cursor-pointer`}
-            >
-              {isEditing ? <PiTrashSimpleBold /> : <FaPlus />}
-            </button>
-
-            {isEditing && (
-              <div className="mt-5 rounded grid grid-cols-2 max-md:grid-cols-1 md:gap-5 text-sm">
-                <input
-                  type="text"
-                  value={newNeed.title || ''}
-                  onChange={(e) => setNewNeed((prev) => ({ ...prev, title: e.target.value }))}
-                  placeholder="Title"
-                  className="w-full p-2 mb-2 border-b border-[var(--secondary)] outline-none"
-                />
-                <textarea
-                  value={newNeed.description || ''}
-                  onChange={(e) => setNewNeed((prev) => ({ ...prev, description: e.target.value }))}
-                  placeholder="Description"
-                  className="w-full p-2 mb-2 border-b py-0 border-[var(--secondary)] outline-none min-h-[30px]"
-                />
-                <div className="flex items-center p-2 mb-2 border-b border-[var(--secondary)] gap-2">
-                  <Dropdown
-                    label="Category"
-                    options={categoryOptions}
-                    onSelect={(val) => setCategory(val as Category)}
-                  />
-                  <input
-                    type="text"
-                    value={newNeed.category || ''}
-                    readOnly
-                    placeholder="Enter a category"
-                    className="flex-[1] h-full outline-none"
-                  />
-                </div>
-                <input
-                  type="number"
-                  value={newNeed.price || ''}
-                  onChange={(e) => setNewNeed((prev) => ({ ...prev, price: Number(e.target.value) }))}
-                  placeholder="Price"
-                  className="w-full p-2 mb-2 border-b border-[var(--secondary)] outline-none"
-                />
-                <input
-                  type="text"
-                  value={newNeed.priceunit || ''}
-                  onChange={(e) => setNewNeed((prev) => ({ ...prev, priceunit: e.target.value }))}
-                  placeholder="Price Unit (e.g., per unit)"
-                  className="w-full p-2 mb-2 border-b border-[var(--secondary)] outline-none"
-                />
-                <div className="flex items-center p-2 mb-2 border-b border-[var(--secondary)] gap-2">
-                  <Dropdown
-                    label="Currency"
-                    options={currencyCodes}
-                    onSelect={(val) => setCurrency(val as string)}
-                  />
-                  <input
-                    type="text"
-                    value={newNeed.currency || ''}
-                    readOnly
-                    placeholder="Enter a currency"
-                    className="flex-[1] h-full outline-none"
-                  />
-                </div>
-                <input
-                  type="text"
-                  value={tagsInput}
-  onChange={(e) => {
-    const val = e.target.value;
-    setTagsInput(val);
-    handleTagsChange(val);
-  }}
-  placeholder={
-    availableTags.length > 0
-      ? `Try tags like: ${availableTags.slice(0, 3).join(', ')}...`
-      : 'Enter tags, comma-separated'
-  }
-                  className="w-full p-2 mb-2 border-b border-[var(--secondary)] outline-none"
-                />
-                <input
-                  type="text"
-                  value={newNeed.location || ''}
-                  onChange={(e) => setNewNeed((prev) => ({ ...prev, location: e.target.value }))}
-                  placeholder="Location"
-                  className="w-full p-2 mb-2 border-b border-[var(--secondary)] outline-none"
-                />
-                <button
-                  onClick={handleSubmitNeed}
-                  className="bg-[var(--primary)] text-[var(--white)] flex items-center justify-center gap-2 p-3 rounded-xl h-12 cursor-pointer"
-                >
-                  Submit Need
-                  {isLoadingSubmit && <Image src={'/loader.svg'} alt='loading' width={30} height={30} />}
-                </button>
-              </div>
-            )}
-          </section>
-
-          {/* My Needs */}
-          <section className='bg-[var(--white)] sm:w-lg h-fit'>
-            <h2 className="text-[var(--black)] font-bold mb-3">My Needs</h2>
-            {error && (
-              <ToastNote
-                toast={{ message: 'Error occurred while loading needs.', type: 'error' }}
-                setToast={setToast}
-              />
-            )}
-            <NeedsList
-              needs={allNeeds}
-              isLoading={!!user && !userNeeds && !error}
-              loadMore={() => {
-                setIsLoadingMore(true);
-                setPage((prev) => prev + 1);
-              }}
-              hasMore={hasMore}
-              isLoadingMore={isLoadingMore}
-            />
-          </section>
-          {user &&<NotificationIcon userId={user?.id ?? null} />
-                                            }
-        </div>
-        <Confirm
-          isOpen={isConfirm}
-          message="Are you sure you want to delete this need?"
-          onCancel={() => {
-            setIsConfirm(false);
-            setNeedToDelete(null);
-          }}
-          loading={isLoadingDelete}
-          onContinue={() => deleteNeed(needToDelete)}
-        />
       </div>
+      <div className="max-w-7xl mx-auto px-5 pt-10 pb-5  sticky top-0 z-10 bg-[var(--white)] text-lg flex items-center justify-between flex-wrap gap-2">
+        <div onClick={() => router.back()} className="flex items-center gap-2 cursor-pointer">
+          <IoReturnUpBack /> <span className="text-xs">Back</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <BiMessageSquareEdit className="text-xl" /> I need..
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-5 pb-10 flex max-md:flex-col gap-5">
+        {/* Create New Need */}
+        <section className="rounded-lg border border-[var(--light)] w-full p-6 max-sm:px-5 mb-6 bg-[var(--white)]">
+          <h2 className="text-[var(--primary)] font-bold mb-5 mt-10">Create a New Need</h2>
+          <button
+            onClick={() => setIsEditing(!isEditing)}
+            className={`bg-[var(--light)] h-10 w-10 rounded-full flex justify-center text-[var(--primary)] items-center animate-pulse hover:animate-none cursor-pointer`}
+          >
+            {isEditing ? <PiTrashSimpleBold /> : <FaPlus />}
+          </button>
+
+          {isEditing && (
+            <div className="mt-5 rounded grid grid-cols-2 max-md:grid-cols-1 md:gap-5 text-sm">
+              <input
+                type="text"
+                value={newNeed.title || ''}
+                onChange={(e) => setNewNeed((prev) => ({ ...prev, title: e.target.value }))}
+                placeholder="Title"
+                className="w-full p-2 mb-2 border-b border-[var(--secondary)] outline-none"
+              />
+              <textarea
+                value={newNeed.description || ''}
+                onChange={(e) => setNewNeed((prev) => ({ ...prev, description: e.target.value }))}
+                placeholder="Description"
+                className="w-full p-2 mb-2 border-b py-0 border-[var(--secondary)] outline-none min-h-[30px]"
+              />
+              <div className="flex items-center p-2 mb-2 border-b border-[var(--secondary)] gap-2 relative">
+                <Dropdown
+                  label="Category"
+                  onSelect={handleCategorySelect} // MODIFIED: Use new handler
+                  isSearchable
+                  placeholder="Search or select category..." // ADDED: Helpful placeholder
+                />
+                <input
+                  type="text"
+                  value={newNeed.category || ''}
+                  onChange={handleCategoryInputChange} // ADDED: Handle custom input
+                  onFocus={() => setShowTypePopup(!!newNeed.category)} // ADDED: Show popup if category exists
+                  placeholder="Enter or select a category"
+                  className="flex-[1] h-full outline-none"
+                  ref={inputRef}
+                />
+                {/* ADDED: Service/Product selection popup */}
+                {showTypePopup && (
+                  <div className="absolute z-20 bottom-full bg-[var(--white)] border border-[var(--light)] text-[var(--dark)] rounded-xl shadow-xl p-2">
+                    <p className="text-xs mb-2 text-[var(--black)]">This is a?</p>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => handleTypeSelect(true)}
+                        className={`text-xs underline ${newNeed.is_service === true ? 'text-[var(--accent)] font-bold' : ''}`}
+                      >
+                        Service
+                      </button>
+                      <button
+                        onClick={() => handleTypeSelect(false)}
+                        className={`text-xs underline ${newNeed.is_service === false ? 'text-[var(--accent)] font-bold' : ''}`}
+                      >
+                        Product
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+              <input
+                type="number"
+                value={newNeed.price || ''}
+                onChange={(e) => setNewNeed((prev) => ({ ...prev, price: Number(e.target.value) }))}
+                placeholder="Price"
+                className="w-full p-2 mb-2 border-b border-[var(--secondary)] outline-none"
+              />
+              <input
+                type="text"
+                value={newNeed.priceunit || ''}
+                onChange={(e) => setNewNeed((prev) => ({ ...prev, priceunit: e.target.value }))}
+                placeholder="Price Unit (e.g., per unit)"
+                className="w-full p-2 mb-2 border-b border-[var(--secondary)] outline-none"
+              />
+              <div className="flex items-center p-2 mb-2 border-b border-[var(--secondary)] gap-2">
+                <Dropdown
+                  label="Currency"
+                  options={currencyCodes}
+                  onSelect={(val) => setCurrency(val as string)}
+                />
+                <input
+                  type="text"
+                  value={newNeed.currency || ''}
+                  readOnly
+                  placeholder="Enter a currency"
+                  className="flex-[1] h-full outline-none"
+                />
+              </div>
+              <input
+                type="text"
+                value={tagsInput}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setTagsInput(val);
+                  handleTagsChange(val);
+                }}
+                placeholder={
+                  availableTags.length > 0
+                    ? `Try tags like: ${availableTags.slice(0, 3).join(', ')}...`
+                    : 'Enter tags, comma-separated'
+                }
+                className="w-full p-2 mb-2 border-b border-[var(--secondary)] outline-none"
+              />
+              <input
+                type="text"
+                value={newNeed.location || ''}
+                onChange={(e) => setNewNeed((prev) => ({ ...prev, location: e.target.value }))}
+                placeholder="Location"
+                className="w-full p-2 mb-2 border-b border-[var(--secondary)] outline-none"
+              />
+              <button
+                onClick={handleSubmitNeed}
+                className="bg-[var(--primary)] text-[var(--white)] flex items-center justify-center gap-2 p-3 rounded-xl h-12 cursor-pointer"
+              >
+                Submit Need
+                {isLoadingSubmit && <Image src={'/loader.svg'} alt='loading' width={30} height={30} />}
+              </button>
+            </div>
+          )}
+        </section>
+
+        {/* My Needs */}
+        <section className='bg-[var(--white)] sm:w-lg h-fit'>
+          <h2 className="text-[var(--black)] font-bold mb-3">My Needs</h2>
+          {error && (
+            <ToastNote
+              toast={{ message: 'Error occurred while loading needs.', type: 'error' }}
+              setToast={setToast}
+            />
+          )}
+          <NeedsList
+            needs={allNeeds}
+            isLoading={!!user && !userNeeds && !error}
+            loadMore={() => {
+              setIsLoadingMore(true);
+              setPage((prev) => prev + 1);
+            }}
+            hasMore={hasMore}
+            isLoadingMore={isLoadingMore}
+          />
+        </section>
+        {user && <NotificationIcon userId={user?.id ?? null} />
+        }
+      </div>
+      <Confirm
+        isOpen={isConfirm}
+        message="Are you sure you want to delete this need?"
+        onCancel={() => {
+          setIsConfirm(false);
+          setNeedToDelete(null);
+        }}
+        loading={isLoadingDelete}
+        onContinue={() => deleteNeed(needToDelete)}
+      />
+    </div>
   );
 }

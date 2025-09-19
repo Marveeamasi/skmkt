@@ -6,7 +6,7 @@ import { IoPricetagOutline, IoSearch } from 'react-icons/io5';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { User, Offer, Need, Category, getCurrencySymbol, Toast, NetworkInformation, NavigatorNetwork, Interactions } from '@/types';
+import { User, Offer, Need, Category, getCurrencySymbol, Toast, NetworkInformation, NavigatorNetwork, Interactions, CategoryData } from '@/types';
 import { useSupabaseQuery } from '@/hooks/useSupabaseQuery';
 import { useUser } from '@/context/UserContext';
 import { supabase } from '@/lib/supabase';
@@ -635,7 +635,7 @@ export default function Home() {
     async () => {
       let query = supabase
         .from('offers')
-        .select('id, vendorid, title, description, category, old_price, price, is_premium, premium_features, premium_payment_ref, priceunit, currency, location, media, approvals, disapprovals, commentlength, createdat, updatedat, tags')
+        .select('id, vendorid, title, description, category, old_price, is_service, price, is_premium, premium_features, premium_payment_ref, priceunit, currency, location, media, approvals, disapprovals, commentlength, createdat, updatedat, tags')
         .order('updatedat', { ascending: false })
         .order('createdat', { ascending: false })
         .limit(100);
@@ -908,7 +908,6 @@ export default function Home() {
     });
   }, [needsData, user?.interactions]);
 
-  const categoryOptions = Object.values(Category);
   const priceOptions = useMemo(() => (priceData ?? []).slice(0, 40).map(formatPriceForDisplay), [priceData]);
 
   const setPriceSafe = useCallback(async (value: string | null) => {
@@ -945,10 +944,6 @@ export default function Home() {
   const locationOptions = useMemo(() => (locationData ?? []).slice(0, 40), [locationData]);
 
   const setCategorySafe = useCallback(async (value: string | null) => {
-    if (value && !Object.values(Category).includes(value as Category)) {
-      setToast({ message: 'Invalid category selected.', type: 'error' });
-      return;
-    }
     setCategory(value as Category | null);
     if (value && user) {
       try {
@@ -1015,7 +1010,7 @@ export default function Home() {
             >
               All
             </button>
-            <Dropdown label="Category" options={categoryOptions} onSelect={setCategorySafe} />
+            <Dropdown label="Category" onSelect={setCategorySafe} />
             <Dropdown
               label="Price"
               options={priceOptions}

@@ -21,6 +21,7 @@ import Dropdown from '@/components/DropDown';
 import { useUserPresence } from '@/hooks/useUserPresence';
 import { rateLimitThis } from '@/utils/rateLimitThis';
 import { logError } from '@/utils/logError';
+import { checkAndUpdateCategory } from '@/utils/catCheck';
 
 export default function NeedsPage() {
   const { id } = useParams();
@@ -48,8 +49,9 @@ export default function NeedsPage() {
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const [category, setCategory] = useState<Category | null>(null);
   const [currency, setCurrency] = useState<string | null>(null);
-  const categoryOptions = Object.values(Category);
   const isRecipientOnline = useUserPresence(need?.customerid);
+    const [showTypePopup, setShowTypePopup] = useState<boolean>(false);
+    const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (category !== null) {
@@ -59,6 +61,27 @@ export default function NeedsPage() {
       setEditedNeed((prev) => ({ ...prev, currency }));
     }
   }, [category, currency]);
+
+    // MODIFIED: Update category handling to include is_service
+    const handleCategorySelect = (category: string, is_service?: boolean) => {
+      setCategory(category as Category);
+      setEditedNeed((prev) => ({ ...prev, category, is_service: is_service ?? null }));
+      setShowTypePopup(false); // ADDED: Hide popup when selecting from dropdown
+    };
+  
+    // ADDED: Handle custom category input
+    const handleCategoryInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const value = e.target.value;
+      setCategory(value as Category);
+      setEditedNeed((prev) => ({ ...prev, category: value, is_service: null }));
+      setShowTypePopup(!!value); // Show popup when typing
+    };
+  
+    // ADDED: Handle service/product selection
+    const handleTypeSelect = (is_service: boolean) => {
+      setEditedNeed((prev) => ({ ...prev, is_service }));
+      setShowTypePopup(false);
+    };
 
   // Fetch need from Supabase
   const { data: needData, error: needError } = useSupabaseQuery<Need>(
@@ -580,11 +603,13 @@ export default function NeedsPage() {
     !editedNeed.description ||
     !editedNeed.category ||
     !editedNeed.price ||
-    !editedNeed.location
+    !editedNeed.location ||
+    editedNeed.is_service === null
   ) {
-    setToast({ message: 'Please fill in all required fields.', type: 'error' });
+    setToast({ message: `Please fill in all required fields, ${editedNeed.is_service && `including whether the category is a service or product.`}`, type: 'error' });
     return;
   }
+
 
   // Ensure tags are updated from tagsText before saving
   const tagsArray = tagsText
@@ -597,6 +622,13 @@ export default function NeedsPage() {
     tags: tagsArray, // Explicitly set tags from tagsText
     updatedat: new Date().toISOString(),
   };
+
+    const categoryUpdated = await checkAndUpdateCategory(editedNeed.category, editedNeed?.is_service?? false);
+      if (!categoryUpdated) {
+        setToast({ message: 'An issue occured, try again.', type: 'error' });
+        logError('category not updated', {context: 'handlesubmitneeds'});
+        return;
+      }
 
   setNeed(updatedNeed);
   setIsEditing(false);
@@ -705,23 +737,44 @@ export default function NeedsPage() {
               need.title
             )}
           </h1>
-          <div className="flex items-center max-sm:justify-center gap-2 text-sm text-[var(--primary)] mb-4">
+          <div className="flex items-center max-sm:justify-center gap-2 text-sm text-[var(--primary)] mb-4 relative">
             <GoDotFill />
             {isEditing ? (
               <div className='flex gap-2 items-center'>
                 <Dropdown
                   label="Category"
-                  options={categoryOptions}
-                  onSelect={(val) => setCategory(val as Category)}
+                  onSelect={handleCategorySelect} // MODIFIED: Use new handler
+                  isSearchable
+                  placeholder="Search or select category..."
                 />
                 <input
                   type="text"
                   value={editedNeed?.category ?? ''}
-                  readOnly
-                  placeholder="Enter a category"
+                 onChange={handleCategoryInputChange} // ADDED: Handle custom input
+                  onFocus={() => setShowTypePopup(!!editedNeed?.category)} // ADDED: Show popup if category exists
+                  placeholder="Enter or select a category"
                   className="flex-[1] h-full outline-none"
-                  onChange={(e) => setEditedNeed((prev) => (prev ? { ...prev, category: e.target.value as Category } : prev))}
+                  ref={inputRef}
                 />
+                {showTypePopup && (
+                  <div className="absolute z-20 bottom-full bg-[var(--white)] border border-[var(--light)] rounded-xl text-[var(--dark)] shadow-xl p-2">
+                    <p className="text-xs mb-2 text-[var(--black)]">This is a?</p>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => handleTypeSelect(true)}
+                        className={`text-xs underline ${editedNeed?.is_service === true ? 'text-[var(--accent)] font-bold' : ''}`}
+                      >
+                        Service
+                      </button>
+                      <button
+                        onClick={() => handleTypeSelect(false)}
+                        className={`text-xs underline ${editedNeed?.is_service === false ? 'text-[var(--accent)] font-bold' : ''}`}
+                      >
+                        Product
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
               need.category

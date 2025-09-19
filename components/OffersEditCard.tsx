@@ -1,6 +1,6 @@
 import { Offer, Category, User, currencyCodes } from '@/types/index';
 import Image from 'next/image';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FaPlus } from 'react-icons/fa';
 import { IoIosRemoveCircleOutline } from 'react-icons/io';
 import Dropdown from './DropDown';
@@ -23,7 +23,7 @@ interface OffersEditCardProps {
   removeMedia: (index: number) => void;
   addMedia: () => void;
   saveNewOffer: () => void;
-  isProcessingVideo?: {index: number, value: boolean};
+  isProcessingVideo?: { index: number, value: boolean };
   cancelCreateOffer: () => void;
   loading: boolean;
 }
@@ -47,9 +47,10 @@ export default function OffersEditCard({
   const [previousSuggestion, setPreviousSuggestion] = useState<{ title: string; description: string } | null>(null);
   const [availableTags, setAvailableTags] = useState<string[]>([]);
   const [tagsInput, setTagsInput] = useState('');
-  const categoryOptions = Object.values(Category);
+  const [showTypePopup, setShowTypePopup] = useState<boolean>(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-    useEffect(() => {
+  useEffect(() => {
     let isMounted = true;
 
     const updateOffer = async () => {
@@ -74,7 +75,7 @@ export default function OffersEditCard({
             setPreviousSuggestion(suggestion);
           }
         } catch (error) {
-          logError(error, {context: 'Failed to load category suggestions:'});
+          logError(error, { context: 'Failed to load category suggestions:' });
         }
       }
       if (currency !== null && isMounted) {
@@ -89,265 +90,307 @@ export default function OffersEditCard({
   }, [category, currency, setNewOffer, newOffer?.title, newOffer?.description, previousSuggestion]);
 
   useEffect(() => {
-  const fetchTags = async () => {
-    if (!category) {
-      setAvailableTags([]);
-      return;
-    }
-
-    const suggestionsData = await (await fetch(`/offer_suggestions.json`)).json();
-    if (suggestionsData && suggestionsData[category]?.tags) {
-      setAvailableTags(Object.keys(suggestionsData[category].tags));
-    }
-  };
-
-  fetchTags();
-}, [category]);
-
-const handleTagsChange = useDebounce(
-  useCallback(
-    async (tagsInput: string) => {
-      const tags = tagsInput
-        .split(',')
-        .map((tag) => tag.trim())
-        .filter((tag) => tag);
-
-      try {
-        const suggestion = await getSuggestions(
-          'offer',
-          newOffer?.category || null,
-          tags,
-          newOffer?.title,
-          newOffer?.description ?? '',
-          previousSuggestion
-        );
-
-        setNewOffer((prev) => {
-          if (!prev) return prev;
-          const updated = { ...prev, tags };
-
-          if (
-            suggestion &&
-            (!prev.title ||
-              prev.title === 'New Offer' ||
-              prev.title === previousSuggestion?.title)
-          ) {
-            updated.title = suggestion.title;
-            updated.description = suggestion.description;
-          }
-
-          return updated;
-        });
-
-        if (suggestion) setPreviousSuggestion(suggestion);
-      } catch (error) {
-        logError(error, {context: 'Failed to load tag suggestions'});
-        setNewOffer((prev) => (prev ? { ...prev, tags } : prev));
+    const fetchTags = async () => {
+      if (!category) {
+        setAvailableTags([]);
+        return;
       }
-    },
-    [newOffer?.category, newOffer?.title, newOffer?.description, previousSuggestion, setNewOffer]
-  ),
-  300
-);
+
+      const suggestionsData = await (await fetch(`/offer_suggestions.json`)).json();
+      if (suggestionsData && suggestionsData[category]?.tags) {
+        setAvailableTags(Object.keys(suggestionsData[category].tags));
+      }
+    };
+
+    fetchTags();
+  }, [category]);
+
+  const handleTagsChange = useDebounce(
+    useCallback(
+      async (tagsInput: string) => {
+        const tags = tagsInput
+          .split(',')
+          .map((tag) => tag.trim())
+          .filter((tag) => tag);
+
+        try {
+          const suggestion = await getSuggestions(
+            'offer',
+            newOffer?.category || null,
+            tags,
+            newOffer?.title,
+            newOffer?.description ?? '',
+            previousSuggestion
+          );
+
+          setNewOffer((prev) => {
+            if (!prev) return prev;
+            const updated = { ...prev, tags };
+
+            if (
+              suggestion &&
+              (!prev.title ||
+                prev.title === 'New Offer' ||
+                prev.title === previousSuggestion?.title)
+            ) {
+              updated.title = suggestion.title;
+              updated.description = suggestion.description;
+            }
+
+            return updated;
+          });
+
+          if (suggestion) setPreviousSuggestion(suggestion);
+        } catch (error) {
+          logError(error, { context: 'Failed to load tag suggestions' });
+          setNewOffer((prev) => (prev ? { ...prev, tags } : prev));
+        }
+      },
+      [newOffer?.category, newOffer?.title, newOffer?.description, previousSuggestion, setNewOffer]
+    ),
+    300
+  );
+
+    // MODIFIED: Update category handling to include is_service
+    const handleCategorySelect = (category: string, is_service?: boolean) => {
+      setCategory(category as Category);
+      setNewOffer((prev) => ({ ...prev, category, is_service: is_service ?? null }));
+      setShowTypePopup(false); // ADDED: Hide popup when selecting from dropdown
+    };
+  
+    // ADDED: Handle custom category input
+    const handleCategoryInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const value = e.target.value;
+      setCategory(value as Category);
+      setNewOffer((prev) => ({ ...prev, category: value, is_service: null }));
+      setShowTypePopup(!!value); // Show popup when typing
+    };
+  
+    // ADDED: Handle service/product selection
+    const handleTypeSelect = (is_service: boolean) => {
+      setNewOffer((prev) => ({ ...prev, is_service }));
+      setShowTypePopup(false);
+    };
 
   return (
     <div className="bg-[var(--white)] text-[var(--black)] p-8 rounded-xl border border-[#88888830] max-w-4xl mx-auto mb-8">
-              <h2 className="text-3xl font-bold mb-5 text-center" style={{ fontFamily: brandStyles.heading }}>Create New Offer</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm">
-                <div>
-                  <label className="block text-sm font-medium mb-2">Title</label>
-                  <input
-                    type="text"
-                    value={newOffer?.title ?? ''}
-                    onChange={(e) => setNewOffer((prev) => (prev ? { ...prev, title: e.target.value } : prev))}
-                    className="w-full p-3 border border-[#88888830] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--dark)]"
-                  />
-                </div>
-                <div className='flex gap-2 items-center'>
-                     <Dropdown
-                                      label="Category"
-                                      options={categoryOptions}
-                                      onSelect={(val) => setCategory(val as Category)}
-                                    />
-                                    <input
-                                      type="text"
-                                      value={newOffer?.category ?? ''}
-                                      readOnly
-                                      placeholder="Enter a category"
-                                      className="flex-[1] h-full outline-none"
-                                      onChange={(e) => setNewOffer((prev) => (prev ? { ...prev, category: e.target.value as Category } : prev))}
-                                    />
-                </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium mb-2">Description</label>
-                  <textarea
-                    value={newOffer?.description ?? ''}
-                    onChange={(e) => setNewOffer((prev) => (prev ? { ...prev, description: e.target.value } : prev))}
-                    className="w-full p-3 border border-[#88888830] rounded-lg min-h-[100px] focus:outline-none focus:ring-2 focus:ring-[var(--dark)]"
-                  />
-                </div>
-                <div className='flex gap-2 items-center '>
-                     <Dropdown
-                                      label="Currency"
-                                      options={currencyCodes}
-                                     onSelect={(val) => setCurrency(val as string)}
-                                    />
-                                    <input
-                                      type="text"
-                                      value={newOffer?.currency ?? ''}
-                                      readOnly
-                                      placeholder="Enter a currency"
-                                      className="flex-[1] h-full outline-none"
-                                      onChange={(e) => setNewOffer((prev) => (prev ? { ...prev, currency: e.target.value as string } : prev))}
-                                    />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">Price</label>
-                  <div className="flex gap-4">
-                    <input
-                      type="number"
-                      value={newOffer?.price?.toString() ?? ''}
-                      onChange={(e) => {
-  const val = e.target.value;
-  setNewOffer((prev) =>
-    prev ? { ...prev, price: val === '' ? undefined : Number(val) } : prev
-  );
-}}
-                      className="w-full p-3 border border-[#88888830] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--dark)]"
-                    />
-                    <input
-                      type="text"
-                      value={newOffer?.priceunit ?? ''}
-                      onChange={(e) => setNewOffer((prev) => (prev ? { ...prev, priceunit: e.target.value } : prev))}
-                      className="w-full p-3 border border-[#88888830] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--dark)]"
-                      placeholder="per unit ~ per hour"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">Location</label>
-                  <input
-                    type="text"
-                    value={newOffer?.location ?? ''}
-                    onChange={(e) => setNewOffer((prev) => (prev ? { ...prev, location: e.target.value } : prev))}
-                    className="w-full p-3 border border-[#88888830] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--dark)]"
-                  />
-                </div>
-                <div className="md:col-span-1">
-                  <label className="block text-sm font-medium mb-2">Tags (comma-separated)</label>
-                    <input
+      <h2 className="text-3xl font-bold mb-5 text-center" style={{ fontFamily: brandStyles.heading }}>Create New Offer</h2>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm">
+        <div>
+          <label className="block text-sm font-medium mb-2">Title</label>
+          <input
             type="text"
-             value={tagsInput}
-  onChange={(e) => {
-    const val = e.target.value;
-    setTagsInput(val);
-    handleTagsChange(val);
-  }}
-  placeholder={
-    availableTags.length > 0
-      ? `Try tags like: ${availableTags.slice(0, 3).join(', ')}...`
-      : 'Enter tags, comma-separated'
-  }
+            value={newOffer?.title ?? ''}
+            onChange={(e) => setNewOffer((prev) => (prev ? { ...prev, title: e.target.value } : prev))}
             className="w-full p-3 border border-[#88888830] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--dark)]"
           />
-                </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium mb-2">{vendor?.ispremium && vendor.subbed? `Media (5+ images, up to 15mb quality video)`:`Media (3-5 images, 15 secs quality video)`}</label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                 {(newOffer?.media ?? []).map((media, index) => (
-  <div key={index} className="flex items-center p-4 gap-4 justify-between bg-[#88888810] rounded-lg">
-    <div className="flex-1">
-      {mediaPreviews[index] ? (
-        media.type === 'video' ? (
-           <>
-           {
-            isProcessingVideo && isProcessingVideo.index===index && isProcessingVideo.value===true ?
-            <div className="w-full h-48 relative flex justify-center items-center">
-             <Image src={'/loader.svg'} alt={'a moment..'} width={100} height={100} className='absolute z-2'/>
-          <Image src={'/blur.webp'} alt={`blur`} width={500} height={500} className="rounded-lg w-full object-cover h-full blur-xl" priority />
-             </div>
-            :
-         <video src={mediaPreviews[index]} controls className="rounded-lg w-full object-cover h-48" />
-            }
-            </>
-        ) : (
-          <Image src={mediaPreviews[index]} alt={`Preview ${index}`} width={500} height={500} className="rounded-lg w-full object-cover h-48" priority />
-        )
-      ) : (
-        media.url && media.url !== '/dummy.webp' ? (
-          media.type === 'video' ? (
-            <video src={media.url} controls className="rounded-lg w-full object-cover h-48" />
-          ) : (
-            <Image src={media.url} alt={`Media ${index}`} width={500} height={500} className="rounded-lg w-full object-cover h-48" priority />
-          )
-        ) : (
-          <>
-           {
-            isProcessingVideo && isProcessingVideo.index===index && isProcessingVideo.value===true ?
-            <div className="w-full h-48 relative flex justify-center items-center">
-             <Image src={'/loader.svg'} alt={'a moment..'} width={100} height={100} className='absolute z-2'/>
-             <Image src={'/blur.webp'} alt={`blur`} width={500} height={500} className="rounded-lg w-full object-cover h-full blur-xl" priority />
-             </div>
-            :
-          <div className="w-full h-48 bg-[#88888820] rounded-lg flex items-center justify-center">Upload Media</div>
-            }
-            </>
-        )
-      )}
-    </div>
-    <div className="flex flex-col gap-2">
-      <label
-        htmlFor={`upload-new-${index}`}
-        className="p-2 px-4 text-sm font-medium hover:opacity-80 transition text-center cursor-pointer bg-[var(--light)]"
-        style={{ borderRadius: `${vendor?.hero?.buttonStyle ?? '0'}px` }}
-      >
-        Upload
-      </label>
-      <input
-        type="file"
-        id={`upload-new-${index}`}
-        accept="image/jpeg,image/png,image/jpg, image/webp,video/mp4,video/webm,video/ogg"
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) handleFileUpload(index, file);
-        }}
-        className="hidden"
-      />
-      <button
-        onClick={() => removeMedia(index)}
-        className="p-2 rounded-full hover:bg-[#88888820] transition"
-      >
-        <IoIosRemoveCircleOutline className="text-2xl" />
-      </button>
-    </div>
-  </div>
-))}
+        </div>
+        <div className='flex gap-2 items-center relative'>
+          <Dropdown
+            label="Category"
+            onSelect={handleCategorySelect} // MODIFIED: Use new handler
+                  isSearchable
+                  placeholder="Search or select category..."
+          />
+          <input
+            type="text"
+            value={newOffer?.category ?? ''}
+            className="flex-[1] h-full outline-none"
+            onChange={handleCategoryInputChange} // ADDED: Handle custom input
+                  onFocus={() => setShowTypePopup(!!newOffer?.category)} // ADDED: Show popup if category exists
+                  placeholder="Enter or select a category"
+            ref={inputRef}
+          />
+          {showTypePopup && (
+                  <div className="absolute z-20 bottom-full bg-[var(--white)] border border-[var(--light)] text-[var(--dark)] rounded-xl shadow-xl p-2">
+                    <p className="text-xs mb-2 text-[var(--black)]">This is a?</p>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => handleTypeSelect(true)}
+                        className={`text-xs underline ${newOffer?.is_service === true ? 'text-[var(--accent)] font-bold' : ''}`}
+                      >
+                        Service
+                      </button>
+                      <button
+                        onClick={() => handleTypeSelect(false)}
+                        className={`text-xs underline ${newOffer?.is_service === false ? 'text-[var(--accent)] font-bold' : ''}`}
+                      >
+                        Product
+                      </button>
+                    </div>
                   </div>
-                  <button
-                    onClick={addMedia}
-                    className="mt-4 p-3 border border-[var(--dark)] text-[var(--black)] px-5 text-sm font-medium hover:opacity-80 transition flex items-center gap-2"
+                )}
+        </div>
+        <div className="md:col-span-2">
+          <label className="block text-sm font-medium mb-2">Description</label>
+          <textarea
+            value={newOffer?.description ?? ''}
+            onChange={(e) => setNewOffer((prev) => (prev ? { ...prev, description: e.target.value } : prev))}
+            className="w-full p-3 border border-[#88888830] rounded-lg min-h-[100px] focus:outline-none focus:ring-2 focus:ring-[var(--dark)]"
+          />
+        </div>
+        <div className='flex gap-2 items-center '>
+          <Dropdown
+            label="Currency"
+            options={currencyCodes}
+            onSelect={(val) => setCurrency(val as string)}
+          />
+          <input
+            type="text"
+            value={newOffer?.currency ?? ''}
+            readOnly
+            placeholder="Enter a currency"
+            className="flex-[1] h-full outline-none"
+            onChange={(e) => setNewOffer((prev) => (prev ? { ...prev, currency: e.target.value as string } : prev))}
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-2">Price</label>
+          <div className="flex gap-4">
+            <input
+              type="number"
+              value={newOffer?.price?.toString() ?? ''}
+              onChange={(e) => {
+                const val = e.target.value;
+                setNewOffer((prev) =>
+                  prev ? { ...prev, price: val === '' ? undefined : Number(val) } : prev
+                );
+              }}
+              className="w-full p-3 border border-[#88888830] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--dark)]"
+            />
+            <input
+              type="text"
+              value={newOffer?.priceunit ?? ''}
+              onChange={(e) => setNewOffer((prev) => (prev ? { ...prev, priceunit: e.target.value } : prev))}
+              className="w-full p-3 border border-[#88888830] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--dark)]"
+              placeholder="per unit ~ per hour"
+            />
+          </div>
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-2">Location</label>
+          <input
+            type="text"
+            value={newOffer?.location ?? ''}
+            onChange={(e) => setNewOffer((prev) => (prev ? { ...prev, location: e.target.value } : prev))}
+            className="w-full p-3 border border-[#88888830] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--dark)]"
+          />
+        </div>
+        <div className="md:col-span-1">
+          <label className="block text-sm font-medium mb-2">Tags (comma-separated)</label>
+          <input
+            type="text"
+            value={tagsInput}
+            onChange={(e) => {
+              const val = e.target.value;
+              setTagsInput(val);
+              handleTagsChange(val);
+            }}
+            placeholder={
+              availableTags.length > 0
+                ? `Try tags like: ${availableTags.slice(0, 3).join(', ')}...`
+                : 'Enter tags, comma-separated'
+            }
+            className="w-full p-3 border border-[#88888830] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--dark)]"
+          />
+        </div>
+        <div className="md:col-span-2">
+          <label className="block text-sm font-medium mb-2">`Media (3+)</label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {(newOffer?.media ?? []).map((media, index) => (
+              <div key={index} className="flex items-center p-4 gap-4 justify-between bg-[#88888810] rounded-lg">
+                <div className="flex-1">
+                  {mediaPreviews[index] ? (
+                    media.type === 'video' ? (
+                      <>
+                        {
+                          isProcessingVideo && isProcessingVideo.index === index && isProcessingVideo.value === true ?
+                            <div className="w-full h-48 relative flex justify-center items-center">
+                              <Image src={'/loader.svg'} alt={'a moment..'} width={100} height={100} className='absolute z-2' />
+                              <Image src={'/blur.webp'} alt={`blur`} width={500} height={500} className="rounded-lg w-full object-cover h-full blur-xl" priority />
+                            </div>
+                            :
+                            <video src={mediaPreviews[index]} controls className="rounded-lg w-full object-cover h-48" />
+                        }
+                      </>
+                    ) : (
+                      <Image src={mediaPreviews[index]} alt={`Preview ${index}`} width={500} height={500} className="rounded-lg w-full object-cover h-48" priority />
+                    )
+                  ) : (
+                    media.url && media.url !== '/dummy.webp' ? (
+                      media.type === 'video' ? (
+                        <video src={media.url} controls className="rounded-lg w-full object-cover h-48" />
+                      ) : (
+                        <Image src={media.url} alt={`Media ${index}`} width={500} height={500} className="rounded-lg w-full object-cover h-48" priority />
+                      )
+                    ) : (
+                      <>
+                        {
+                          isProcessingVideo && isProcessingVideo.index === index && isProcessingVideo.value === true ?
+                            <div className="w-full h-48 relative flex justify-center items-center">
+                              <Image src={'/loader.svg'} alt={'a moment..'} width={100} height={100} className='absolute z-2' />
+                              <Image src={'/blur.webp'} alt={`blur`} width={500} height={500} className="rounded-lg w-full object-cover h-full blur-xl" priority />
+                            </div>
+                            :
+                            <div className="w-full h-48 bg-[#88888820] rounded-lg flex items-center justify-center">Upload Media</div>
+                        }
+                      </>
+                    )
+                  )}
+                </div>
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor={`upload-new-${index}`}
+                    className="p-2 px-4 text-sm font-medium hover:opacity-80 transition text-center cursor-pointer bg-[var(--light)]"
                     style={{ borderRadius: `${vendor?.hero?.buttonStyle ?? '0'}px` }}
                   >
-                    <FaPlus/> Media
+                    Upload
+                  </label>
+                  <input
+                    type="file"
+                    id={`upload-new-${index}`}
+                    accept="image/jpeg,image/png,image/jpg, image/webp,video/mp4,video/webm,video/ogg"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleFileUpload(index, file);
+                    }}
+                    className="hidden"
+                  />
+                  <button
+                    onClick={() => removeMedia(index)}
+                    className="p-2 rounded-full hover:bg-[#88888820] transition"
+                  >
+                    <IoIosRemoveCircleOutline className="text-2xl" />
                   </button>
                 </div>
               </div>
-              <div className="flex items-center gap-4 mt-5">
-                <button
-                  onClick={saveNewOffer}
-                  className="p-3 px-5 text-sm font-medium hover:opacity-80 transition"
-                  style={{ background: brandStyles.accent, color: '#000000', borderRadius: `${vendor?.hero?.buttonStyle ?? '0'}px` }}
-                >
-                  {loading? 'Saving offer..':'Save Offer'}
-                </button>
-                <button
-                  onClick={cancelCreateOffer}
-                  className="p-3 px-5 text-sm font-medium hover:opacity-80 transition bg-[#88888820]"
-                  style={{ borderRadius: `${vendor?.hero?.buttonStyle ?? '0'}px` }}
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
+            ))}
+          </div>
+          <button
+            onClick={addMedia}
+            className="mt-4 p-3 border border-[var(--dark)] text-[var(--black)] px-5 text-sm font-medium hover:opacity-80 transition flex items-center gap-2"
+            style={{ borderRadius: `${vendor?.hero?.buttonStyle ?? '0'}px` }}
+          >
+            <FaPlus /> Media
+          </button>
+        </div>
+      </div>
+      <div className="flex items-center gap-4 mt-5">
+        <button
+          onClick={saveNewOffer}
+          className="p-3 px-5 text-sm font-medium hover:opacity-80 transition"
+          style={{ background: brandStyles.accent, color: '#000000', borderRadius: `${vendor?.hero?.buttonStyle ?? '0'}px` }}
+        >
+          {loading ? 'Saving offer..' : 'Save Offer'}
+        </button>
+        <button
+          onClick={cancelCreateOffer}
+          className="p-3 px-5 text-sm font-medium hover:opacity-80 transition bg-[#88888820]"
+          style={{ borderRadius: `${vendor?.hero?.buttonStyle ?? '0'}px` }}
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
   );
 }

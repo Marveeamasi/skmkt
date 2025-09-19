@@ -1,93 +1,19 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { Category } from '@/types';
+import { supabase } from '@/lib/supabase';
+import { CategoryData } from '@/types';
 
 interface DropdownProps {
   label: string;
   options?: string[];
-  onSelect: (option: string) => void;
+  onSelect: (option: string, isService?: boolean) => void;
   isSearchable?: boolean;
   placeholder?: string;
   font?: string;
   bg?: string;
   color?: string;
 }
-
-const categoryHierarchy = {
-  'Food': {
-    services: [
-      Category.FoodDelivery,
-      Category.Catering,
-      Category.PersonalChef,
-    ],
-    products: [
-      Category.RawFoodstuff,
-      Category.PackagedGroceries,
-      Category.StreetFood,
-    ],
-  },
-  'Fashion & Beauty': {
-    services: [
-      Category.Tailoring,
-      Category.Makeup,
-      Category.HairStyling,
-    ],
-    products: [
-      Category.Clothing,
-      Category.Accessories,
-      Category.Cosmetics,
-    ],
-  },
-  'Real Estate & Home Services': {
-    services: [
-      Category.HouseAgent,
-      Category.HomeRepairs,
-      Category.Cleaning,
-    ],
-    products: [
-      Category.BuildingMaterials,
-      Category.Appliances,
-      Category.Furniture,
-    ],
-  },
-  'Tech & Repairs': {
-    services: [
-      Category.PhoneRepairs,
-      Category.Installations,
-      Category.DataVendors,
-    ], 
-    products: [
-      Category.Smartphones,
-      Category.HomeElectronics,
-      Category.AccessoriesGadgets,
-    ],
-  },
-  'Creative & Events': {
-    services: [
-      Category.GraphicDesign,
-      Category.EventPlanning,
-      Category.Printing,
-    ],
-    products: [
-      Category.Art,
-    ],
-  },
-  'Transport & Logistics': {
-    services: [
-      Category.CarRepairs,
-      Category.CarWash,
-      Category.Rentals,
-      Category.Logistics,
-    ],
-    products: [
-      Category.Cars,
-      Category.SpareParts,
-    ],
-  },
-};
-
-type ParentCategory = keyof typeof categoryHierarchy;
 
 export default function Dropdown({
   label,
@@ -102,14 +28,24 @@ export default function Dropdown({
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
  const [hovered, setHovered] = useState<string | null>(null);
-  const [selectedParent, setSelectedParent] = useState<ParentCategory | null>(
-    null
-  );
-  const [selectedType, setSelectedType] = useState<
-    'services' | 'products' | null
-  >(null);
-
+const [selectedParent, setSelectedParent] = useState<string | null>(null);
+const [selectedType, setSelectedType] = useState<'services' | 'products' | null>(null);
+const [categories, setCategories] = useState<CategoryData[]>([]);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+    const fetchCategories = async () => {
+      if (label === 'Category') {
+        const { data, error } = await supabase
+          .from('categories')
+          .select('group_name, services, products');
+        if (!error && data) {
+          setCategories(data);
+        }
+      }
+    };
+    fetchCategories();
+  }, [label]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -131,19 +67,17 @@ export default function Dropdown({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [label]);
 
-
-  // ✅ category-specific logic
   let displayOptions: string[] = [];
   if (label === 'Category') {
     if (!selectedParent) {
-      displayOptions = Object.keys(categoryHierarchy);
+      displayOptions = categories.map(cat => cat.group_name);
     } else if (!selectedType) {
       displayOptions = ['services', 'products'];
     } else {
-      displayOptions = categoryHierarchy[selectedParent][selectedType];
+      const selectedCategory = categories.find(cat => cat.group_name === selectedParent);
+      displayOptions = selectedCategory ? selectedCategory[selectedType] : [];
     }
   } else {
-    // ✅ for Price/Location, just use props
     displayOptions = options;
   }
 
@@ -153,15 +87,14 @@ export default function Dropdown({
     )
     : displayOptions;
 
-  const handleClick = (option: string) => {
+const handleClick = (option: string) => {
     if (label === 'Category') {
       if (!selectedParent) {
-        setSelectedParent(option as ParentCategory);
+        setSelectedParent(option);
       } else if (!selectedType) {
         setSelectedType(option as 'services' | 'products');
       } else {
-        onSelect(option);
-        // reset
+        onSelect(option, selectedType === 'services');
         setIsOpen(false);
         setSearch('');
         setSelectedParent(null);

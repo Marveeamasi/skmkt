@@ -72,41 +72,12 @@ export const FooterSchema = z.object({
   bankAccounts: z.array(BankAccountSchema)
 });
 
-export enum Category {
-  FoodDelivery = 'Food Delivery',
-  Catering = 'Catering Services',
-  PersonalChef = 'Personal Chef / Small Chops',
-  RawFoodstuff = 'Raw Foodstuff',
-  PackagedGroceries = 'Packaged Groceries',
-  StreetFood = 'Street Food & Snacks',
-  Tailoring = 'Tailoring / Fashion Design',
-  Makeup = 'Makeup Services',
-  HairStyling = 'Hair Styling / Barbing',
-  Clothing = 'Clothing',
-  Accessories = 'Shoes, Bags & Jewelry',
-  Cosmetics = 'Cosmetics & Skincare',
-  HouseAgent = 'House / Land Agent',
-  HomeRepairs = 'Plumbing / Electrical / Carpentry', 
-  Cleaning = 'Cleaning & Fumigation',
-  BuildingMaterials = 'Building Materials',
-  Appliances = 'Home Appliances',
-  Furniture = 'Furniture & Fittings',
-  PhoneRepairs = 'Phone & Computer Repairs',
-  Installations = 'DSTV / CCTV / Solar Installation',
-  DataVendors = 'Internet & Data Subscription',
-  Smartphones = 'Smartphones & Tablets',
-  HomeElectronics = 'TV / AC / Sound Systems',
-  AccessoriesGadgets = 'Chargers, Earphones & Power Banks',
-  Art= 'Art Work & Crafts',
-  GraphicDesign = 'Graphic Design & Digital Services',
-  EventPlanning = 'Event Planning',
-  Printing = 'Printing & Branding',
-  Logistics = 'Logistics & Delivery',
-  Cars = 'Cars & Vehicles',
-  SpareParts = 'Spare Parts & Accessories',
-  CarRepairs = 'Car Repairs / Mechanics',
-  CarWash = 'Car Wash / Detailing',
-  Rentals = 'Event Rentals / Equipment Hire',
+export type Category = string | null;
+
+export interface CategoryData {
+  group_name: string;
+  services: string[];
+  products: string[];
 }
 
 export interface User {
@@ -142,7 +113,7 @@ export interface Offer {
   vendorid: string;
   title: string;
   description: string | null;
-  category: Category | null;
+  category: Category;
   price: number | null;
   priceunit: string | null;
   currency: string | null;
@@ -158,6 +129,7 @@ export interface Offer {
   old_price: string | null;
   premium_features: PremiumFeatureType; // its array of strings[can be either of: "alert on relevant needs", "more media"]
   premium_payment_ref: string | null;
+  is_service: boolean | null;
 }
 
 export interface Need {
@@ -165,7 +137,7 @@ export interface Need {
   customerid: string;
   title: string;
   description: string | null;
-  category: Category | null;
+  category: Category;
   price: number | null;
   priceunit: string | null;
   currency: string | null;
@@ -173,6 +145,7 @@ export interface Need {
   createdat: string;
   updatedat: string;
   tags: string[] | null;
+  is_service?: boolean | null;
 }
 
 export interface Interactions {
