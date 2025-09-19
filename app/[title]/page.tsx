@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, ReactNode, useRef } from 'react';
 import { notFound, useParams, useRouter } from 'next/navigation';
-import { User, Offer, Media, SocialMedia, HeroSection, Footer, Category, Toast, NetworkInformation, NavigatorNetwork, getBankImage, BankAccountSchema, BankAccount, themes } from '@/types/index';
+import { User, Offer, Media, SocialMedia, HeroSection, Footer, Toast, NetworkInformation, NavigatorNetwork, getBankImage, BankAccountSchema, BankAccount, themes } from '@/types/index';
 import { IoMenu } from 'react-icons/io5';
 import moment from 'moment';
 import Image from 'next/image';

@@ -138,13 +138,13 @@ const features = [
   {
     title: 'Sell with Offers',
     description:
-      'List your products or services in 3 easy steps: add 3 to 5 images (and an optional 15 second video), set your price, location, and category (like Catering or Phone Repairs), then publish to notify your loyalists instantly. Want more reach?  You can place an alert on your offer, you’ll get notified forever whenever anyone posts a need matching it, even if they’re not your loyalist! Chat privately with buyers, track offer engagments, and visit your notification page for instant messages and need alerts.',
+      'List your products or services in 3 easy steps: add 3+ media you want from your device, set your price, location, and category (like Catering or Phone Repairs), then publish to notify your loyalists instantly. Want more reach?  You can place an alert on your offer, you’ll get notified forever whenever anyone posts a need matching it, even if they’re not your loyalist! Chat privately with buyers, track offer engagments, and visit your notification page for instant messages and need alerts.',
     video: '/demo-offers.mp4',
   },
   {
     title: 'Write Your Needs',
     description:
-      'Looking for something? Post your need in 2 minutes: describe what you want, set your price, choose a category (like Hair Styling or Furniture), and add your location. Sellers matching your need get notified instantly, and you can chat privately to finalize deals. Your loyalists’ needs always trigger instant alerts for you, so check your notification page regularly for updates and messages. Rate offers to build trust and comment to connect with the Skwermkt community!',
+      'Looking for something? Post your need in few seconds: describe what you want, set your price, choose a category (like Hair Styling or Furniture), and add your location. Sellers matching your need get notified instantly, and you can chat privately to finalize deals. Your loyalists’ needs always trigger instant alerts for you, so check your notification page regularly for updates and messages. Rate offers to build trust and comment to connect with the Skwermkt community!',
     video: '/demo-needs.mp4',
   },
 ];
@@ -214,7 +214,7 @@ const FeaturesSection = () => {
     {
       icon: <IoPricetagOutline className="text-3xl text-[var(--accent)]" />,
       title: 'Grow Loyalists',
-      description: 'Your followers get instant alerts for new offers. Hit 1,000 loyalists to unlock free VIP status forever—more reach, zero cost!',
+      description: 'Your followers get instant alerts for new offers. Hit 100 loyalists to unlock free VIP status forever, more reach, zero cost!',
     },
     {
       icon: <BiMessageSquareEdit className="text-3xl text-[var(--primary)]" />,
@@ -399,16 +399,16 @@ const PremiumSection = () => {
         <motion.h2
           initial={{ opacity: 0, scale: 0.8 }}
           animate={controls}
-          className="text-3xl max-sm:text-xl font-semibold mb-6 text-[var(--primary)]"
+          className="text-5xl max-sm:text-2xl font-semibold mb-6 text-[var(--accent)] doodle"
         >
-          Go VIP: Unlock Superpowers
+          Unlock Superpowers
         </motion.h2>
         <motion.p
           initial={{ opacity: 0, scale: 0.8 }}
           animate={controls}
           className="font-light max-w-2xl mx-auto mb-8 text-[var(--black)]"
         >
-          Become a VIP to reach more buyers! Post up to 10 media (including full-quality 15MB videos), get featured on our homepage showcase, and send alerts to anyone whose needs match your offers. Or hit 1,000 loyalists for <b>free VIP forever</b>—race to it!
+          Become a VIP to reach more buyers! Post 15 seconds video 5+, get featured at the top of everyone's screen when they go through the market updates, and send alerts to anyone whose needs match your offers EVEN IF THEY ARE NOT YOUR LOYALIST. Or hit 100 loyalists for <b>free VIP forever</b>,race to it!
         </motion.p>
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
@@ -438,7 +438,7 @@ const PremiumSection = () => {
           animate={controls}
           className="font-light max-w-2xl mx-auto text-[var(--black)]"
         >
-          <b>Pro Tip:</b> Grow your loyalists to 1,000 and enjoy all VIP perks for free—no payments, ever! Your followers are your superpower.
+          <b>Pro Tip:</b> Grow your loyalists to 100 and enjoy all VIP perks for free, no payments, ever! Your followers are your superpower.
         </motion.p>
       </div>
     </section>

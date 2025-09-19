@@ -6,7 +6,7 @@ import { IoPricetagOutline, IoSearch } from 'react-icons/io5';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { User, Offer, Need, Category, getCurrencySymbol, Toast, NetworkInformation, NavigatorNetwork, Interactions, CategoryData } from '@/types';
+import { User, Offer, Need, Category, getCurrencySymbol, Toast, NetworkInformation, NavigatorNetwork, Interactions } from '@/types';
 import { useSupabaseQuery } from '@/hooks/useSupabaseQuery';
 import { useUser } from '@/context/UserContext';
 import { supabase } from '@/lib/supabase';
