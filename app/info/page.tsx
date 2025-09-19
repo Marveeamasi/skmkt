@@ -408,7 +408,7 @@ const PremiumSection = () => {
           animate={controls}
           className="font-light max-w-2xl mx-auto mb-8 text-[var(--black)]"
         >
-          Become a VIP to reach more buyers! Post 15 seconds video 5+, get featured at the top of everyone's screen when they go through the market updates, and send alerts to anyone whose needs match your offers EVEN IF THEY ARE NOT YOUR LOYALIST. Or hit 100 loyalists for <b>free VIP forever</b>,race to it!
+          Become a VIP to reach more buyers! Post 15 seconds video 5+, get featured at the top of everyone&apos;s screen when they go through the market updates, and send alerts to anyone whose needs match your offers EVEN IF THEY ARE NOT YOUR LOYALIST. Or hit 100 loyalists for <b>free VIP forever</b>,race to it!
         </motion.p>
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
