@@ -5,12 +5,12 @@ import { AnimatePresence, motion, useAnimation } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
 import { CurrentUser, useUser } from '@/context/UserContext';
-import { IoPricetagOutline } from 'react-icons/io5';
 import { BiMessageSquareEdit } from 'react-icons/bi';
 import { User } from '@/types';
 import { CiGlobe } from 'react-icons/ci';
 import { FaCrown } from 'react-icons/fa';
 import { NotificationIcon } from '@/components/NotificationIcon';
+import { MdOutlineLoyalty } from 'react-icons/md';
 
 // Utility to get greeting based on user's timezone
 const getTimeBasedGreeting = () => {
@@ -206,12 +206,12 @@ const FeaturesSection = () => {
 
   const features = [
     {
-      icon: <CiGlobe className="text-3xl text-[var(--primary)]" />,
+      icon: <CiGlobe className="text-3xl text-[var(--black)]" />,
       title: 'Instant Webpage (Brandpage)',
       description: `Get ${process.env.NEXT_PUBLIC_APP_URL}/your-name with a hero image, about section, and footer. Customize fonts, colors, and layouts for free—no coding, no fees.`,
     },
     {
-      icon: <IoPricetagOutline className="text-3xl text-[var(--accent)]" />,
+      icon: <MdOutlineLoyalty className="text-3xl text-[var(--accent)]" />,
       title: 'Grow Loyalists (followers)',
       description: 'Your followers get instant alerts for new offers. Hit 100 loyalists (followers) to unlock free VIP status forever, more reach, zero cost!',
     },
@@ -414,9 +414,10 @@ const SuccessStoriesSection = () => {
   return (
     <section id="success-stories" className="py-20 max-sm:py-10 bg-[var(--white)] min-h-[70vh]">
       <div className="max-w-7xl mx-auto px-5">
-        <h2 className="text-3xl max-sm:text-xl font-semibold text-center mb-12 text-[var(--black)]">
+        <h2 className="text-3xl max-sm:text-xl font-semibold text-center mb-5 text-[var(--black)]">
           Real People, Real Wins
         </h2>
+         <hr className="w-15 mb-20 mx-auto border-2 text-[var(--accent)] rounded-full" />
         <AnimatePresence mode="wait">
           <motion.div
             key={currentPage}
@@ -493,7 +494,7 @@ const PremiumSection = () => {
         <motion.h2
           initial={{ opacity: 0, scale: 0.8 }}
           animate={controls}
-          className="text-5xl max-sm:text-2xl font-semibold mb-6 text-[var(--dark)] doodle"
+          className="text-5xl max-sm:text-2xl font-semibold mb-6 text-[var(--dark)]"
         >
           What users can pay for
         </motion.h2>

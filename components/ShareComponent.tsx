@@ -28,7 +28,7 @@ export const ShareComponent = ({ share, setToast }: ShareComponentProps) => {
       await navigator.clipboard.writeText(textToShare);
      setToast({message: `Copied your site's live URL`, type: 'success'});
     } catch (error) {
-      setToast({message: 'Failed to copy text', type: 'error'});
+      logError(error, {context:'issues with share'})
     }
 
     // Try using the Web Share API
@@ -38,7 +38,7 @@ export const ShareComponent = ({ share, setToast }: ShareComponentProps) => {
           text: textToShare,
         });
       } catch (error) {
-        logError('issues with share')
+        logError(error, {context:'issues with share'})
       }
     }
   }, [share]);
