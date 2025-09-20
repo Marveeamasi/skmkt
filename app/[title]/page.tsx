@@ -24,6 +24,8 @@ import { OfferList } from '@/components/OfferList';
 import { IoIosPricetag } from 'react-icons/io';
 import PremiumUserBtn from '@/components/PremiumUserBtn';
 import { rateLimitThis } from '@/utils/rateLimitThis';
+import { NotificationIcon } from '@/components/NotificationIcon';
+import { ShareComponent } from '@/components/ShareComponent';
 
 const getOnlineUsers = async (): Promise<Set<string>> => {
   return new Promise((resolve, reject) => {
@@ -1297,6 +1299,7 @@ Or reach us anytime at _hello@email.com_ ✨
         <div className="mx-auto flex items-center justify-between">
           <div className="flex items-center gap-4">
             <h1 className="text-2xl font-semibold" style={{ fontFamily: brandStyles.title, color: brandStyles.brandname_text }}>{vendor.title}</h1>
+           {vendor.title && isVendor && <ShareComponent share={`${process.env.NEXT_PUBLIC_APP_URL}/${normalizedTitle}`} setToast={setToast}/>}
           </div>
          <div className="hidden sm:flex items-center gap-4">
   {isVendor && <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
@@ -1619,6 +1622,7 @@ Or reach us anytime at _hello@email.com_ ✨
         loading={isLoadingConfirm}
         onContinue={() => deleteOffer(offerToDelete!)}
       />
+      {isVendor && <NotificationIcon userId={currentUser?.id ?? null} />}
     </div>
   );
 }

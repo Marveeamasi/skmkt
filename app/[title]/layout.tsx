@@ -3,7 +3,7 @@ import "../globals.css";
 import React from "react";
 
 export const metadata: Metadata = {
-  title: 'Brand web page - SkwerMkt',
+  title: 'Brandpage - SkwerMkt',
   description: 'My official web site',
 };
 

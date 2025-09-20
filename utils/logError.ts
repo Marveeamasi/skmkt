@@ -33,7 +33,8 @@ const userCausedErrors = [
   'ENOTFOUND',
   'ECONNRESET',
   '406 (Not Acceptable)',
-  'JSON object requested, multiple (or no) rows returned'
+  'JSON object requested, multiple (or no) rows returned',
+  'issues with share'
 ];
 
 // Type for log context

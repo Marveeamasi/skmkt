@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { AnimatePresence, motion, useAnimation } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -9,9 +9,8 @@ import { IoPricetagOutline } from 'react-icons/io5';
 import { BiMessageSquareEdit } from 'react-icons/bi';
 import { User } from '@/types';
 import { CiGlobe } from 'react-icons/ci';
-import { CgWebsite } from 'react-icons/cg';
-import { TbBuildingBroadcastTower } from 'react-icons/tb';
 import { FaCrown } from 'react-icons/fa';
+import { NotificationIcon } from '@/components/NotificationIcon';
 
 // Utility to get greeting based on user's timezone
 const getTimeBasedGreeting = () => {
@@ -60,30 +59,30 @@ const HeroSection = ({ user }: { user: User | CurrentUser | null }) => {
         >
           {greeting}, <span className='text-[var(--black)]'>Do you know?</span>
         </motion.h1>
-<AnimatePresence mode="wait">
-  <motion.p
-    key={currentTextIndex}
-    initial={{ opacity: 0, scale: 0.5 }}
-    animate={{
-      opacity: 1,
-      scale: 1,
-      transition: {
-        type: "spring",
-        stiffness: 400,
-        damping: 15,
-        duration: 1,
-      },
-    }}
-    exit={{
-      opacity: 0,
-      scale: 0.5,
-      transition: { duration: 0.3 },
-    }}
-    className="text-lg max-sm:text-sm font-light max-w-xl mb-8 text-[var(--black)]"
-  >
-    {heroTexts[currentTextIndex]}
-  </motion.p>
-</AnimatePresence>
+        <AnimatePresence mode="wait">
+          <motion.p
+            key={currentTextIndex}
+            initial={{ opacity: 0, scale: 0.5 }}
+            animate={{
+              opacity: 1,
+              scale: 1,
+              transition: {
+                type: "spring",
+                stiffness: 400,
+                damping: 15,
+                duration: 1,
+              },
+            }}
+            exit={{
+              opacity: 0,
+              scale: 0.5,
+              transition: { duration: 0.3 },
+            }}
+            className="text-lg max-sm:text-sm font-light max-w-xl mb-8 text-[var(--black)]"
+          >
+            {heroTexts[currentTextIndex]}
+          </motion.p>
+        </AnimatePresence>
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           animate={controls}
@@ -128,26 +127,26 @@ const WhatYouCanDoSection = () => {
     };
   }, [controls]);
 
-const features = [
-  {
-    title: 'Your Free Webpage',
-    description:
-      `Create your own website in just few seconds at ${process.env.NEXT_PUBLIC_APP_URL}/your-name, no tech skills, no cost! Pick a theme (Minimal, Vibrant, Modern, or Elegant), add a hero banner, about section, social links, and bank details for easy payments. Customize fonts, colors, and hover effects like Lift, Pulse, or Tilt. Upload your details, hit save, and go live instantly. Check your dashboard to see visitor counts and grow your loyalists!`,
-    video: '/demo-website.mp4',
-  },
-  {
-    title: 'Sell with Offers',
-    description:
-      'List your products or services in 3 easy steps: add 3+ media you want from your device, set your price, location, and category (like Catering or Phone Repairs), then publish to notify your loyalists instantly. Want more reach?  You can place an alert on your offer, you’ll get notified forever whenever anyone posts a need matching it, even if they’re not your loyalist! Chat privately with buyers, track offer engagments, and visit your notification page for instant messages and need alerts.',
-    video: '/demo-offers.mp4',
-  },
-  {
-    title: 'Write Your Needs',
-    description:
-      'Looking for something? Post your need in few seconds: describe what you want, set your price, choose a category (like Hair Styling or Furniture), and add your location. Sellers matching your need get notified instantly, and you can chat privately to finalize deals. Your loyalists’ needs always trigger instant alerts for you, so check your notification page regularly for updates and messages. Rate offers to build trust and comment to connect with the Skwermkt community!',
-    video: '/demo-needs.mp4',
-  },
-];
+  const features = [
+    {
+      title: 'Your Free Webpage',
+      description:
+        `Create your own website in just few seconds at ${process.env.NEXT_PUBLIC_APP_URL}/your-name, no tech skills, no cost! Pick a theme (Minimal, Vibrant, Modern, or Elegant), add a hero banner, about section, social links, and bank details for easy payments. Customize fonts, colors, and hover effects like Lift, Pulse, or Tilt. Upload your details, hit save, and go live instantly. Check your dashboard to see visitor counts and grow your loyalists (followers)!`,
+      video: '/demo-website.mp4',
+    },
+    {
+      title: 'Sell with Offers',
+      description:
+        'List your products or services in 3 easy steps: add 3+ media you want from your device, set your price, location, and category (like Catering or Phone Repairs), then publish to notify your loyalists (followers) instantly. Want more reach?  You can place an alert on your offer, you’ll get notified forever whenever anyone posts a need matching it, even if they’re not your loyalist (followers)! Chat privately with buyers, track offer engagments, and visit your notification page for instant messages and need alerts.',
+      video: '/demo-offers.mp4',
+    },
+    {
+      title: 'Write Your Needs',
+      description:
+        'Looking for something? Post your need in few seconds: describe what you want, set your price, choose a category (like Hair Styling or Furniture), and add your location. Sellers matching your need get notified instantly, and you can chat privately to finalize deals. Your loyalists’ (followers) needs always trigger instant alerts for you, so check your notification page regularly for updates and messages. Rate offers to build trust and comment to connect with the Skwermkt community!',
+      video: '/demo-needs.mp4',
+    },
+  ];
 
   return (
     <section id="what-you-can-do" className="max-sm:py-10">
@@ -175,7 +174,7 @@ const features = [
             </div>
             <div className="w-1/2 max-sm:w-full">
               <h3 className="text-xl max-sm:text-lg font-semibold mb-4 text-[var(--black)] max-sm:text-center">{feature.title}</h3>
-              <p className="font-light text-[var(--dark)] max-sm:text-center">{feature.description}</p>
+              <p className="font-extralight text-[var(--black)] max-sm:text-center">{feature.description}</p>
             </div>
           </motion.div>
         ))}
@@ -208,13 +207,13 @@ const FeaturesSection = () => {
   const features = [
     {
       icon: <CiGlobe className="text-3xl text-[var(--primary)]" />,
-      title: 'Instant Webpage',
+      title: 'Instant Webpage (Brandpage)',
       description: `Get ${process.env.NEXT_PUBLIC_APP_URL}/your-name with a hero image, about section, and footer. Customize fonts, colors, and layouts for free—no coding, no fees.`,
     },
     {
       icon: <IoPricetagOutline className="text-3xl text-[var(--accent)]" />,
-      title: 'Grow Loyalists',
-      description: 'Your followers get instant alerts for new offers. Hit 100 loyalists to unlock free VIP status forever, more reach, zero cost!',
+      title: 'Grow Loyalists (followers)',
+      description: 'Your followers get instant alerts for new offers. Hit 100 loyalists (followers) to unlock free VIP status forever, more reach, zero cost!',
     },
     {
       icon: <BiMessageSquareEdit className="text-3xl text-[var(--primary)]" />,
@@ -284,7 +283,7 @@ const CommunitySection = () => {
           animate={controls}
           className="font-light max-w-2xl sm:text-right max-sm:mx-auto mb-8 text-[var(--black)]"
         >
-          Skwermkt connects buyers and sellers in a vibrant marketplace. Your loyalists get notified of new offers, and you get alerts when someone posts a need that matches your services. Chat, rate, and build trust effortlessly!
+          Skwermkt connects buyers and sellers in a vibrant marketplace. Your loyalists (followers) get notified of new offers, and you get alerts when someone posts a need that matches your services. Chat, rate, and build trust effortlessly!
         </motion.p>
         <motion.div
           initial={{ opacity: 0, y: 50 }}
@@ -304,12 +303,98 @@ const CommunitySection = () => {
 
 const SuccessStoriesSection = () => {
   const controls = useAnimation();
+  const [currentPage, setCurrentPage] = useState(0);
+  const [cardsPerPage, setCardsPerPage] = useState(3);
+
+  const stories = [
+    {
+      name: 'Mama Ayo’s Kitchen',
+      quote: 'I sell small chops with no shop, just my phone. Skwermkt gave me a website in 5 minutes, and now I get orders daily from loyalists!',
+      category: 'Personal Chef',
+      visit: true,
+    },
+    {
+      name: 'Chidi’s Tech Fix',
+      quote: 'I posted my phone repair service and got 3 needs matched the same day. The private chat made closing deals so easy!',
+      category: 'Phone Repairs',
+      visit: true,
+    },
+    {
+      name: 'Ada’s Fashion Hub',
+      quote: 'My tailoring business went from local to online with a free website. I hit 1,000 loyalists and became VIP for free!',
+      category: 'Tailoring',
+      visit: true,
+    },
+    {
+      name: 'vegiran',
+      quote: 'I requested a phone, for a very low price. immediately there was someone to buy from',
+      category: 'Customer',
+    },
+    {
+      name: 'joseph',
+      quote: 'I went to a new environment and i had no idea where i can get a hair cut near by, thanks to skmkt i found a good shop i can be going to',
+      category: 'Customer',
+    },
+    {
+      name: 'Rotie’s laundry',
+      quote: 'My tailoring business went from local to online with a free website. I hit 100 loyalists and became VIP for free!',
+      category: 'Cleaning service',
+      visit: true,
+    },
+    {
+      name: 'Mama Chidi’s Bakery',
+      quote: 'I bake delightful cakes, just with my phone Skwermkt gave me a website in 2 minutes, and now I get orders daily from loyalists!',
+      category: 'Personal Chef',
+      visit: true,
+    },
+    {
+      name: 'All day mechanic',
+      quote: 'I posted my car repair service and got 3 needs matched the same day. The private chat made closing deals so easy!',
+      category: 'Car Repairs',
+      visit: true,
+    },
+    {
+      name: 'Wash Mobile',
+      quote: 'My car washing business went from local to online with a free website. I hit 100 loyalists (followers) and became VIP for free!',
+      category: 'Car washing',
+      visit: true,
+    },
+  ];
+
+  const updateCardsPerPage = useCallback(() => {
+    if (window.matchMedia('(max-width: 640px)').matches) {
+      setCardsPerPage(1);
+    } else if (window.matchMedia('(max-width: 1024px)').matches) {
+      setCardsPerPage(2);
+    } else {
+      setCardsPerPage(3);
+    }
+  }, []);
+
+  useEffect(() => {
+    updateCardsPerPage();
+    window.addEventListener('resize', updateCardsPerPage);
+    return () => window.removeEventListener('resize', updateCardsPerPage);
+  }, [updateCardsPerPage]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentPage((prevPage) => {
+        const maxPage = Math.ceil(stories.length / cardsPerPage) - 1;
+        return prevPage >= maxPage ? 0 : prevPage + 1;
+      });
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [cardsPerPage]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           controls.start({ opacity: 1, scale: 1, transition: { duration: 1, ease: 'easeOut' } });
+        } else {
+          controls.start({ opacity: 0, scale: 0.8 });
         }
       },
       { threshold: 0.2 }
@@ -323,44 +408,53 @@ const SuccessStoriesSection = () => {
     };
   }, [controls]);
 
-  const stories = [
-    {
-      name: 'Mama Ayo’s Kitchen',
-      quote: 'I sell small chops with no shop, just my phone. Skwermkt gave me a website in 5 minutes, and now I get orders daily from loyalists!',
-      category: 'Personal Chef',
-    },
-    {
-      name: 'Chidi’s Tech Fix',
-      quote: 'I posted my phone repair service and got 3 needs matched the same day. The private chat made closing deals so easy!',
-      category: 'Phone Repairs',
-    },
-    {
-      name: 'Ada’s Fashion Hub',
-      quote: 'My tailoring business went from local to online with a free website. I hit 1,000 loyalists and became VIP for free!',
-      category: 'Tailoring',
-    },
-  ];
+  const startIndex = currentPage * cardsPerPage;
+  const displayedStories = stories.slice(startIndex, startIndex + cardsPerPage);
 
   return (
-    <section id="success-stories" className="py-20 max-sm:py-10 bg-[var(--white)]">
+    <section id="success-stories" className="py-20 max-sm:py-10 bg-[var(--white)] min-h-[70vh]">
       <div className="max-w-7xl mx-auto px-5">
         <h2 className="text-3xl max-sm:text-xl font-semibold text-center mb-12 text-[var(--black)]">
           Real People, Real Wins
         </h2>
-        <div className="grid grid-cols-3 max-lg:grid-cols-2 max-sm:grid-cols-1 gap-8">
-          {stories.map((story, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={controls}
-              className="p-6 bg-[var(--secondary)] rounded-xl shadow-md text-center"
-            >
-              <h3 className="text-lg font-semibold mb-2 text-[var(--black)]">{story.name}</h3>
-              <p className="font-light text-[var(--dark)] mb-2">“{story.quote}”</p>
-              <p className="text-sm text-[var(--primary)]">{story.category}</p>
-            </motion.div>
-          ))}
-        </div>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentPage}
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            transition={{ duration: 0.5, ease: 'easeOut' }}
+            className={`grid ${
+              cardsPerPage === 3
+                ? 'grid-cols-3 max-lg:grid-cols-2 max-sm:grid-cols-1'
+                : cardsPerPage === 2
+                ? 'grid-cols-2 max-sm:grid-cols-1'
+                : 'grid-cols-1'
+            } gap-8`}
+          >
+            {displayedStories.map((story, index) => (
+              <motion.div
+                key={`${story.name}-${startIndex}-${index}`}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                transition={{ duration: 0.5, ease: 'easeOut' }}
+                className="flex justify-center items-center"
+              >
+                <Link
+                  href={story.visit ? `${process.env.NEXT_PUBLIC_APP_URL}/${story.name}` : '#'}
+                  className="border group h-full w-full border-[var(--secondary)] hover:bg-[var(--secondary)] lift rounded-xl shadow-md text-center p-6"
+                >
+                  <h3 className="text-lg font-semibold mb-2 text-[var(--black)]">{story.name}</h3>
+                  <p className="font-light text-[var(--dark)] group-hover:text-[var(--black)] mb-2">
+                    “{story.quote}”
+                  </p>
+                  <p className="text-sm text-[var(--primary)]">{story.category}</p>
+                </Link>
+              </motion.div>
+            ))}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </section>
   );
@@ -399,16 +493,16 @@ const PremiumSection = () => {
         <motion.h2
           initial={{ opacity: 0, scale: 0.8 }}
           animate={controls}
-          className="text-5xl max-sm:text-2xl font-semibold mb-6 text-[var(--accent)] doodle"
+          className="text-5xl max-sm:text-2xl font-semibold mb-6 text-[var(--dark)] doodle"
         >
-          Unlock Superpowers
+          What users can pay for
         </motion.h2>
         <motion.p
           initial={{ opacity: 0, scale: 0.8 }}
           animate={controls}
           className="font-light max-w-2xl mx-auto mb-8 text-[var(--black)]"
         >
-          Become a VIP to reach more buyers! Post 15 seconds video 5+, get featured at the top of everyone&apos;s screen when they go through the market updates, and send alerts to anyone whose needs match your offers EVEN IF THEY ARE NOT YOUR LOYALIST. Or hit 100 loyalists for <b>free VIP forever</b>,race to it!
+          Only pay for VIP to reach more buyers! Post more images (video included), get featured at the top of everyone&apos;s screen when they go through the market updates, and send alerts to anyone whose needs match your offers EVEN IF THEY ARE NOT YOUR LOYALIST. Or hit 100 loyalists (followers) for <b>free VIP forever</b>. Everything else is totally free for you, so BUILD, SHARE and WRITE!.
         </motion.p>
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
@@ -465,7 +559,7 @@ export default function InfoPage() {
   const { user } = useUser();
 
   return (
-    <div className="w-full bg-[var(--white)] text-[var(--black)]">
+    <div className="w-full bg-[var(--white)] text-[var(--black)] lexend">
       <nav className="flex items-center justify-center py-4 bg-[var(--white)] sticky top-0 z-10">
         <div className='max-w-7xl flex items-center w-full px-5 justify-between mx-auto'>
           <span className='flex items-center text-[var(--black)] font-semibold'> Skwer<Image width={30} height={30} src={'/logo.svg'} alt='logo' /></span>
@@ -486,6 +580,7 @@ export default function InfoPage() {
       <PremiumSection />
       <CommunitySection />
       <Footer />
+      {user && <NotificationIcon userId={user?.id ?? null} />}
     </div>
   );
 }
