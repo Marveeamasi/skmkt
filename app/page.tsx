@@ -541,8 +541,7 @@ export default function Home() {
   const [showSearchIcon, setShowSearchIcon] = useState(false);
   const searchBarRef = useRef<HTMLInputElement>(null);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
-  const [isPoorNetwork, setIsPoorNetwork] = useState(false);
-  const prevNetworkStatus = useRef<'online' | 'poor' | 'offline'>(
+  const prevNetworkStatus = useRef<'online' | 'offline'>(
     navigator.onLine ? 'online' : 'offline'
   );
 
@@ -583,27 +582,16 @@ export default function Home() {
       return nav.connection || nav.mozConnection || nav.webkitConnection || null;
     };
 
-    const isPoor = (connection: NetworkInformation | null): boolean => {
-      if (!connection) return false;
-      return ['slow-2g', '2g'].includes(connection.effectiveType) || connection.downlink < 1;
-    };
-
     const updateNetworkStatus = () => {
       const online = navigator.onLine;
-      const connection = getConnection();
-      const poor = online && isPoor(connection);
+       setIsOnline(online);
 
-      setIsOnline(online);
-      setIsPoorNetwork(poor);
-
-      const currentStatus = !online ? 'offline' : poor ? 'poor' : 'online';
+      const currentStatus = !online ? 'offline' : 'online';
 
       if (currentStatus !== prevNetworkStatus.current) {
         if (currentStatus === 'offline') {
           setToast({ message: 'You are currently offline, please check your internet connection.', type: 'info' });
-        } else if (currentStatus === 'poor') {
-          setToast({ message: 'Your network is poor right now.', type: 'info' });
-        } else if (currentStatus === 'online') {
+        }else if (currentStatus === 'online') {
           setToast({ message: 'You are back online!', type: 'info' });
         }
         prevNetworkStatus.current = currentStatus;
@@ -967,12 +955,6 @@ export default function Home() {
     }
   }, [user, getUserInteraction]);
 
-  useEffect(() => {
-    if (isPoorNetwork) {
-      logError('your nework is poor right now', {context: 'poor network'});
-    }
-  }, [isPoorNetwork])
-
   const debouncedSearch = useDebounce(setSearchQuery, 300);
 
   return (
@@ -1049,7 +1031,7 @@ export default function Home() {
         )}
       </div>
       <div className="fixed z-10 flex bottom-5 w-full px-5 items-center gap-5 justify-between sm:justify-end">
-        {user && <ActionButton name="shop" label="My brand" id={user?.title ?? 'new'} Icon={IoPricetagOutline} />}
+        {user && <ActionButton name="shop" label="Brand page" id={user?.title ?? 'new'} Icon={IoPricetagOutline} />}
         <ActionButton name="need" label="I need.." id={''} Icon={BiMessageSquareEdit} />
         {showSearchIcon && (
           <button

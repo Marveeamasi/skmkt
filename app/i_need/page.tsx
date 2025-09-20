@@ -46,14 +46,13 @@ export default function CustomerNeedsPage() {
   const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
   const [hasMore, setHasMore] = useState<boolean>(true);
   const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
-  const [isPoorNetwork, setIsPoorNetwork] = useState<boolean>(false);
   const [previousSuggestion, setPreviousSuggestion] = useState<{ title: string; description: string } | null>(null);
   const [availableTags, setAvailableTags] = useState<string[]>([]);
   const [tagsInput, setTagsInput] = useState('');
   const [showTypePopup, setShowTypePopup] = useState<boolean>(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const prevNetworkStatus = useRef<'online' | 'poor' | 'offline'>(
+  const prevNetworkStatus = useRef<'online' | 'offline'>(
     navigator.onLine ? 'online' : 'offline'
   );
   const ITEMS_PER_PAGE = 20;
@@ -122,10 +121,15 @@ export default function CustomerNeedsPage() {
     setShowTypePopup(false); // ADDED: Hide popup when selecting from dropdown
   };
 
+    // Debounce the suggestion fetching
+  const debouncedGetSuggestions = useDebounce(async (value: string) => {
+    setCategory(value as Category);
+  }, 1000);
+
   // ADDED: Handle custom category input
   const handleCategoryInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    setCategory(value as Category);
+    debouncedGetSuggestions(value);
     setNewNeed((prev) => ({ ...prev, category: value, is_service: null }));
     setShowTypePopup(!!value); // Show popup when typing
   };
@@ -161,26 +165,15 @@ export default function CustomerNeedsPage() {
       return nav.connection || nav.mozConnection || nav.webkitConnection || null;
     };
 
-    const isPoor = (connection: NetworkInformation | null): boolean => {
-      if (!connection) return false;
-      return ['slow-2g', '2g'].includes(connection.effectiveType) || connection.downlink < 1;
-    };
-
     const updateNetworkStatus = () => {
       const online = navigator.onLine;
-      const connection = getConnection();
-      const poor = online && isPoor(connection);
-
       setIsOnline(online);
-      setIsPoorNetwork(poor);
 
-      const currentStatus = !online ? 'offline' : poor ? 'poor' : 'online';
+      const currentStatus = !online ? 'offline' : 'online';
 
       if (currentStatus !== prevNetworkStatus.current) {
         if (currentStatus === 'offline') {
           setToast({ message: 'You are currently offline, please check your internet connection.', type: 'info' });
-        } else if (currentStatus === 'poor') {
-          setToast({ message: 'Your network is poor right now.', type: 'info' });
         } else if (currentStatus === 'online') {
           setToast({ message: 'You are back online!', type: 'info' });
         }
@@ -371,7 +364,7 @@ export default function CustomerNeedsPage() {
   const handleSubmitNeed = async (): Promise<void> => {
     rateLimitThis(1, 5000, `Submitting new need`);
     if (!user) {
-      router.push('/login?customer');
+      router.push('/login?i_need');
       return;
     }
     if (
@@ -386,10 +379,10 @@ export default function CustomerNeedsPage() {
       return;
     }
 
-    const categoryUpdated = await checkAndUpdateCategory(newNeed.category, newNeed?.is_service?? false);
+    const categoryUpdated = await checkAndUpdateCategory(newNeed.category, newNeed?.is_service ?? false);
     if (!categoryUpdated) {
       setToast({ message: 'An issue occured, try again.', type: 'error' });
-      logError('category not updated', {context: 'handlesubmitneeds'});
+      logError('category not updated', { context: 'handlesubmitneeds' });
       return;
     }
 
@@ -407,7 +400,7 @@ export default function CustomerNeedsPage() {
       tags: newNeed.tags || [],
       is_service: newNeed.is_service,
     };
-    
+
     setIsLoadingSubmit(true);
     const { data: insertedNeed, error } = await supabase
       .from('needs')
@@ -453,7 +446,7 @@ export default function CustomerNeedsPage() {
 
   const deleteNeed = async (needId: string | null) => {
     if (!user) {
-      router.push('/login?customer=nothing');
+      router.push('/login?i_need');
       return;
     }
     if (!needId) return;
@@ -483,7 +476,7 @@ export default function CustomerNeedsPage() {
     mutate();
   };
 
-useEffect(() => {
+  useEffect(() => {
     let isMounted = true;
 
     const updateNeed = async () => {
@@ -510,7 +503,7 @@ useEffect(() => {
         } catch (error) {
           logError(error, { context: 'Failed to load category suggestions' });
         }
-          }
+      }
       if (currency !== null && isMounted) {
         setNewNeed((prev) => ({ ...prev, currency }));
       }
@@ -698,8 +691,7 @@ useEffect(() => {
       <ToastNote toast={toast} setToast={setToast} />
       <div className='flex items-center justify-center max-w-7xl mx-auto px-5 py-2 max-sm:px-0'>
         <div className='flex items-center justify-between rounded-4xl w-full px-3 py-2 gap-5 bg-[var(--secondary)]'>
-          <span className='dirt flex items-center gap-2 text-[var(--black)]'>SkwerMkt{isPoorNetwork && <span className='text-[10px] poppins text-[var(--accent)]'>(2G)</span>} </span>
-          <span className='flex items-center gap-2 md:gap-5'>
+          <span className='flex items-center text-[var(--black)] font-semibold'> Skwer<Image width={30} height={30} src={'/logo.svg'} alt='logo' /></span>          <span className='flex items-center gap-2 md:gap-5'>
             <p className='text-sm font-light flex items-center gap-1 text-[var(--dark)]'>{user?.email && <FaRegUserCircle className='text-lg text-[var(--primary)]' />} {truncateText(emailToName(user?.email ?? ''), 8)}</p>
             <LogoutBtn setToast={setToast} redirect={'customer'} />
           </span>

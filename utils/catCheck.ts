@@ -20,9 +20,9 @@ const badWords = [
 ];
 
 const groupTags = {
-  'Food': ['food', 'meal', 'cuisine', 'grocery', 'snack'],
-  'Fashion & Beauty': ['fashion', 'clothing', 'makeup', 'hair', 'style', 'accessory','barb'],
-  'Tech & Electronic Repair': ['tech', 'electronic', 'repair', 'gadget', 'device', 'phone', 'laptop'],
+  'food': ['food', 'meal', 'cuisine', 'grocery', 'snack'],
+  'fashion & beauty': ['fashion', 'clothing', 'makeup', 'hair', 'style', 'accessory','barb'],
+  'tech & electronic repair': ['tech', 'electronic', 'repair', 'gadget', 'device', 'phone', 'laptop'],
 };
 
 export async function checkAndUpdateCategory(category: string, isService: boolean): Promise<boolean> {
@@ -49,18 +49,18 @@ export async function checkAndUpdateCategory(category: string, isService: boolea
 
   const fuse = new Fuse(allCategories, {
     keys: ['name'],
-    threshold: 0.3,
+    threshold: 0.5,
   });
 
-  const result = fuse.search(category);
-  if (result.length > 0 && result[0].score && result[0].score < 0.3) {
+  const result = fuse.search(lowerCategory);
+  if (result.length > 0 && result[0].score && result[0].score < 0.5) {
     return false; // Similar category exists
   }
 
   // Find matching group
   let targetGroup = null;
   for (const [group, tags] of Object.entries(groupTags)) {
-    const tagFuse = new Fuse(tags, { threshold: 0.3 });
+    const tagFuse = new Fuse(tags, { threshold: 0.5 });
     if (tagFuse.search(lowerCategory).length > 0) {
       targetGroup = group;
       break;
@@ -69,20 +69,21 @@ export async function checkAndUpdateCategory(category: string, isService: boolea
 
   if (targetGroup) {
     // Update existing group
+    const lowercaseGroup = targetGroup.toLowerCase();
     const { data: groupData } = await supabase
       .from('categories')
       .select('services, products')
-      .eq('group_name', targetGroup)
+      .eq('group_name', lowercaseGroup)
       .single();
 
     if (groupData) {
       const updateField = isService ? 'services' : 'products';
       const currentItems = groupData[updateField] || [];
-      if (!currentItems.includes(category)) {
+      if (!currentItems.includes(lowerCategory)) {
         const { error } = await supabase
           .from('categories')
-          .update({ [updateField]: [...currentItems, category] })
-          .eq('group_name', targetGroup);
+          .update({ [updateField]: [...currentItems, lowerCategory] })
+          .eq('group_name', lowercaseGroup);
         return !error;
       }
     }
@@ -91,8 +92,8 @@ export async function checkAndUpdateCategory(category: string, isService: boolea
     const { error } = await supabase
       .from('categories')
       .insert({
-        group_name: category,
-        [isService ? 'services' : 'products']: [category],
+        group_name: lowerCategory,
+        [isService ? 'services' : 'products']: [lowerCategory],
       });
     return !error;
   }

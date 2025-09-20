@@ -1,5 +1,5 @@
 {
-  "Food Delivery": {
+  "food delivery": {
     "general": [
       {
         "title": "I Need Reliable Food Delivery for Family Gatherings",
@@ -117,7 +117,7 @@
       ]
     }
   },
-  "Catering Services": {
+  "catering services": {
     "general": [
       {
         "title": "I Need Full-Service Catering for Weddings",
@@ -235,7 +235,7 @@
       ]
     }
   },
-  "Personal Chef / Small Chops": {
+  "personal chef / small chops": {
     "general": [
       {
         "title": "I Need Personal Chef for Family Dinners",
@@ -353,7 +353,7 @@
       ]
     }
   },
-  "Raw Foodstuff": {
+  "raw foodstuff": {
     "general": [
       {
         "title": "I Need Bulk Ingredients for Family Cooking",
@@ -471,7 +471,7 @@
       ]
     }
   },
-  "Packaged Groceries": {
+  "packaged groceries": {
     "general": [
       {
         "title": "I Need Family Grocery Essentials Pack",
@@ -589,7 +589,7 @@
       ]
     }
   },
-  "Street Food & Snacks": {
+  "street food & snacks": {
     "general": [
       {
         "title": "I Need Festive Street Food Platter",
@@ -707,7 +707,7 @@
       ]
     }
   },
-  "Tailoring / Fashion Design": {
+  "tailoring / fashion design": {
     "general": [
       {
         "title": "I Need Custom Attire for Festive Events",
@@ -825,7 +825,7 @@
       ]
     }
   },
-  "Makeup Services": {
+  "makeup services": {
     "general": [
       {
         "title": "I Need Bridal Makeup for Weddings",
@@ -943,7 +943,7 @@
       ]
     }
   },
-  "Hair Styling / Barbing": {
+  "hair styling / barbing": {
     "general": [
       {
         "title": "I Need Wedding Party Hair Styling",
@@ -1061,7 +1061,7 @@
       ]
     }
   },
-  "Clothing": {
+  "clothing": {
     "general": [
       {
         "title": "I Need Traditional Attire for Festive Events",
@@ -1179,7 +1179,7 @@
       ]
     }
   },
-  "Shoes, Bags & Jewelry": {
+  "shoes, bags & jewelry": {
     "general": [
       {
         "title": "I Need Festive Attire Accessory Set",
@@ -1297,7 +1297,7 @@
       ]
     }
   },
-  "Cosmetics & Skincare": {
+  "cosmetics & skincare": {
     "general": [
       {
         "title": "I Need Festive Makeup and Skincare Kit",
@@ -1415,7 +1415,7 @@
       ]
     }
   },
-  "House / Land Agent": {
+  "house / land agent": {
     "general": [
       {
         "title": "I Need Family Home Rental Service",
@@ -1533,7 +1533,7 @@
       ]
     }
   },
-  "Plumbing / Electrical / Carpentry": {
+  "plumbing / electrical / carpentry": {
     "general": [
       {
         "title": "I Need Home Plumbing and Electrical Repair",
@@ -1651,7 +1651,7 @@
       ]
     }
   },
-  "Cleaning & Fumigation": {
+  "cleaning & fumigation": {
     "general": [
       {
         "title": "I Need Deep Cleaning for Family Home",
@@ -1769,7 +1769,7 @@
       ]
     }
   },
-  "Building Materials": {
+  "building materials": {
     "general": [
       {
         "title": "I Need Residential Construction Material Kit",
@@ -1887,7 +1887,7 @@
       ]
     }
   },
-  "Home Appliances": {
+  "home appliances": {
     "general": [
       {
         "title": "I Need Family Home Appliance Bundle",
@@ -2005,7 +2005,7 @@
       ]
     }
   },
-  "Furniture & Fittings": {
+  "furniture & fittings": {
     "general": [
       {
         "title": "I Need Family Home Furniture Set",
@@ -2123,7 +2123,7 @@
       ]
     }
   },
-  "Phone & Computer Repairs": {
+  "phone & computer repairs": {
     "general": [
       {
         "title": "I Need Family Device Repair Service",
@@ -2241,7 +2241,7 @@
       ]
     }
   },
-  "DSTV / CCTV / Solar Installation": {
+  "dstv / cctv / solar installation": {
     "general": [
       {
         "title": "I Need Family Home Entertainment Setup",
@@ -2359,7 +2359,7 @@
       ]
     }
   },
-  "Internet & Data Subscription": {
+  "internet & data subscription": {
     "general": [
       {
         "title": "I Need Family Home Internet Setup",
@@ -2477,7 +2477,7 @@
       ]
     }
   },
-  "Smartphones & Tablets": {
+  "smartphones & tablets": {
     "general": [
       {
         "title": "I Need Family Smartphone Bundle",
@@ -2595,7 +2595,7 @@
       ]
     }
   },
-  "TV / AC / Sound Systems": {
+  "tv / ac / sound systems": {
     "general": [
       {
         "title": "I Need Family Home Entertainment Bundle",
@@ -2713,7 +2713,7 @@
       ]
     }
   },
-  "Chargers, Earphones & Power Banks": {
+  "chargers, earphones & power banks": {
     "general": [
       {
         "title": "I Need Family Device Accessory Bundle",
@@ -2831,7 +2831,7 @@
       ]
     }
   },
-  "Art work & crafts": {
+  "art work & crafts": {
     "general": [
       {
         "title": "I Need Traditional Art Collection for Home",
@@ -2949,7 +2949,7 @@
       ]
     }
   },
-  "Graphic Design & Digital Services": {
+  "graphic design & digital services": {
     "general": [
       {
         "title": "I Need Business Branding Design Package",
@@ -3067,7 +3067,7 @@
       ]
     }
   },
-  "Event Planning": {
+  "event planning": {
     "general": [
       {
         "title": "I Need Family Celebration Event Planning",
@@ -3185,7 +3185,7 @@
       ]
     }
   },
-  "Printing & Branding": {
+  "printing & branding": {
     "general": [
       {
         "title": "I Need Business Branding Print Package",
@@ -3303,7 +3303,7 @@
       ]
     }
   },
-  "Logistics & Delivery": {
+  "logistics & delivery": {
     "general": [
       {
         "title": "I Need Household Goods Delivery Service",
@@ -3421,7 +3421,7 @@
       ]
     }
   },
-  "Cars & Vehicles": {
+  "cars & vehicles": {
     "general": [
       {
         "title": "I Need Family Car Purchase",
@@ -3539,7 +3539,7 @@
       ]
     }
   },
-  "Spare Parts & Accessories": {
+  "spare parts & accessories": {
     "general": [
       {
         "title": "I Need Family Car Spare Parts Bundle",
@@ -3657,7 +3657,7 @@
       ]
     }
   },
-  "Car Repairs / Mechanics": {
+  "car repairs / mechanics": {
     "general": [
       {
         "title": "I Need Family Car Repair Service",
@@ -3775,7 +3775,7 @@
       ]
     }
   },
-  "Car Wash / Detailing": {
+  "car wash / detailing": {
     "general": [
       {
         "title": "I Need Family Car Wash Service",
@@ -3893,7 +3893,7 @@
       ]
     }
   },
-  "Event Rentals / Equipment Hire": {
+  "event rentals / equipment hire": {
     "general": [
       {
         "title": "I Need Family Celebration Equipment Hire",

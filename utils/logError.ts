@@ -32,6 +32,8 @@ const userCausedErrors = [
   'timeout',
   'ENOTFOUND',
   'ECONNRESET',
+  '406 (Not Acceptable)',
+  'JSON object requested, multiple (or no) rows returned'
 ];
 
 // Type for log context

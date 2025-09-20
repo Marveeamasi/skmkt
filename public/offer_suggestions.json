@@ -1,5 +1,5 @@
 {
-   "Food Delivery": {
+   "food delivery": {
     "general": [
       {
         "title": "Swift Eats Delivered Hot",
@@ -143,7 +143,7 @@
       ]
     }
   },
-  "Catering Services": {
+  "catering services": { 
     "general": [
       {
         "title": "Epic Feast for Unforgettable Events",
@@ -269,7 +269,7 @@
       ]
     }
   },
-  "Personal Chef / Small Chops": {
+  "personal chef / small chops": {
     "general": [
       {
         "title": "Private Chef for Home-Cooked Bliss",
@@ -395,7 +395,7 @@
       ]
     }
   },
-  "Raw Foodstuff": {
+  "raw foodstuff": {
     "general": [
       {
         "title": "Fresh Market Haul Delivered Daily",
@@ -517,7 +517,7 @@
       ]
     }
   },
-  "Packaged Groceries": {
+  "packaged groceries": {
     "general": [
       {
         "title": "Essential Pantry Staples Bundle",
@@ -635,7 +635,7 @@
       ]
     }
   },
-    "Street Food & Snacks": {
+    "street food & snacks": {
     "general": [
       {
         "title": "Fresh Street Eats Delivered Hot",
@@ -757,7 +757,7 @@
       ]
     }
   },
-   "Tailoring / Fashion Design": {
+   "tailoring / fashion design": {
     "general": [
       {
         "title": "Bespoke Threads Crafted to Slay",
@@ -875,7 +875,7 @@
       ]
     }
   },
-  "Makeup Services": {
+  "makeup services": {
     "general": [
       {
         "title": "Flawless Glow Makeup Magic",
@@ -993,7 +993,7 @@
       ]
     }
   },
-  "Hair Styling / Barbing": {
+  "hair styling / barbing": {
     "general": [
       {
         "title": "Stunning Hair Transformations",
@@ -1111,7 +1111,7 @@
       ]
     }
   },
-  "Clothing": {
+  "clothing": {
     "general": [
       {
         "title": "Vibrant Custom Outfit Creations",
@@ -1229,7 +1229,7 @@
       ]
     }
   },
-  "Shoes, Bags & Jewelry": {
+  "shoes, bags & jewelry": {
     "general": [
       {
         "title": "Bold Accessory Trio Sets",
@@ -1347,7 +1347,7 @@
       ]
     }
   },
-  "Cosmetics & Skincare": {
+  "cosmetics & skincare": {
     "general": [
       {
         "title": "Radiant Beauty Essentials Kit",
@@ -1465,7 +1465,7 @@
       ]
     }
   },
-  "House / Land Agent": {
+  "house / land agent": {
     "general": [
       {
         "title": "Dream Home Matchmaking Service",
@@ -1583,7 +1583,7 @@
       ]
     }
   },
-  "Plumbing / Electrical / Carpentry": {
+  "plumbing / electrical / carpentry": {
     "general": [
       {
         "title": "Home Fix Master Service",
@@ -1701,7 +1701,7 @@
       ]
     }
   },
-  "Cleaning & Fumigation": {
+  "cleaning & fumigation": {
     "general": [
       {
         "title": "Sparkling Home Cleaning Bliss",
@@ -1819,7 +1819,7 @@
       ]
     }
   },
-  "Building Materials": {
+  "building materials": {
     "general": [
       {
         "title": "Complete Home Build Essentials",
@@ -1937,7 +1937,7 @@
       ]
     }
   },
-  "Home Appliances": {
+  "home appliances": {
     "general": [
       {
         "title": "Family Home Appliance Bundle",
@@ -2055,7 +2055,7 @@
       ]
     }
   },
-  "Furniture & Fittings": {
+  "furniture & fittings": {
     "general": [
       {
         "title": "Vibrant Home Furniture Set",
@@ -2173,7 +2173,7 @@
       ]
     }
   },
-  "Phone & Computer Repairs": {
+  "phone & computer repairs": {
     "general": [
       {
         "title": "Tech Rescue Repair Service",
@@ -2291,7 +2291,7 @@
       ]
     }
   },
-  "DSTV / CCTV / Solar Installation": {
+  "dstv / cctv / solar installation": {
     "general": [
       {
         "title": "Home Tech Installation Pro",
@@ -2409,7 +2409,7 @@
       ]
     }
   },
-  "Internet & Data Subscription": {
+  "internet & data subscription": {
     "general": [
       {
         "title": "Seamless Connectivity Starter",
@@ -2527,7 +2527,7 @@
       ]
     }
   },
-  "Smartphones & Tablets": {
+  "smartphones & tablets": {
     "general": [
       {
         "title": "Premium Smartphone Power Pack",
@@ -2645,7 +2645,7 @@
       ]
     }
   },
-  "TV / AC / Sound Systems": {
+  "tv / av / sound systems": {
     "general": [
       {
         "title": "Ultimate Home Entertainment Bundle",
@@ -2763,7 +2763,7 @@
       ]
     }
   },
-  "Chargers, Earphones & Power Banks": {
+  "chargers, earphones & power banks": {
     "general": [
       {
         "title": "Ultimate Tech Accessory Bundle",
@@ -2881,7 +2881,7 @@
       ]
     }
   },
-  "Art Work & Crafts": {
+  "art work & crafts": {
     "general": [
       {
         "title": "Vibrant Cultural Art Collection",
@@ -2999,7 +2999,7 @@
       ]
     }
   },
-  "Graphic Design & Digital Services": {
+  "graphic design & digital services": {
     "general": [
       {
         "title": "Vibrant Brand Design Suite",
@@ -3117,7 +3117,7 @@
       ]
     }
   },
-  "Event Planning": {
+  "event planning": {
     "general": [
       {
         "title": "Vibrant Celebration Planning",
@@ -3235,7 +3235,7 @@
       ]
     }
   },
-  "Printing & Branding": {
+  "printing & branding": {
     "general": [
       {
         "title": "Complete Branding Print Suite",
@@ -3353,7 +3353,7 @@
       ]
     }
   },
-  "Logistics & Delivery": {
+  "logistics & delivery": {
     "general": [
       {
         "title": "Swift Logistics Solution",
@@ -3471,7 +3471,7 @@
       ]
     }
   },
-  "Car Wash / Detailing": {
+  "car wash / detailing": {
     "general": [
       {
         "title": "Sparkling Car Care Service",
@@ -3589,7 +3589,7 @@
       ]
     }
   },
-  "Event Rentals / Equipment Hire": {
+  "event rentals / equipment hire": {
     "general": [
       {
         "title": "Vibrant Event Equipment Package",
@@ -3707,7 +3707,7 @@
       ]
     }
   },
-  "Car Repairs / Mechanics": {
+  "car repairs / mechanics": {
     "general": [
       {
         "title": "Complete Car Repair Service",
@@ -3825,7 +3825,7 @@
       ]
     }
   },
-  "Cars & Vehicles": {
+  "cars & vehicles": {
     "general": [
       {
         "title": "Family Vehicle & Accessory Bundle",
@@ -3943,7 +3943,7 @@
       ]
     }
   },
-  "Spare Parts & Accessories": {
+  "spare parts & accessories": {
     "general": [
       {
         "title": "Complete Vehicle Accessory Kit",

@@ -157,11 +157,15 @@ export default function OffersEditCard({
       setNewOffer((prev) => ({ ...prev, category, is_service: is_service ?? null }));
       setShowTypePopup(false); // ADDED: Hide popup when selecting from dropdown
     };
+
+      const debouncedGetSuggestions = useDebounce(async (value: string) => {
+        setCategory(value as Category);
+      }, 1000);
   
     // ADDED: Handle custom category input
     const handleCategoryInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const value = e.target.value;
-      setCategory(value as Category);
+      debouncedGetSuggestions(value);
       setNewOffer((prev) => ({ ...prev, category: value, is_service: null }));
       setShowTypePopup(!!value); // Show popup when typing
     };

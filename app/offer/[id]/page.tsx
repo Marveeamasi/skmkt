@@ -77,8 +77,7 @@ export default function OfferPage() {
   const [isLoadingDelete, setIsLoadingDelete] = useState<boolean>(false);
   const [vendorTitle, setVendorTitle] = useState<string>('Loading...');
   const [userEmails, setUserEmails] = useState<{ [key: string]: string }>({});
-  const [isPoorNetwork, setIsPoorNetwork] = useState<boolean>(false);
-  const prevNetworkStatus = useRef<'online' | 'poor' | 'offline'>(
+  const prevNetworkStatus = useRef<'online' | 'offline'>(
     navigator.onLine ? 'online' : 'offline'
   );
   const chatContainerRef = useRef<HTMLDivElement>(null);
@@ -215,26 +214,15 @@ export default function OfferPage() {
       return nav.connection || nav.mozConnection || nav.webkitConnection || null;
     };
 
-    const isPoor = (connection: NetworkInformation | null): boolean => {
-      if (!connection) return false;
-      return ['slow-2g', '2g'].includes(connection.effectiveType) || connection.downlink < 1;
-    };
-
     const updateNetworkStatus = () => {
       const online = navigator.onLine;
-      const connection = getConnection();
-      const poor = online && isPoor(connection);
-
       setIsOnline(online);
-      setIsPoorNetwork(poor);
 
-      const currentStatus = !online ? 'offline' : poor ? 'poor' : 'online';
+      const currentStatus = !online ? 'offline' : 'online';
 
       if (currentStatus !== prevNetworkStatus.current) {
         if (currentStatus === 'offline') {
           setToast({ message: 'You are currently offline, please check your internet connection.', type: 'info' });
-        } else if (currentStatus === 'poor') {
-          setToast({ message: 'Your network is poor right now.', type: 'info' });
         } else if (currentStatus === 'online') {
           setToast({ message: 'You are back online!', type: 'info' });
         }
@@ -1073,31 +1061,31 @@ export default function OfferPage() {
     let processedFile = file;
     let isTrimmed = false;
 
-    if (file.type.startsWith('video')){
-    setIsProcessingVideo({ index, value: true });
-    try {
-      const video = document.createElement('video');
-      video.src = URL.createObjectURL(file);
-      await new Promise((resolve) => {
-        video.onloadedmetadata = () => resolve(null);
-      });
-      const duration = video.duration;
-      URL.revokeObjectURL(video.src);
-      // Process video (convert to WebM and trim if needed)
-      processedFile = await processVideo(file);
-      if (duration > 15) {
-        isTrimmed = true;
+    if (file.type.startsWith('video')) {
+      setIsProcessingVideo({ index, value: true });
+      try {
+        const video = document.createElement('video');
+        video.src = URL.createObjectURL(file);
+        await new Promise((resolve) => {
+          video.onloadedmetadata = () => resolve(null);
+        });
+        const duration = video.duration;
+        URL.revokeObjectURL(video.src);
+        // Process video (convert to WebM and trim if needed)
+        processedFile = await processVideo(file);
+        if (duration > 15) {
+          isTrimmed = true;
+        }
+      } catch (error) {
+        setToast({
+          message: error instanceof Error ? `Error processing video: ${error.message}` : 'Error processing video.',
+          type: 'error',
+        });
+        setIsProcessingVideo({ index, value: false });
+        return;
+      } finally {
+        setIsProcessingVideo({ index, value: false });
       }
-    } catch (error) {
-      setToast({
-        message: error instanceof Error ? `Error processing video: ${error.message}` : 'Error processing video.',
-        type: 'error',
-      });
-      setIsProcessingVideo({ index, value: false });
-      return;
-    } finally {
-      setIsProcessingVideo({ index, value: false });
-    }
     }
 
     const objectUrl = URL.createObjectURL(processedFile);
@@ -1130,8 +1118,7 @@ export default function OfferPage() {
       {/* Sticky Header */}
       <div className='flex items-center justify-center max-w-7xl mx-auto px-5 py-2 max-sm:px-0'>
         <div className='flex items-center justify-between rounded-4xl w-full px-3 py-2 gap-5 bg-[var(--secondary)]'>
-          <span className='dirt flex items-center gap-2 text-[var(--black)]'>SkwerMkt{isPoorNetwork && <span className='text-[10px] poppins text-[var(--accent)]'>(2G)</span>} </span>
-          <span className='flex items-center gap-2 md:gap-5'>
+          <span className='flex items-center text-[var(--black)] font-semibold'> Skwer<Image width={30} height={30} src={'/logo.svg'} alt='logo' /></span>          <span className='flex items-center gap-2 md:gap-5'>
             <p className='text-sm font-light flex items-center gap-1 text-[var(--dark)]'>{user?.email && <FaRegUserCircle className='text-lg text-[var(--primary)]' />} {truncateText(emailToName(user?.email ?? ''), 8)}</p>
             <LogoutBtn setToast={setToast} redirect={`offer=${offer.id}`} />
           </span>

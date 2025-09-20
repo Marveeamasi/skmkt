@@ -90,8 +90,7 @@ export default function BrandPage() {
   const [toast, setToast] = useState<Toast | null>(null);
   const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
   const [userLoaded, setUserLoaded] = useState<boolean>(false);
-  const [isPoorNetwork, setIsPoorNetwork] = useState<boolean>(false);
-  const prevNetworkStatus = useRef<'online' | 'poor' | 'offline'>(
+  const prevNetworkStatus = useRef<'online' | 'offline'>(
     navigator.onLine ? 'online' : 'offline'
   );
   const [isProcessingVideo, setIsProcessingVideo] = useState<{ index: number, value: boolean }>({ index: -1, value: false });
@@ -125,7 +124,7 @@ export default function BrandPage() {
     }
   );
 
-  // UPDATED: Improved visit counting logic to ensure it only runs after vendor and user are fully loaded, preventing issues on poor network
+  // UPDATED: Improved visit counting logic to ensure it only runs after vendor and user are fully loaded, preventing issues on bad network
   useEffect(() => {
     // Only proceed if vendor exists, visit hasn't been counted, and user is loaded
     if (!vendor || visitCounted.current || isLoading || !userLoaded) return;
@@ -188,7 +187,7 @@ export default function BrandPage() {
     }
   }, [currentUser]);
 
-  // UPDATED: Improved redirect logic for new brand creation - now waits for userLoaded to confirm if user exists before redirecting, preventing bad UX on slow loads/poor network
+  // UPDATED: Improved redirect logic for new brand creation - now waits for userLoaded to confirm if user exists before redirecting, preventing bad UX on slow loads/bad network
   useEffect(() => {
     if (isNewBrand && userLoaded && !currentUserId && isOnline) {
       router.push(`/login?${encodeURIComponent(normalizedTitle)}`);
@@ -452,7 +451,7 @@ Or reach us anytime at _hello@email.com_ ✨
     }
   }, [fetchedOffers]);
 
-  // UPDATED: Improved error handling for vendor query - now integrates with 404 logic and reduces toast spam on poor network by checking userLoaded
+  // UPDATED: Improved error handling for vendor query - now integrates with 404 logic and reduces toast spam on bad  network by checking userLoaded
   useEffect(() => {
     if (vendorQueryError) {
       setError(vendorQueryError.message);
@@ -555,26 +554,15 @@ Or reach us anytime at _hello@email.com_ ✨
       return nav.connection || nav.mozConnection || nav.webkitConnection || null;
     };
 
-    const isPoor = (connection: NetworkInformation | null): boolean => {
-      if (!connection) return false;
-      return ['slow-2g', '2g'].includes(connection.effectiveType) || connection.downlink < 1;
-    };
-
     const updateNetworkStatus = () => {
       const online = navigator.onLine;
-      const connection = getConnection();
-      const poor = online && isPoor(connection);
-
       setIsOnline(online);
-      setIsPoorNetwork(poor);
 
-      const currentStatus = !online ? 'offline' : poor ? 'poor' : 'online';
+      const currentStatus = !online ? 'offline' : 'online';
       if (currentStatus !== prevNetworkStatus.current && userLoaded) {
         if (currentStatus === 'offline') {
           setToast({ message: 'You are currently offline, please check your internet connection.', type: 'info' });
-        } else if (currentStatus === 'poor') {
-          setToast({ message: 'Your network is poor right now.', type: 'info' });
-        } else if (currentStatus === 'online') {
+        }else if (currentStatus === 'online') {
           setToast({ message: 'You are back online!', type: 'info' });
         }
         prevNetworkStatus.current = currentStatus;
@@ -596,12 +584,6 @@ Or reach us anytime at _hello@email.com_ ✨
       }
     };
   }, [setToast, userLoaded]);
-
-  useEffect(() => {
-    if (isPoorNetwork) {
-      console.log('you are on 2g network');
-    }
-  }, [isPoorNetwork]);
 
   const handleColorChange = (key: string, value: string) => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);

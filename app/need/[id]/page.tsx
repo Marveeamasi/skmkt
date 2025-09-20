@@ -42,16 +42,15 @@ export default function NeedsPage() {
   const [isConfirm, setIsConfirm] = useState<boolean>(false);
   const [messageToDelete, setMessageToDelete] = useState<string | null>(null);
   const [isLoadingDelete, setIsLoadingDelete] = useState<boolean>(false);
-  const [isPoorNetwork, setIsPoorNetwork] = useState<boolean>(false);
-  const prevNetworkStatus = useRef<'online' | 'poor' | 'offline'>(
+  const prevNetworkStatus = useRef<'online' | 'offline'>(
     navigator.onLine ? 'online' : 'offline'
   );
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const [category, setCategory] = useState<Category | null>(null);
   const [currency, setCurrency] = useState<string | null>(null);
   const isRecipientOnline = useUserPresence(need?.customerid);
-    const [showTypePopup, setShowTypePopup] = useState<boolean>(false);
-    const inputRef = useRef<HTMLInputElement>(null);
+  const [showTypePopup, setShowTypePopup] = useState<boolean>(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (category !== null) {
@@ -62,26 +61,26 @@ export default function NeedsPage() {
     }
   }, [category, currency]);
 
-    // MODIFIED: Update category handling to include is_service
-    const handleCategorySelect = (category: string, is_service?: boolean) => {
-      setCategory(category as Category);
-      setEditedNeed((prev) => ({ ...prev, category, is_service: is_service ?? null }));
-      setShowTypePopup(false); // ADDED: Hide popup when selecting from dropdown
-    };
-  
-    // ADDED: Handle custom category input
-    const handleCategoryInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      const value = e.target.value;
-      setCategory(value as Category);
-      setEditedNeed((prev) => ({ ...prev, category: value, is_service: null }));
-      setShowTypePopup(!!value); // Show popup when typing
-    };
-  
-    // ADDED: Handle service/product selection
-    const handleTypeSelect = (is_service: boolean) => {
-      setEditedNeed((prev) => ({ ...prev, is_service }));
-      setShowTypePopup(false);
-    };
+  // MODIFIED: Update category handling to include is_service
+  const handleCategorySelect = (category: string, is_service?: boolean) => {
+    setCategory(category as Category);
+    setEditedNeed((prev) => ({ ...prev, category, is_service: is_service ?? null }));
+    setShowTypePopup(false); // ADDED: Hide popup when selecting from dropdown
+  };
+
+  // ADDED: Handle custom category input
+  const handleCategoryInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setCategory(value as Category);
+    setEditedNeed((prev) => ({ ...prev, category: value, is_service: null }));
+    setShowTypePopup(!!value); // Show popup when typing
+  };
+
+  // ADDED: Handle service/product selection
+  const handleTypeSelect = (is_service: boolean) => {
+    setEditedNeed((prev) => ({ ...prev, is_service }));
+    setShowTypePopup(false);
+  };
 
   // Fetch need from Supabase
   const { data: needData, error: needError } = useSupabaseQuery<Need>(
@@ -147,7 +146,7 @@ export default function NeedsPage() {
           if (error) throw error;
           setCustomerEmail(data.email);
         } catch (error) {
-          logError(error, {context:'Error fetching customer email'});
+          logError(error, { context: 'Error fetching customer email' });
           setToast({ message: 'Error fetching customer email.', type: 'error' });
         }
       };
@@ -162,26 +161,15 @@ export default function NeedsPage() {
       return nav.connection || nav.mozConnection || nav.webkitConnection || null;
     };
 
-    const isPoor = (connection: NetworkInformation | null): boolean => {
-      if (!connection) return false;
-      return ['slow-2g', '2g'].includes(connection.effectiveType) || connection.downlink < 1;
-    };
-
     const updateNetworkStatus = () => {
       const online = navigator.onLine;
-      const connection = getConnection();
-      const poor = online && isPoor(connection);
-
       setIsOnline(online);
-      setIsPoorNetwork(poor);
 
-      const currentStatus = !online ? 'offline' : poor ? 'poor' : 'online';
+      const currentStatus = !online ? 'offline' : 'online';
 
       if (currentStatus !== prevNetworkStatus.current) {
         if (currentStatus === 'offline') {
           setToast({ message: 'You are currently offline, please check your internet connection.', type: 'info' });
-        } else if (currentStatus === 'poor') {
-          setToast({ message: 'Your network is poor right now.', type: 'info' });
         } else if (currentStatus === 'online') {
           setToast({ message: 'You are back online!', type: 'info' });
         }
@@ -219,7 +207,7 @@ export default function NeedsPage() {
           setToast({ message: 'Error loading need and no cached data available.', type: 'error' });
         }
       } catch (e) {
-        logError(e, {context: 'Failed to parse cached need'});
+        logError(e, { context: 'Failed to parse cached need' });
         setToast({ message: 'Error loading cached data.', type: 'error' });
       }
     }
@@ -236,7 +224,7 @@ export default function NeedsPage() {
           setToast({ message: 'Error loading messages and no cached data available.', type: 'error' });
         }
       } catch (e) {
-        logError(e, {context: 'Failed to parse cached messages'});
+        logError(e, { context: 'Failed to parse cached messages' });
         setToast({ message: 'Error loading cached messages.', type: 'error' });
       }
     }
@@ -341,18 +329,18 @@ export default function NeedsPage() {
       if (notificationError) throw notificationError;
 
       if (isRecipientOnline === false) {
-  const { data: recipientData, error: recipientError } = await supabase
-    .from('users')
-    .select('email')
-    .eq('id', newMessage.receiverid)
-    .single();
-  if (recipientError) {
-    logError(recipientError, { context: 'fetch recipient email in addMessage', recipientId: newMessage.receiverid });
-    throw recipientError;
-  }
+        const { data: recipientData, error: recipientError } = await supabase
+          .from('users')
+          .select('email')
+          .eq('id', newMessage.receiverid)
+          .single();
+        if (recipientError) {
+          logError(recipientError, { context: 'fetch recipient email in addMessage', recipientId: newMessage.receiverid });
+          throw recipientError;
+        }
 
-  const emailText = `You have a new message from ${emailToName(user?.email || 'Someone')} regarding the need "${need.title}": "${contentToSend}". View it at ${process.env.NEXT_PUBLIC_APP_URL}/notifications.`;
-  const emailHtml = `
+        const emailText = `You have a new message from ${emailToName(user?.email || 'Someone')} regarding the need "${need.title}": "${contentToSend}". View it at ${process.env.NEXT_PUBLIC_APP_URL}/notifications.`;
+        const emailHtml = `
     <div style="font-family: Arial, sans-serif; padding: 20px;">
       <h1>New Message Notification</h1>
       <p>You have a new message from <strong>${emailToName(user?.email || 'Someone')}</strong> regarding the need "<strong>${need.title}</strong>":</p>
@@ -366,26 +354,26 @@ export default function NeedsPage() {
     </div>
   `;
 
-  try {
-    await fetch('/api/send-email', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        to: recipientData.email,
-        subject: `New Message Regarding Need: ${need.title}`,
-        text: emailText,
-        html: emailHtml,
-      }),
-    });
-  } catch (emailError) {
-    logError(emailError);
-    setToast({ message: 'Message sent, but user is offline.', type: 'info' });
-  }
-}
+        try {
+          await fetch('/api/send-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              to: recipientData.email,
+              subject: `New Message Regarding Need: ${need.title}`,
+              text: emailText,
+              html: emailHtml,
+            }),
+          });
+        } catch (emailError) {
+          logError(emailError);
+          setToast({ message: 'Message sent, but user is offline.', type: 'info' });
+        }
+      }
 
       mutateMessages();
     } catch (error) {
-      logError(error, {context:'Error sending message or creating notification'});
+      logError(error, { context: 'Error sending message or creating notification' });
       setMessagesList((prev) => prev.filter((m) => m.id !== tempMessageId));
       setToast({ message: 'Error sending message.', type: 'error' });
     }
@@ -416,7 +404,7 @@ export default function NeedsPage() {
       setIsConfirm(false);
       setToast({ message: 'Message deleted successfully.', type: 'success' });
     } catch (error) {
-      logError(error, {context: 'Error deleting message'});
+      logError(error, { context: 'Error deleting message' });
       mutateMessages();
       setIsLoadingDelete(false);
       setIsConfirm(false);
@@ -427,7 +415,7 @@ export default function NeedsPage() {
     }
   };
 
-    // Create notifications for users who have the current user in their loyalists (MODIFIED: Now also sends emails to loyalists unconditionally, as batch offline check via useUserPresence hook is not feasible in async functions without per-user channels; this approximates "if offline" by always sending for alert importance, similar to chat but without realtime check)
+  // Create notifications for users who have the current user in their loyalists (MODIFIED: Now also sends emails to loyalists unconditionally, as batch offline check via useUserPresence hook is not feasible in async functions without per-user channels; this approximates "if offline" by always sending for alert importance, similar to chat but without realtime check)
   const createNotificationsForLoyalists = async (itemId: string, itemTitle: string, itemType: 'offer' | 'need', action: 'created' | 'updated') => {
     try {
       // Fetch users who have the current user in their loyalists array, now including email for batch email sending
@@ -486,13 +474,13 @@ export default function NeedsPage() {
             }),
           });
         } catch (emailError) {
-          logError(emailError, {context: 'Failed to send email to loyalist'});
+          logError(emailError, { context: 'Failed to send email to loyalist' });
         }
       }
 
       logError('Notifications and emails sent for users with current user in their loyalists');
     } catch (error) {
-      logError(error, {context:'Error creating notifications for loyalists'});
+      logError(error, { context: 'Error creating notifications for loyalists' });
       setToast({ message: 'Error occured.', type: 'error' });
     }
   };
@@ -571,13 +559,13 @@ export default function NeedsPage() {
             }),
           });
         } catch (emailError) {
-          logError(emailError, {context: 'Failed to send email to premium vendor'});
+          logError(emailError, { context: 'Failed to send email to premium vendor' });
         }
       }
 
       logError('Notifications and emails created for premium offer owners with relevant need alerts');
     } catch (error) {
-      logError(error, {context: 'Error creating notifications for premium offers'});
+      logError(error, { context: 'Error creating notifications for premium offers' });
       setToast({ message: 'Error creating premium notifications.', type: 'error' });
     }
   };
@@ -585,99 +573,99 @@ export default function NeedsPage() {
   // Save edited need (MODIFIED: Now also calls createNotificationsForPremiumOffers after loyalist notifications for 'updated' action)
   const saveEdit = async () => {
     rateLimitThis(1, 5000, `updating this need`);
-  if (!isOnline) {
-    setToast({ message: 'You are offline. Changes cannot be saved.', type: 'error' });
-    return;
-  }
-  if (!user) {
-    setToast({ message: 'Please log in to edit needs.', type: 'info' });
-    router.push('/login?need=' + id);
-    return;
-  }
-  if (!editedNeed || !need) {
-    setToast({ message: 'No changes to save.', type: 'error' });
-    return;
-  }
-  if (
-    !editedNeed.title ||
-    !editedNeed.description ||
-    !editedNeed.category ||
-    !editedNeed.price ||
-    !editedNeed.location ||
-    editedNeed.is_service === null
-  ) {
-    setToast({ message: `Please fill in all required fields, ${editedNeed.is_service && `including whether the category is a service or product.`}`, type: 'error' });
-    return;
-  }
-
-
-  // Ensure tags are updated from tagsText before saving
-  const tagsArray = tagsText
-    .split(',')
-    .map((tag) => tag.trim())
-    .filter((tag) => tag !== '');
-  const updatedNeed = {
-    ...need,
-    ...editedNeed,
-    tags: tagsArray, // Explicitly set tags from tagsText
-    updatedat: new Date().toISOString(),
-  };
-
-    const categoryUpdated = await checkAndUpdateCategory(editedNeed.category, editedNeed?.is_service?? false);
-      if (!categoryUpdated) {
-        setToast({ message: 'An issue occured, try again.', type: 'error' });
-        logError('category not updated', {context: 'handlesubmitneeds'});
-        return;
-      }
-
-  setNeed(updatedNeed);
-  setIsEditing(false);
-
-  try {
-    setIsLoading(true);
-    const { error } = await supabase
-      .from('needs')
-      .update(updatedNeed)
-      .eq('id', need.id);
-    if (error) throw error;
-
-    // Send notifications if online
-    if (navigator.onLine) {
-      await createNotificationsForLoyalists(
-        need.id,
-        updatedNeed.title,
-        'need',
-        'updated'
-      );
-      // ADDED: Notify premium offer owners with relevant need alerts
-      await createNotificationsForPremiumOffers(updatedNeed, 'updated');
-    } else {
-      setToast({ message: 'You are offline. Notifications for loyalists will not be sent.', type: 'info' });
+    if (!isOnline) {
+      setToast({ message: 'You are offline. Changes cannot be saved.', type: 'error' });
+      return;
     }
+    if (!user) {
+      setToast({ message: 'Please log in to edit needs.', type: 'info' });
+      router.push('/login?need=' + id);
+      return;
+    }
+    if (!editedNeed || !need) {
+      setToast({ message: 'No changes to save.', type: 'error' });
+      return;
+    }
+    if (
+      !editedNeed.title ||
+      !editedNeed.description ||
+      !editedNeed.category ||
+      !editedNeed.price ||
+      !editedNeed.location ||
+      editedNeed.is_service === null
+    ) {
+      setToast({ message: `Please fill in all required fields, ${editedNeed.is_service && `including whether the category is a service or product.`}`, type: 'error' });
+      return;
+    }
+
+
+    // Ensure tags are updated from tagsText before saving
+    const tagsArray = tagsText
+      .split(',')
+      .map((tag) => tag.trim())
+      .filter((tag) => tag !== '');
+    const updatedNeed = {
+      ...need,
+      ...editedNeed,
+      tags: tagsArray, // Explicitly set tags from tagsText
+      updatedat: new Date().toISOString(),
+    };
+
+    const categoryUpdated = await checkAndUpdateCategory(editedNeed.category, editedNeed?.is_service ?? false);
+    if (!categoryUpdated) {
+      setToast({ message: 'An issue occured, try again.', type: 'error' });
+      logError('category not updated', { context: 'handlesubmitneeds' });
+      return;
+    }
+
+    setNeed(updatedNeed);
+    setIsEditing(false);
 
     try {
-      await getUserInteraction({
-        recentPrice: updatedNeed.price,
-        recentCurrency: updatedNeed.currency,
-        recentCategory: updatedNeed.category,
-        recentLocation: updatedNeed.location,
-        recentTags: updatedNeed.tags || [],
-      });
+      setIsLoading(true);
+      const { error } = await supabase
+        .from('needs')
+        .update(updatedNeed)
+        .eq('id', need.id);
+      if (error) throw error;
+
+      // Send notifications if online
+      if (navigator.onLine) {
+        await createNotificationsForLoyalists(
+          need.id,
+          updatedNeed.title,
+          'need',
+          'updated'
+        );
+        // ADDED: Notify premium offer owners with relevant need alerts
+        await createNotificationsForPremiumOffers(updatedNeed, 'updated');
+      } else {
+        setToast({ message: 'You are offline. Notifications for loyalists will not be sent.', type: 'info' });
+      }
+
+      try {
+        await getUserInteraction({
+          recentPrice: updatedNeed.price,
+          recentCurrency: updatedNeed.currency,
+          recentCategory: updatedNeed.category,
+          recentLocation: updatedNeed.location,
+          recentTags: updatedNeed.tags || [],
+        });
+      } catch (error) {
+        setToast({ message: 'A slight error occurred.', type: 'error' });
+        logError(error, { context: 'Failed to update user interactions.' });
+      }
+      localStorage.setItem(`need_cache_${id}`, JSON.stringify(updatedNeed));
+      setIsLoading(false);
+      setToast({ message: 'Need updated successfully.', type: 'success' });
     } catch (error) {
-      setToast({ message: 'A slight error occurred.', type: 'error' });
-      logError( error, {context: 'Failed to update user interactions.'});
+      logError(error, { context: 'Error updating need' });
+      setIsLoading(false);
+      setNeed(need);
+      setEditedNeed({ ...need });
+      setToast({ message: 'Error updating need.', type: 'error' });
     }
-    localStorage.setItem(`need_cache_${id}`, JSON.stringify(updatedNeed));
-    setIsLoading(false);
-    setToast({ message: 'Need updated successfully.', type: 'success' });
-  } catch (error) {
-    logError(error, {context: 'Error updating need'});
-    setIsLoading(false);
-    setNeed(need);
-    setEditedNeed({ ...need });
-    setToast({ message: 'Error updating need.', type: 'error' });
-  }
-};
+  };
 
   if (!need)
     return (
@@ -692,8 +680,7 @@ export default function NeedsPage() {
       {/* Sticky Header */}
       <div className='flex items-center justify-center max-w-7xl mx-auto px-5 py-2 max-sm:px-0'>
         <div className='flex items-center justify-between rounded-4xl w-full px-3 py-2 gap-5 bg-[var(--secondary)]'>
-          <span className='dirt flex items-center gap-2 text-[var(--black)]'>SkwerMkt{isPoorNetwork && <span className='text-[10px] poppins text-[var(--accent)]'>(2G)</span>} </span>
-          <span className='flex items-center gap-2 md:gap-5'>
+          <span className='flex items-center text-[var(--black)] font-semibold'> Skwer<Image width={30} height={30} src={'/logo.svg'} alt='logo' /></span>          <span className='flex items-center gap-2 md:gap-5'>
             <p className='text-sm font-light flex items-center gap-1 text-[var(--dark)]'>{user?.email && <FaRegUserCircle className='text-lg text-[var(--primary)]' />} {truncateText(emailToName(user?.email ?? ''), 8)}</p>
             <LogoutBtn setToast={setToast} redirect={`need=${need.id}`} />
           </span>
@@ -750,7 +737,7 @@ export default function NeedsPage() {
                 <input
                   type="text"
                   value={editedNeed?.category ?? ''}
-                 onChange={handleCategoryInputChange} // ADDED: Handle custom input
+                  onChange={handleCategoryInputChange} // ADDED: Handle custom input
                   onFocus={() => setShowTypePopup(!!editedNeed?.category)} // ADDED: Show popup if category exists
                   placeholder="Enter or select a category"
                   className="flex-[1] h-full outline-none"

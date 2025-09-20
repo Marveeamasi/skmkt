@@ -365,7 +365,7 @@ export default function RegisterForm() {
 You now have a free website at skmkt.com/your-brandname that makes you look professional in seconds:
 
 - Create your Brand Page: pick fonts, colors, hero images, and ready templates — no technical skills needed.
-- Post OFFERS: list products or services with price, currency and location. Add up to 5 media files (images + optional short video) so buyers see exactly what you offer.
+- Post OFFERS: list products or services (AS MUCH AS YOU WANT) with price, currency and location. Add up to 5+ media files so buyers see exactly what you offer.
 - Post NEEDS: tell the market what you want (price & location) and let brands come to you.
 - Build LOYALISTS: users can “Patronize” (follow) your brand and get instant updates when you post.
 - Engage & build trust with public comments, approvals/disapprovals and private chats.
@@ -376,7 +376,7 @@ Quick start:
 2. Post your first Offer or Need
 3. Patronize brands you love to get instant alerts
 
-You get full customization and visibility up front — enjoy it while your subscription period runs (**Just as low as 300 naira weekly or 1k montly, even when your sub expires, your offer and page will forever be up and going and still in use, just need to sub to add new items, and get insights**). Need help? Tap Help or reply to this notification and we’ll walk you through it.
+You get full customization and visibility up front. Reply to this notification and we’ll walk you through it.
 
 Welcome aboard — people are already looking. Let’s get your first listing live!
 `,

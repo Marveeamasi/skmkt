@@ -56,6 +56,23 @@ const findClosestTag = (inputTag: string, availableTags: string[]): string | nul
   return null;
 };
 
+const findClosestCategory = (inputCategory: string, availableCategories: string[]): string | null => {
+  if (!inputCategory || availableCategories.length === 0) return null;
+
+  const fuse = new Fuse(availableCategories, {
+    threshold: 0.3,
+    includeScore: true,
+    ignoreLocation: true,
+  });
+
+  const result = fuse.search(inputCategory);
+  if (result.length > 0 && result[0].score !== undefined && result[0].score <= 0.3) {
+    return result[0].item;
+  }
+
+  return null;
+};
+
 export const getSuggestions = async (
   context: 'offer' | 'need',
   category: string | null,
@@ -69,7 +86,14 @@ export const getSuggestions = async (
   }
 
   const suggestionsData = await loadSuggestions(context);
-  if (!suggestionsData || !suggestionsData[category]) {
+  if (!suggestionsData) {
+    return null;
+  }
+
+  // Find the closest matching category
+  const availableCategories = Object.keys(suggestionsData);
+  const matchedCategory = findClosestCategory(category, availableCategories);
+  if (!matchedCategory || !suggestionsData[matchedCategory]) {
     return null;
   }
 
@@ -89,17 +113,17 @@ export const getSuggestions = async (
   );
 
   if (tagArray.length > 0 && isUnchanged) {
-    const availableTags = Object.keys(suggestionsData[category].tags);
+    const availableTags = Object.keys(suggestionsData[matchedCategory].tags);
     for (const inputTag of tagArray) {
       const matchedTag = findClosestTag(inputTag, availableTags);
-      if (matchedTag && suggestionsData[category].tags[matchedTag]?.length > 0) {
-        return getRandomSuggestion(suggestionsData[category].tags[matchedTag]);
+      if (matchedTag && suggestionsData[matchedCategory].tags[matchedTag]?.length > 0) {
+        return getRandomSuggestion(suggestionsData[matchedCategory].tags[matchedTag]);
       }
     }
   }
 
   if (isUnchanged) {
-    return getRandomSuggestion(suggestionsData[category].general);
+    return getRandomSuggestion(suggestionsData[matchedCategory].general);
   }
 
   return null;

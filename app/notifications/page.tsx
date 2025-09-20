@@ -21,6 +21,7 @@ import ReturnableComponent from '@/components/ReturnableComponent';
 import { useUserPresence } from '@/hooks/useUserPresence';
 import { formattedText } from '@/utils/formattedText';
 import { logError } from '@/utils/logError';
+import Image from 'next/image';
 
 export default function NotificationPage() {
   const router = useRouter();
@@ -32,13 +33,12 @@ export default function NotificationPage() {
   const [itemDetails, setItemDetails] = useState<Offer | Need | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
-  const [isPoorNetwork, setIsPoorNetwork] = useState<boolean>(false);
   const [isConfirm, setIsConfirm] = useState<boolean>(false);
   const [clickedMessageId, setClickedMessageId] = useState<string | null>(null);
   const [userEmails, setUserEmails] = useState<{ [key: string]: string }>({});
   const [notificationToDelete, setNotificationToDelete] = useState<string[] | null>(null);
   const [isLoadingDelete, setIsLoadingDelete] = useState<boolean>(false);
-  const prevNetworkStatus = useRef<'online' | 'poor' | 'offline'>(
+  const prevNetworkStatus = useRef<'online' | 'offline'>(
     navigator.onLine ? 'online' : 'offline'
   );
   const chatContainerRef = useRef<HTMLDivElement>(null);
@@ -121,26 +121,15 @@ export default function NotificationPage() {
       return nav.connection || nav.mozConnection || nav.webkitConnection || null;
     };
 
-    const isPoor = (connection: NetworkInformation | null): boolean => {
-      if (!connection) return false;
-      return ['slow-2g', '2g'].includes(connection.effectiveType) || connection.downlink < 1;
-    };
-
     const updateNetworkStatus = () => {
       const online = navigator.onLine;
-      const connection = getConnection();
-      const poor = online && isPoor(connection);
-
       setIsOnline(online);
-      setIsPoorNetwork(poor);
 
-      const currentStatus = !online ? 'offline' : poor ? 'poor' : 'online';
+      const currentStatus = !online ? 'offline' : 'online';
 
       if (currentStatus !== prevNetworkStatus.current) {
         if (currentStatus === 'offline') {
           setToast({ message: 'You are currently offline, please check your internet connection.', type: 'info' });
-        } else if (currentStatus === 'poor') {
-          setToast({ message: 'Your network is poor right now.', type: 'info' });
         } else if (currentStatus === 'online') {
           setToast({ message: 'You are back online!', type: 'info' });
         }
@@ -177,7 +166,7 @@ export default function NotificationPage() {
           setToast({ message: 'Error loading notifications and no cached data available.', type: 'error' });
         }
       } catch (e) {
-        logError(e, {context: 'Failed to parse cached notifications:'});
+        logError(e, { context: 'Failed to parse cached notifications:' });
         setToast({ message: 'Error loading cached notifications.', type: 'error' });
       }
     }
@@ -195,7 +184,7 @@ export default function NotificationPage() {
           setToast({ message: 'Error loading messages and no cached data available.', type: 'error' });
         }
       } catch (e) {
-        logError(e, {context: 'Failed to parse cached messages:'});
+        logError(e, { context: 'Failed to parse cached messages:' });
         setToast({ message: 'Error loading cached messages.', type: 'error' });
       }
     }
@@ -230,7 +219,7 @@ export default function NotificationPage() {
           setItemDetails(null);
         }
       } catch (error) {
-        logError(error, {context: 'Error fetching item details:'});
+        logError(error, { context: 'Error fetching item details:' });
         setToast({ message: 'Error fetching item details.', type: 'error' });
       }
     };
@@ -259,7 +248,7 @@ export default function NotificationPage() {
             setUserEmails((prev) => ({ ...prev, [String(selectedNotification.senderid)]: data.email }));
           }
         } catch (error) {
-          logError(error, {context: 'Error fetching sender email'});
+          logError(error, { context: 'Error fetching sender email' });
           setToast({ message: 'Error fetching sender email.', type: 'error' });
         }
       }
@@ -299,7 +288,7 @@ export default function NotificationPage() {
           if (error) throw error;
           mutateNotifications();
         } catch (error) {
-          logError(error, {context: 'Error updating read status'});
+          logError(error, { context: 'Error updating read status' });
           setToast({ message: 'Error updating notification read status.', type: 'error' });
         }
       };
@@ -340,7 +329,7 @@ export default function NotificationPage() {
       }
       setToast({ message: 'Notification thread deleted successfully.', type: 'success' });
     } catch (error) {
-      logError(error, {context: 'Error deleting notification thread'});
+      logError(error, { context: 'Error deleting notification thread' });
       setToast({ message: 'Error deleting notification thread.', type: 'error' });
     } finally {
       setIsLoadingDelete(false);
@@ -418,7 +407,7 @@ export default function NotificationPage() {
           .eq('id', newMessage.receiverid)
           .single();
         if (recipientError) {
-          logError(recipientError, {context: 'Error fetching recipient email'});
+          logError(recipientError, { context: 'Error fetching recipient email' });
           setToast({ message: 'Message sent, but failed to fetch recipient email.', type: 'info' });
           throw recipientError;
         }
@@ -452,18 +441,18 @@ export default function NotificationPage() {
           });
 
           if (!response.ok) {
-            logError(response.statusText, {context: 'Failed to send email'});
+            logError(response.statusText, { context: 'Failed to send email' });
             setToast({ message: 'Message sent, but user is offline.', type: 'info' });
           }
         } catch (emailError) {
-          logError(emailError, {context: 'Error sending email'});
+          logError(emailError, { context: 'Error sending email' });
           setToast({ message: 'Message sent, but user is offline.', type: 'info' });
         }
       }
 
       mutateMessages();
     } catch (error) {
-      logError(error, {context: 'Error sending message or creating notification'});
+      logError(error, { context: 'Error sending message or creating notification' });
       setMessagesList((prev) => prev.filter((m) => m.id !== tempMessageId));
       setToast({ message: 'Error sending message.', type: 'error' });
     }
@@ -492,7 +481,7 @@ export default function NotificationPage() {
       mutateMessages();
       setToast({ message: 'Message deleted successfully.', type: 'success' });
     } catch (error) {
-      logError(error, {context: 'Error deleting message'});
+      logError(error, { context: 'Error deleting message' });
       mutateMessages();
       setToast({ message: 'Error deleting message.', type: 'error' });
     } finally {
@@ -513,8 +502,7 @@ export default function NotificationPage() {
       <ToastNote toast={toast} setToast={setToast} />
       <div className='flex items-center justify-center max-w-7xl mx-auto px-5 max-sm:px-0 py-2'>
         <div className='flex items-center justify-between rounded-4xl w-full px-3 py-2 gap-5 bg-[var(--secondary)]'>
-          <span className='dirt flex items-center gap-2 text-[var(--black)]'>SkwerMkt{isPoorNetwork && <span className='text-[10px] poppins text-[var(--accent)]'>(2G)</span>} </span>
-          <span className='flex items-center gap-2 md:gap-5'>
+          <span className='flex items-center text-[var(--black)] font-semibold'> Skwer<Image width={30} height={30} src={'/logo.svg'} alt='logo' /></span>          <span className='flex items-center gap-2 md:gap-5'>
             <p className='text-sm font-light flex items-center gap-1 text-[var(--dark)]'>{user?.email && <FaRegUserCircle className='text-lg text-[var(--primary)]' />} {truncateText(emailToName(user?.email ?? ''), 8)}</p>
             <LogoutBtn setToast={setToast} redirect={"notifications"} />
           </span>
@@ -618,8 +606,8 @@ export default function NotificationPage() {
                       >
                         <div
                           className={`max-w-[70%] p-3 rounded-2xl shadow-sm ${message.senderid === currentUserId
-                              ? 'bg-[var(--primary)] text-[var(--white)]'
-                              : 'bg-[var(--light-gray)] text-[var(--black)]'
+                            ? 'bg-[var(--primary)] text-[var(--white)]'
+                            : 'bg-[var(--light-gray)] text-[var(--black)]'
                             }`}
                         >
                           <p className="text-sm">{message.content}</p>

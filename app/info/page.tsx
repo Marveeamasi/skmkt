@@ -93,13 +93,13 @@ const HeroSection = ({ user }: { user: User | CurrentUser | null }) => {
             href={user?.title ?? 'new'}
             className="px-6 py-3 max-sm:flex-[1] max-sm:flex max-sm:items-center max-sm:gap-2 rounded-3xl bg-[var(--primary)] text-[var(--white)] hover:bg-[var(--black)] font-semibold transition-colors text-sm"
           >
-            Create <b className='font-semibold max-sm:hidden'>Webpage Now!</b><CgWebsite className='sm:hidden text-xl'/>
+            Create Webpage Now!
           </Link>
           <Link
             href="/#search-bar"
             className="px-6 py-3 max-sm:flex-[1] max-sm:flex max-sm:items-center max-sm:gap-2 rounded-3xl border border-[var(--primary)] text-[var(--black)] hover:bg-[var(--primary)] hover:text-[var(--white)] transition-colors text-sm font-semibold"
           >
-            Explore <b className='font-semibold max-sm:hidden'>The Market</b><TbBuildingBroadcastTower className='sm:hidden text-xl'/>
+            Explore The Market
           </Link>
         </motion.div>
       </div>
@@ -471,7 +471,7 @@ export default function InfoPage() {
           <span className='flex items-center text-[var(--black)] font-semibold'> Skwer<Image width={30} height={30} src={'/logo.svg'} alt='logo' /></span>
           <div className="flex items-center gap-4">
             <Link
-              href={user ? '/customer' : '/login'}
+              href={user ? '/i_need' : '/login'}
               className="px-4 py-2 rounded-3xl bg-[var(--primary)] font-semibold text-[var(--white)] hover:bg-[var(--black)] transition-colors text-sm"
             >
               Write a need
