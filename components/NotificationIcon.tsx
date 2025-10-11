@@ -49,7 +49,7 @@ export const NotificationIcon = ({ userId }: { userId: string | null }) => {
     <motion.div
       drag
       dragMomentum={false}
-      dragConstraints={{ left: -1000, right: 1000, top: -1000, bottom: 1000 }}
+      dragConstraints={{ left: -10000, right: 1000, top: -1000, bottom: 1000 }}
       style={{ x, y }}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}

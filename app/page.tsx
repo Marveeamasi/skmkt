@@ -29,6 +29,7 @@ import { TbArrowBadgeLeft, TbArrowBadgeRight } from 'react-icons/tb';
 import InfoMenu from '@/components/InfoMenu';
 import { rateLimitThis } from '@/utils/rateLimitThis';
 import { logError } from '@/utils/logError';
+import PatronizeBtn from '@/components/PatronizeBtn';
 
 // Showcase Skeleton Component
 const ShowcaseSkeleton = () => (
@@ -373,6 +374,7 @@ const OfferCard = ({ offer, userId, mutate, setToast }: { offer: Offer; userId: 
           </div>
         </div>
       </Link>
+      <PatronizeBtn offer={offer}/>
       <div className="flex items-center justify-between gap-2 px-3 pb-3">
         <span onClick={handleApproval} className="flex items-center text-xs gap-1 cursor-pointer">
           {isApproved ? <PiSealCheckFill className="text-2xl text-[var(--accent)]" /> : <PiSealCheckBold className="text-2xl text-[var(--accent)] animate-pulse" />}

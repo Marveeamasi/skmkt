@@ -11,8 +11,9 @@ import { CiGlobe } from 'react-icons/ci';
 import { FaCrown } from 'react-icons/fa';
 import { NotificationIcon } from '@/components/NotificationIcon';
 import { MdOutlineLoyalty } from 'react-icons/md';
+import { LiaHandshakeSolid } from 'react-icons/lia';
 
-// Utility to get greeting based on user's timezone
+// [UNCHANGED]: Utility to get greeting based on user's timezone
 const getTimeBasedGreeting = () => {
   const hour = new Date().getHours();
   if (hour < 12) return 'Good Morning';
@@ -20,10 +21,12 @@ const getTimeBasedGreeting = () => {
   return 'Good Evening';
 };
 
+// [REPLACED]: Added new text for community events feature
 const heroTexts = [
   'You can BUILD your own business webpage in seconds, free, no tech skills, no stress at all!',
   'You can WRITE whatever you need, set your price as you want it, and connect with sellers instantly.',
   'You can SHARE your products or services (no limits) and reach loyal customers with one tap.',
+  'Support quality offers in our Community Events and earn rewards while helping businesses grow!',
 ];
 
 const HeroSection = ({ user }: { user: User | CurrentUser | null }) => {
@@ -31,6 +34,7 @@ const HeroSection = ({ user }: { user: User | CurrentUser | null }) => {
   const [greeting, setGreeting] = useState('Good Morning');
   const [currentTextIndex, setCurrentTextIndex] = useState(0);
 
+  // [UNCHANGED]: Initialize greeting and cycle hero texts
   useEffect(() => {
     setGreeting(getTimeBasedGreeting());
     controls.start({ opacity: 1, y: 0, transition: { duration: 1, ease: 'easeOut' } });
@@ -109,6 +113,7 @@ const HeroSection = ({ user }: { user: User | CurrentUser | null }) => {
 const WhatYouCanDoSection = () => {
   const controls = useAnimation();
 
+  // [UNCHANGED]: Intersection observer for animations
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -127,6 +132,7 @@ const WhatYouCanDoSection = () => {
     };
   }, [controls]);
 
+  // [REPLACED]: Added new feature for community events
   const features = [
     {
       title: 'Your Free Webpage',
@@ -137,7 +143,7 @@ const WhatYouCanDoSection = () => {
     {
       title: 'Sell with Offers',
       description:
-        'List your products or services in 3 easy steps: add 3+ media you want from your device, set your price, location, and category (like Catering or Phone Repairs), then publish to notify your loyalists (followers) instantly. Want more reach?  You can place an alert on your offer, you’ll get notified forever whenever anyone posts a need matching it, even if they’re not your loyalist (followers)! Chat privately with buyers, track offer engagments, and visit your notification page for instant messages and need alerts.',
+        'List your products or services in 3 easy steps: add 3+ media you want from your device, set your price, location, and category (like Catering or Phone Repairs), then publish to notify your loyalists (followers) instantly. Want more reach? Upgrade to VIP for featured listings and alerts to non-loyalists whose needs match your offer! Chat privately with buyers, track offer engagements, and visit your notification page for instant messages and need alerts.',
       video: '/demo-offers.mp4',
     },
     {
@@ -145,6 +151,13 @@ const WhatYouCanDoSection = () => {
       description:
         'Looking for something? Post your need in few seconds: describe what you want, set your price, choose a category (like Hair Styling or Furniture), and add your location. Sellers matching your need get notified instantly, and you can chat privately to finalize deals. Your loyalists’ (followers) needs always trigger instant alerts for you, so check your notification page regularly for updates and messages. Rate offers to build trust and comment to connect with the Skwermkt community!',
       video: '/demo-needs.mp4',
+    },
+    // [ADDED]: New feature for community events
+    {
+      title: 'Patronize to Earn',
+      description:
+        'Join our Community Events to support quality offers and earn rewards! Contribute a small amount (8%–29% of the offer price) to back products or services you love. Each round, top supporters are rewarded with the full offer value, think of it as a thank you for fueling community growth! Patronizing VIP offers (from verified sellers) boosts your chances, encouraging high quality listings. Every contribution helps sellers thrive, and you could earn big in any round. Visit the Community tab to start supporting and earning today!',
+      video: '/demo-patronize.mp4',
     },
   ];
 
@@ -186,6 +199,7 @@ const WhatYouCanDoSection = () => {
 const FeaturesSection = () => {
   const controls = useAnimation();
 
+  // [UNCHANGED]: Intersection observer for animations
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -204,6 +218,7 @@ const FeaturesSection = () => {
     };
   }, [controls]);
 
+  // [REPLACED]: Added new feature for community rounds
   const features = [
     {
       icon: <CiGlobe className="text-3xl text-[var(--black)]" />,
@@ -216,9 +231,15 @@ const FeaturesSection = () => {
       description: 'Your followers get instant alerts for new offers. Hit 100 loyalists (followers) to unlock free VIP status forever, more reach, zero cost!',
     },
     {
-      icon: <BiMessageSquareEdit className="text-3xl text-[var(--primary)]" />,
+      icon: <BiMessageSquareEdit className="text-3xl text-[var(--danger)]" />,
       title: 'Buy or Sell Smart',
       description: 'Post offers or needs, chat privately, and use ratings to ensure trust. Choose your currency (NGN or USD) for seamless transactions.',
+    },
+    // [ADDED]: New feature card for community rounds
+    {
+      icon: <LiaHandshakeSolid className="text-4xl text-[var(--primary)]" />,
+      title: 'Earn by Supporting',
+      description: 'Contribute to Community Events and earn the full offer value! Support VIP offers for better chances, helping verified sellers grow.',
     },
   ];
 
@@ -228,7 +249,7 @@ const FeaturesSection = () => {
         <h2 className="text-5xl max-sm:text-3xl font-semibold text-center mb-12 text-[var(--black)] bubbles">
           Skwermkt Rocks
         </h2>
-        <div className="grid grid-cols-3 max-lg:grid-cols-2 max-sm:grid-cols-1 gap-8">
+        <div className="grid lg:grid-cols-4 sm:grid-cols-2 grid-cols-1 gap-8">
           {features.map((feature, index) => (
             <motion.div
               key={index}
@@ -250,6 +271,7 @@ const FeaturesSection = () => {
 const CommunitySection = () => {
   const controls = useAnimation();
 
+  // [UNCHANGED]: Intersection observer for animations
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -281,9 +303,10 @@ const CommunitySection = () => {
         <motion.p
           initial={{ opacity: 0, y: 50 }}
           animate={controls}
+          // [REPLACED]: Updated description to include community rounds
           className="font-light max-w-2xl sm:text-right max-sm:mx-auto mb-8 text-[var(--black)]"
         >
-          Skwermkt connects buyers and sellers in a vibrant marketplace. Your loyalists (followers) get notified of new offers, and you get alerts when someone posts a need that matches your services. Chat, rate, and build trust effortlessly!
+          Skwermkt connects buyers, sellers, and supporters in a vibrant marketplace. Join Community Events to back quality offers with small contributions and earn rewards while helping businesses grow. Your loyalists get notified of new offers, and you get alerts for matching needs. Chat, rate, and build trust effortlessly!
         </motion.p>
         <motion.div
           initial={{ opacity: 0, y: 50 }}
@@ -306,6 +329,7 @@ const SuccessStoriesSection = () => {
   const [currentPage, setCurrentPage] = useState(0);
   const [cardsPerPage, setCardsPerPage] = useState(3);
 
+  // [UNCHANGED]: Stories data
   const stories = [
     {
       name: 'Mama Ayo’s Kitchen',
@@ -361,6 +385,7 @@ const SuccessStoriesSection = () => {
     },
   ];
 
+  // [UNCHANGED]: Responsive cards per page
   const updateCardsPerPage = useCallback(() => {
     if (window.matchMedia('(max-width: 640px)').matches) {
       setCardsPerPage(1);
@@ -371,6 +396,7 @@ const SuccessStoriesSection = () => {
     }
   }, []);
 
+  // [UNCHANGED]: Resize and interval effects
   useEffect(() => {
     updateCardsPerPage();
     window.addEventListener('resize', updateCardsPerPage);
@@ -388,6 +414,7 @@ const SuccessStoriesSection = () => {
     return () => clearInterval(interval);
   }, [cardsPerPage]);
 
+  // [UNCHANGED]: Intersection observer for animations
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -417,7 +444,7 @@ const SuccessStoriesSection = () => {
         <h2 className="text-3xl max-sm:text-xl font-semibold text-center mb-5 text-[var(--black)]">
           Real People, Real Wins
         </h2>
-         <hr className="w-15 mb-20 mx-auto border-2 text-[var(--accent)] rounded-full" />
+        <hr className="w-15 mb-20 mx-auto border-2 text-[var(--accent)] rounded-full" />
         <AnimatePresence mode="wait">
           <motion.div
             key={currentPage}
@@ -464,6 +491,7 @@ const SuccessStoriesSection = () => {
 const PremiumSection = () => {
   const controls = useAnimation();
 
+  // [UNCHANGED]: Intersection observer for animations
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -482,6 +510,7 @@ const PremiumSection = () => {
     };
   }, [controls]);
 
+  // [UNCHANGED]: Pricing plans
   const plans = [
     { duration: '24 Hours', priceNGN: '₦500', priceUSD: '$0.35', perks: 'Try VIP for a day!' },
     { duration: '3 Days', priceNGN: '₦1000', priceUSD: '$0.70', perks: 'Perfect for a quick boost!' },
@@ -501,9 +530,10 @@ const PremiumSection = () => {
         <motion.p
           initial={{ opacity: 0, scale: 0.8 }}
           animate={controls}
+          // [REPLACED]: Updated description to highlight community rounds benefit for VIP
           className="font-light max-w-2xl mx-auto mb-8 text-[var(--black)]"
         >
-          Only pay for VIP to reach more buyers! Post more images (video included), get featured at the top of everyone&apos;s screen when they go through the market updates, and send alerts to anyone whose needs match your offers EVEN IF THEY ARE NOT YOUR LOYALIST. Or hit 100 loyalists (followers) for <b>free VIP forever</b>. Everything else is totally free for you, so BUILD, SHARE and WRITE!.
+          Only pay for VIP to reach more buyers and boost your Community Round rewards! Post more images (video included), get featured at the top of market updates, and send alerts to non-loyalists whose needs match your offers. VIP offers get priority in Community Events, attracting more supporters and helping you grow faster. Or hit 100 loyalists (followers) for <b>free VIP forever</b>. Everything else is totally free, so BUILD, SHARE, and SUPPORT!
         </motion.p>
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
@@ -545,7 +575,7 @@ const Footer = () => {
     <footer className="py-10 bg-[var(--black)] text-[var(--white)]">
       <div className="max-w-7xl mx-auto px-5 text-center">
         <Image src="/logo.svg" width={40} height={40} alt="Skwermkt Logo" className="mx-auto mb-4" />
-        <p className="text-sm mb-4 font-semibold">Skwermkt: Empowering everyone to build, sell, and buy with ease.</p>
+        <p className="text-sm mb-4 font-semibold">Skwermkt: Empowering everyone to build, sell, buy, and support with ease.</p>
         <div className="flex justify-center gap-4">
           <Link href="#" className="text-xs hover:text-[var(--accent)]">Terms</Link>
           <Link href="#" className="text-xs hover:text-[var(--accent)]">Privacy</Link>

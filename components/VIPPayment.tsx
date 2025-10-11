@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useUser } from '@/context/UserContext';
 import { logError } from '@/utils/logError';
+import { rateLimitThis } from '@/utils/rateLimitThis';
 
 // Define PaystackPop type
 interface PaystackPop {
@@ -83,6 +84,7 @@ const VIPPayment = () => {
 };
 
   const handlePayment = () => {
+    rateLimitThis(1, 3000, `handle paystack payment for premium users`);
     if (!user) {
       alert('Please log in to become a VIP.');
       return;

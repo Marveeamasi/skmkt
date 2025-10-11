@@ -4,6 +4,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { MediaSchema } from '../types';
 import sharp from 'sharp';
 import { v2 as cloudinary } from 'cloudinary';
+import type { UploadApiResponse } from 'cloudinary';
 import { Readable } from 'stream';
 import { logError } from './logError';
 
@@ -39,7 +40,7 @@ export async function uploadMedia(file: File): Promise<string> {
         const arrayBuffer = await fileToUpload.arrayBuffer();
         const buffer = Buffer.from(arrayBuffer);
 
-        const uploadResult = await new Promise((resolve, reject) => {
+        const uploadResult = await new Promise<UploadApiResponse>((resolve, reject) => {
           const stream = cloudinary.uploader.upload_stream(
             {
               folder: 'media',
@@ -47,15 +48,16 @@ export async function uploadMedia(file: File): Promise<string> {
               resource_type: isImage ? 'image' : 'video',
               upload_preset: process.env.NEXT_PUBLIC_CLOUDINARY_PRESET_NAME,
             },
-            (error, result) => {
-              if (error) reject(error);
-              else resolve(result);
+            (error: unknown, result?: UploadApiResponse) => {
+              if (error) return reject(error);
+              if (!result) return reject(new Error('Cloudinary upload returned no result'));
+              return resolve(result);
             }
           );
           Readable.from(buffer).pipe(stream);
         });
 
-        const publicUrl = (uploadResult as any).secure_url;
+        const publicUrl = uploadResult.secure_url;
         if (!publicUrl) throw new Error('Cloudinary upload failed: No URL returned');
 
         MediaSchema.parse({ type: isImage ? 'image' : 'video', url: publicUrl });
@@ -92,7 +94,7 @@ async function uploadToSupabase(fileToUpload: File | Blob, fileName: string, mim
     MediaSchema.parse({ type: isImage ? 'image' : 'video', url: data.publicUrl });
     return data.publicUrl;
   } catch (error) {
-    logError(error, {context: 'uploadToSupabase: Supabase upload failed', fileName})
+    logError(error, {context: 'uploadToSupabase: Supabase upload failed', fileName});
     throw error;
   }
 }
@@ -147,7 +149,7 @@ async function compressImageToWebP(file: File): Promise<Blob> {
     return new Blob([new Uint8Array(compressedBuffer)], { type: 'image/webp' });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    logError(error, {context: 'compressImageToWebP: Image compression failed', filename: file.name})
+    logError(error, {context: 'compressImageToWebP: Image compression failed', filename: file.name});
     throw new Error(`Image compression failed: ${errorMessage}`);
   }
 }
@@ -169,7 +171,7 @@ export async function removeMediaFromStorage(url: string): Promise<void> {
           return;
         }
       } catch (cError) {
-        logError(cError, {context: 'removeMedia: Cloudinary deletion failed, attempting Supabase', url})
+        logError(cError, {context: 'removeMedia: Cloudinary deletion failed, attempting Supabase', url});
         cloudinaryAttempted = true;
       }
     }
@@ -184,7 +186,7 @@ export async function removeMediaFromStorage(url: string): Promise<void> {
         return; // Success
       }
     } catch (sError) {
-       logError(sError, {context: 'removeMedia: Supabase deletion failed', url})
+      logError(sError, {context: 'removeMedia: Supabase deletion failed', url});
       supabaseAttempted = true;
     }
 
@@ -200,7 +202,7 @@ export async function removeMediaFromStorage(url: string): Promise<void> {
           return; // Success
         }
       } catch (cError) {
-        logError(cError, {context: 'removeMedia: Cloudinary fallback deletion failed', url})
+        logError(cError, {context: 'removeMedia: Cloudinary fallback deletion failed', url});
       }
     }
 
@@ -215,13 +217,13 @@ export async function removeMediaFromStorage(url: string): Promise<void> {
           return; // Success
         }
       } catch (sError) {
-        logError(sError, {context:'removeMedia: Supabase fallback deletion failed', url})
+        logError(sError, {context:'removeMedia: Supabase fallback deletion failed', url});
       }
     }
 
     throw new Error('Media not found in Cloudinary or Supabase');
   } catch (error) {
-    logError(error, {context:'removeMedia: Failed to remove media', url})
+    logError(error, {context:'removeMedia: Failed to remove media', url});
     throw new Error('Failed to remove media from storage');
   }
 }

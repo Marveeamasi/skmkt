@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Notification, Message, Offer, Need, Toast, NetworkInformation, NavigatorNetwork } from '@/types/index';
 import { IoReturnUpBack } from 'react-icons/io5';
 import { GoDotFill } from "react-icons/go";
-import { MdNotifications } from 'react-icons/md';
+import { MdNotifications, MdOutlineEventNote } from 'react-icons/md';
 import moment from 'moment';
 import { supabase } from '@/lib/supabase';
 import { useSupabaseQuery } from '@/hooks/useSupabaseQuery';
@@ -22,6 +22,7 @@ import { useUserPresence } from '@/hooks/useUserPresence';
 import { formattedText } from '@/utils/formattedText';
 import { logError } from '@/utils/logError';
 import Image from 'next/image';
+import ActionButton from '@/components/ActionButton';
 
 export default function NotificationPage() {
   const router = useRouter();
@@ -714,6 +715,9 @@ export default function NotificationPage() {
           }
         }}
       />
+      <div className='fixed z-10 flex bottom-5 w-full px-5 items-center gap-5 justify-between sm:justify-end'>
+      <ActionButton label='See LIVE community EVENT' Icon={MdOutlineEventNote} name='community' id='community'/>
+      </div>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useUser } from '@/context/UserContext';
 import { Offer, PremiumFeatureType } from '@/types';
 import { logError } from '@/utils/logError';
+import { rateLimitThis } from '@/utils/rateLimitThis';
 
 // Define PaystackPop type
 interface PaystackPop {
@@ -33,7 +34,7 @@ const OfferPremium = ({ offer }: OfferPremiumProps) => {
   const { user } = useUser();
   const [loading, setLoading] = useState(false);
   const [scriptLoaded, setScriptLoaded] = useState(false);
-  const [premiumFeature, setPremiumFeature] = useState<string>('');
+  const [premiumFeature, setPremiumFeature] = useState<string>('alert');
 
   const pricesNGN: Record<string, number> = {
     alert: 1500,
@@ -90,6 +91,7 @@ const verifyPayment = async (reference: string, offerId: string, feature: string
 };
 
   const handlePayment = () => {
+     rateLimitThis(1, 3000, `handle paystack payment for premium offers`);
     if (!user) {
       alert('Please log in to add premium features.');
       return;
@@ -141,7 +143,7 @@ const verifyPayment = async (reference: string, offerId: string, feature: string
         onChange={(e) => setPremiumFeature(e.target.value)}
         className="w-full p-2 mb-4 rounded-lg bg-[var(--white)] text-[var(--black)]"
       >
-       {!offer.premium_features?.includes('alert on relevant needs') && <option value="alert on relevant needs">
+       {!offer.premium_features?.includes('alert on relevant needs') && <option value="alert">
           Place needs alert ({isNigeria ? `₦${pricesNGN.alert}` : `$${pricesUSD.alert}`})
         </option>}
       </select>
