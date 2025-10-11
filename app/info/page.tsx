@@ -412,7 +412,7 @@ const SuccessStoriesSection = () => {
     }, 5000);
 
     return () => clearInterval(interval);
-  }, [cardsPerPage]);
+  }, [cardsPerPage, stories.length]);
 
   // [UNCHANGED]: Intersection observer for animations
   useEffect(() => {

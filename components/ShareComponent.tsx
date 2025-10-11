@@ -41,7 +41,7 @@ export const ShareComponent = ({ share, setToast }: ShareComponentProps) => {
         logError(error, {context:'issues with share'})
       }
     }
-  }, [share]);
+  }, [share, setToast]);
 
   return (
     <div
