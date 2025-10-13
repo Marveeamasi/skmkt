@@ -26,6 +26,7 @@ import Link from 'next/link';
 import PremiumOfferBtn from '@/components/PremiumOfferBtn';
 import { rateLimitThis } from '@/utils/rateLimitThis';
 import { logError } from '@/utils/logError';
+import PatronizeBtn from '@/components/PatronizeBtn';
 
 const getOnlineUsers = async (): Promise<Set<string>> => {
   return new Promise((resolve, reject) => {
@@ -1318,6 +1319,7 @@ export default function OfferPage() {
                 }}
               />
             </div>}
+            {!isVendor && <div className='my-5'><PatronizeBtn offer={offer}/></div>}
             <h1 className="text-2xl max-sm:text-center font-bold font-poppins mb-4 text-[var(--primary)]">
               {isEditing ? (
                 <input
