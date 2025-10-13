@@ -1,4 +1,3 @@
-import { bool } from 'sharp';
 import { z } from 'zod';
 
 export type Json =
@@ -296,7 +295,7 @@ export const themes = [
     colors: {
       primary: '#4F7942',
       accent: '#ffae00',
-      secondary: '#f0fff7',
+      secondary: '#ededed',
       topbar_background: '#f0fff7',
       topbar_text: '#1a1a1a',
       body_background: '#ffffff',

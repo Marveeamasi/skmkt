@@ -210,7 +210,7 @@ export default function BrandPage() {
         colors: {
           primary: '#4F7942',
           accent: '#ffae00',
-          secondary: '#f0fff7',
+          secondary: '#ededed',
           topbar_background: '#f0fff7',
           topbar_text: '#1a1a1a',
           body_background: '#ffffff',
@@ -323,7 +323,7 @@ Or reach us anytime at _hello@email.com_ ✨
         colors: {
           primary: '#4F7942',
           accent: '#ffae00',
-          secondary: '#f0fff7',
+          secondary: '#ededed',
           topbar_background: '#f0fff7',
           topbar_text: '#1a1a1a',
           body_background: '#ffffff',
