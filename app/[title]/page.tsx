@@ -1299,7 +1299,7 @@ Or reach us anytime at _hello@email.com_ ✨
         <div className="mx-auto flex items-center justify-between">
           <div className="flex items-center gap-4">
             <h1 className="text-2xl font-semibold" style={{ fontFamily: brandStyles.title, color: brandStyles.brandname_text }}>{vendor.title}</h1>
-           {vendor.title && isVendor && <ShareComponent share={`${process.env.NEXT_PUBLIC_APP_URL}/${normalizedTitle}`} setToast={setToast}/>}
+           {vendor.title && isVendor && <ShareComponent share={`${process.env.NEXT_PUBLIC_APP_URL}/${normalizedTitle}`} setToast={setToast} primary={brandStyles.primary}/>}
           </div>
          <div className="hidden sm:flex items-center gap-4">
   {isVendor && <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>

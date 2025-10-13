@@ -12,9 +12,10 @@ interface Toast {
 interface ShareComponentProps {
   setToast: (toast: Toast | null) => void;
   share: string;
+  primary: string;
 }
 
-export const ShareComponent = ({ share, setToast }: ShareComponentProps) => {
+export const ShareComponent = ({ share, setToast, primary }: ShareComponentProps) => {
   const handleShare = useCallback(async () => {
     const textToShare = share.trim() || 'Default share text'; // Fallback if share is empty
 
@@ -46,7 +47,8 @@ export const ShareComponent = ({ share, setToast }: ShareComponentProps) => {
   return (
     <div
       onClick={handleShare}
-      className="cursor-pointer p-2 bg-[var(--light)] animate-pulse text-xs rounded hover:animate-none text-[var(--black)] flex items-center gap-2"
+      style={{background: `${primary}10`, color: primary}}
+      className="cursor-pointer p-2 animate-pulse text-xs rounded hover:animate-none flex items-center gap-2"
     >
       Share <TbWorldShare className='text-xl'/>
     </div>
