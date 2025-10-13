@@ -1319,7 +1319,7 @@ export default function OfferPage() {
                 }}
               />
             </div>}
-            {!isVendor && <div className='my-5'><PatronizeBtn offer={offer}/></div>}
+            {!isVendor && <div className='my-5'><PatronizeBtn offer={offer} marginLeft={false}/></div>}
             <h1 className="text-2xl max-sm:text-center font-bold font-poppins mb-4 text-[var(--primary)]">
               {isEditing ? (
                 <input
