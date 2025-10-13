@@ -138,26 +138,30 @@ const WhatYouCanDoSection = () => {
       title: 'Your Free Webpage',
       description:
         `Create your own website in just few seconds at ${process.env.NEXT_PUBLIC_APP_URL}/your-name, no tech skills, no cost! Pick a theme (Minimal, Vibrant, Modern, or Elegant), add a hero banner, about section, social links, and bank details for easy payments. Customize fonts, colors, and hover effects like Lift, Pulse, or Tilt. Upload your details, hit save, and go live instantly. Check your dashboard to see visitor counts and grow your loyalists (followers)!`,
-      video: '/demo-website.mp4',
+      video: {dark:'/landscape-brandpage.mp4', light:'/landscape-brandpage.mp4'},
+      thumbnail: {dark: '/thumbnails/ls-bp.webp', light: '/thumbnails/ls-bp.webp'}
     },
     {
       title: 'Sell with Offers',
       description:
         'List your products or services in 3 easy steps: add 3+ media you want from your device, set your price, location, and category (like Catering or Phone Repairs), then publish to notify your loyalists (followers) instantly. Want more reach? Upgrade to VIP for featured listings and alerts to non-loyalists whose needs match your offer! Chat privately with buyers, track offer engagements, and visit your notification page for instant messages and need alerts.',
-      video: '/demo-offers.mp4',
+      video: {dark:'/landscape-offer-dark.mp4', light:'/landscape-offer-lite.mp4'},
+      thumbnail: {dark: '/thumbnails/ls-o-d.webp', light: '/thumbnails/ls-o-l.webp'}
     },
     {
       title: 'Write Your Needs',
       description:
         'Looking for something? Post your need in few seconds: describe what you want, set your price, choose a category (like Hair Styling or Furniture), and add your location. Sellers matching your need get notified instantly, and you can chat privately to finalize deals. Your loyalists’ (followers) needs always trigger instant alerts for you, so check your notification page regularly for updates and messages. Rate offers to build trust and comment to connect with the Skwermkt community!',
-      video: '/demo-needs.mp4',
+      video: {dark:'/landscape-need-dark.mp4', light:'/landscape-need-lite.mp4'},
+      thumbnail: {dark: '/thumbnails/ls-n-d.webp', light: '/thumbnails/ls-n-l.webp'}
     },
     // [ADDED]: New feature for community events
     {
       title: 'Patronize to Earn',
       description:
         'Join our Community Events to support quality offers and earn rewards! Contribute a small amount (8%–29% of the offer price) to back products or services you love. Each round, top supporters are rewarded with the full offer value, think of it as a thank you for fueling community growth! Patronizing VIP offers (from verified sellers) boosts your chances, encouraging high quality listings. Every contribution helps sellers thrive, and you could earn big in any round. Visit the Community tab to start supporting and earning today!',
-      video: '/demo-patronize.mp4',
+      video: {dark:'/landscape-patronize-dark.mp4', light:'/landscape-patronize-lite.mp4'},
+      thumbnail: {dark: '/thumbnails/ls-p-d.webp', light: '/thumbnails/ls-p-l.webp'}
     },
   ];
 
@@ -176,14 +180,29 @@ const WhatYouCanDoSection = () => {
             className={`flex max-sm:flex-col gap-10 max-sm:gap-5 mb-16 max-sm:mb-10 ${index % 2 === 0 ? 'flex-row' : 'flex-row-reverse'
               }`}
           >
-            <div className="w-1/2 max-sm:w-full">
+           <div className="w-1/2 max-sm:w-full">
+              {/* Light video */}
+              <Link href={feature.video.light}>
               <video
-                src={feature.video}
+                poster={feature.thumbnail.light}
+                src={feature.video.light}
                 autoPlay
                 loop
                 muted
-                className="w-full h-64 max-sm:h-48 object-cover rounded-xl shadow-lg"
+                className="w-full h-auto max-sm:h-48 object-cover rounded-xl shadow-lg dark:hidden"
               />
+              </Link>
+              {/* Dark video */}
+              <Link href={feature.video.dark}>
+              <video
+                poster={feature.thumbnail.dark}
+                src={feature.video.dark}
+                autoPlay
+                loop
+                muted
+                className="w-full h-auto max-sm:h-48 object-cover rounded-xl shadow-lg hidden dark:block"
+              />
+              </Link>
             </div>
             <div className="w-1/2 max-sm:w-full">
               <h3 className="text-xl max-sm:text-lg font-semibold mb-4 text-[var(--black)] max-sm:text-center">{feature.title}</h3>
