@@ -146,7 +146,7 @@ const WhatYouCanDoSection = () => {
       description:
         'List your products or services in 3 easy steps: add 3+ media you want from your device, set your price, location, and category (like Catering or Phone Repairs), then publish to notify your loyalists (followers) instantly. Want more reach? Upgrade to VIP for featured listings and alerts to non-loyalists whose needs match your offer! Chat privately with buyers, track offer engagements, and visit your notification page for instant messages and need alerts.',
       video: {dark:'/landscape-offer-dark.mp4', light:'/landscape-offer-lite.mp4'},
-      thumbnail: {dark: '/thumbnails/ls-o-d.webp', light: '/thumbnails/ls-o-l.webp'}
+      thumbnail: {dark: '/thumbnails/ls-o.webp', light: '/thumbnails/ls-o.webp'}
     },
     {
       title: 'Write Your Needs',
