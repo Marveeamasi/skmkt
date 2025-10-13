@@ -21,7 +21,7 @@ export function formattedText(text: string | undefined | null, accentColor: stri
 
   const processText = (line: string, headerLevel: number = 0): { content: string; marginClass: string; headerClass: string } => {
     // Replace formatting patterns
-    let formatted = line
+    const formatted = line
       .replace(boldRegex, '<strong>$1</strong>')
       .replace(italicRegex, '<em>$1</em>')
       .replace(underlineRegex, '<u>$1</u>')

@@ -1440,10 +1440,10 @@ export default function OfferPage() {
                   <>
                     {offer.old_price && offer.old_price === `${getCurrencySymbol(offer.currency ?? 'USD')}${offer.price} ${offer.priceunit}` ? (
                       <></>
-                    ) : offer.old_price ? (
-                      <span className="text-[var(--dark)] text-xs flex items-center gap-2">Was <i className='line-through'>{offer.old_price}</i></span>
+                    ) : (offer.old_price) ? (
+                      <span className="text-[var(--dark)] text-xs flex items-center gap-2">Was <i className='line-through'>{formatNumber(parseFloat(offer.old_price))}</i></span>
                     ) : null}
-                    Now {getCurrencySymbol(offer.currency ?? 'USD')}{offer.price} {offer.priceunit}
+                    Now {getCurrencySymbol(offer.currency ?? 'USD')}{formatNumber(offer.price?? 0)} {offer.priceunit}
                   </>
                 )}
               </div>

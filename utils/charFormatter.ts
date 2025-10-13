@@ -29,7 +29,7 @@ export function emailToName(email: string): string {
   const localPart = email.split("@")[0];
 
   // Replace dots/underscores/digits with spaces
-  let base = localPart
+  const base = localPart
     .replace(/[._-]+/g, " ")
     .replace(/\d+/g, "")
     .trim();
