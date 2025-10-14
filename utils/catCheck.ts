@@ -1,12 +1,6 @@
 import Fuse from 'fuse.js';
 import { supabase } from '@/lib/supabase';
 
-interface CategoryData {
-  group_name: string;
-  services: string[];
-  products: string[];
-}
-
 const badWords = [
   'offensive',
   'inappropriate',

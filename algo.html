@@ -1,0 +1,321 @@
+<!-- this file is for testing the algorithm -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Algorithm Test - SkwerMkt</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f8f9fa;
+      color: #222;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    .section {
+      margin: 20px 0;
+      padding: 20px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    button {
+      padding: 8px 14px;
+      margin: 5px;
+      border: none;
+      background: #007bff;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    pre {
+      background: #f1f1f1;
+      padding: 10px;
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background: #007bff;
+      color: white;
+    }
+    td {
+      vertical-align: top;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎯 SkwerMkt Algorithm Tester</h1>
+
+  <div class="section">
+    <h3>Test Scenarios</h3>
+    <button onclick="runTest('worst')">Worst Case</button>
+    <button onclick="runTest('average')">Average Case</button>
+    <button onclick="runTest('best')">Best Case</button>
+  </div>
+
+  <div class="section">
+    <h3>Algorithm Output</h3>
+    <div id="output"></div>
+  </div>
+
+  <script>
+    const offersData = [
+      {"id":"O1","is_premium":true,"price":170000,"item_name":"MacBook Pro"},
+      {"id":"O2","is_premium":false,"price":60000,"item_name":"Gaming Chair"},
+      {"id":"O3","is_premium":true,"price":14500,"item_name":"iPhone 15"},
+      {"id":"O4","is_premium":false,"price":9000,"item_name":"Electric Scooter"},
+      {"id":"O5","is_premium":true,"price":4000,"item_name":"4K Smart TV"},
+      {"id":"O6","is_premium":true,"price":1200,"item_name":"Camera Lens"},
+      {"id":"O7","is_premium":false,"price":700,"item_name":"Bluetooth Speaker"},
+      {"id":"O8","is_premium":true,"price":200,"item_name":"Mechanical Keyboard"}
+    ];
+
+    const mockData = {
+      worst: {
+        offers: offersData,
+        contributors: [
+          {"id":"c1","event_id":"E003","offer_id":"O8","user_id":"U1","contribution_percentage":8,"email":"u1@mail.com","payment_reference":"ref001","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c2","event_id":"E003","offer_id":"O8","user_id":"U1","contribution_percentage":8,"email":"u2@mail.com","payment_reference":"ref002","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c3","event_id":"E003","offer_id":"O8","user_id":"U3","contribution_percentage":8,"email":"u3@mail.com","payment_reference":"ref003","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c4","event_id":"E003","offer_id":"O8","user_id":"U4","contribution_percentage":8,"email":"u4@mail.com","payment_reference":"ref004","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c5","event_id":"E003","offer_id":"O8","user_id":"U5","contribution_percentage":8,"email":"u5@mail.com","payment_reference":"ref005","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c6","event_id":"E003","offer_id":"O8","user_id":"U6","contribution_percentage":8,"email":"u6@mail.com","payment_reference":"ref006","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c7","event_id":"E003","offer_id":"O8","user_id":"U7","contribution_percentage":8,"email":"u7@mail.com","payment_reference":"ref007","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c8","event_id":"E003","offer_id":"O8","user_id":"U8","contribution_percentage":8,"email":"u8@mail.com","payment_reference":"ref008","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c9","event_id":"E003","offer_id":"O8","user_id":"U9","contribution_percentage":8,"email":"u9@mail.com","payment_reference":"ref009","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c10","event_id":"E003","offer_id":"O8","user_id":"U4","contribution_percentage":8,"email":"u10@mail.com","payment_reference":"ref010","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c11","event_id":"E003","offer_id":"O8","user_id":"U10","contribution_percentage":8,"email":"u11@mail.com","payment_reference":"ref011","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c12","event_id":"E003","offer_id":"O8","user_id":"U2","contribution_percentage":8,"email":"u12@mail.com","payment_reference":"ref012","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c13","event_id":"E003","offer_id":"O8","user_id":"U3","contribution_percentage":8,"email":"u13@mail.com","payment_reference":"ref013","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c14","event_id":"E003","offer_id":"O8","user_id":"U4","contribution_percentage":8,"email":"u14@mail.com","payment_reference":"ref014","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c15","event_id":"E003","offer_id":"O8","user_id":"U9","contribution_percentage":8,"email":"u15@mail.com","payment_reference":"ref015","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c16","event_id":"E003","offer_id":"O8","user_id":"U8","contribution_percentage":8,"email":"u16@mail.com","payment_reference":"ref016","is_earner":false,"created_at":"2025-10-11"}
+        ]
+      },
+      average: {
+        offers: offersData,
+        contributors: [
+          {"id":"c1","event_id":"E003","offer_id":"O1","user_id":"U1","contribution_percentage":8,"email":"u1@mail.com","payment_reference":"ref001","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c2","event_id":"E003","offer_id":"O2","user_id":"U2","contribution_percentage":10,"email":"u2@mail.com","payment_reference":"ref002","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c3","event_id":"E003","offer_id":"O3","user_id":"U3","contribution_percentage":19,"email":"u3@mail.com","payment_reference":"ref003","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c4","event_id":"E003","offer_id":"O4","user_id":"U4","contribution_percentage":12,"email":"u4@mail.com","payment_reference":"ref004","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c5","event_id":"E003","offer_id":"O5","user_id":"U5","contribution_percentage":17,"email":"u5@mail.com","payment_reference":"ref005","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c6","event_id":"E003","offer_id":"O6","user_id":"U6","contribution_percentage":18,"email":"u6@mail.com","payment_reference":"ref006","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c7","event_id":"E003","offer_id":"O7","user_id":"U7","contribution_percentage":10,"email":"u7@mail.com","payment_reference":"ref007","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c8","event_id":"E003","offer_id":"O8","user_id":"U8","contribution_percentage":19,"email":"u8@mail.com","payment_reference":"ref008","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c9","event_id":"E003","offer_id":"O2","user_id":"U9","contribution_percentage":15,"email":"u9@mail.com","payment_reference":"ref009","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c10","event_id":"E003","offer_id":"O1","user_id":"U10","contribution_percentage":14,"email":"u10@mail.com","payment_reference":"ref010","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c11","event_id":"E003","offer_id":"O4","user_id":"U11","contribution_percentage":8,"email":"u11@mail.com","payment_reference":"ref011","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c12","event_id":"E003","offer_id":"O5","user_id":"U12","contribution_percentage":20,"email":"u12@mail.com","payment_reference":"ref012","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c13","event_id":"E003","offer_id":"O6","user_id":"U13","contribution_percentage":20,"email":"u13@mail.com","payment_reference":"ref013","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c14","event_id":"E003","offer_id":"O3","user_id":"U14","contribution_percentage":29,"email":"u14@mail.com","payment_reference":"ref014","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c15","event_id":"E003","offer_id":"O8","user_id":"U15","contribution_percentage":10,"email":"u15@mail.com","payment_reference":"ref015","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c16","event_id":"E003","offer_id":"O7","user_id":"U16","contribution_percentage":12,"email":"u16@mail.com","payment_reference":"ref016","is_earner":false,"created_at":"2025-10-11"}
+        ]
+      },
+      best: {
+        offers: offersData,
+        contributors: [
+          {"id":"c1","event_id":"E003","offer_id":"O1","user_id":"U1","contribution_percentage":29,"email":"u1@mail.com","payment_reference":"ref001","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c2","event_id":"E003","offer_id":"O2","user_id":"U2","contribution_percentage":29,"email":"u2@mail.com","payment_reference":"ref002","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c3","event_id":"E003","offer_id":"O3","user_id":"U3","contribution_percentage":28,"email":"u3@mail.com","payment_reference":"ref003","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c4","event_id":"E003","offer_id":"O1","user_id":"U4","contribution_percentage":29,"email":"u4@mail.com","payment_reference":"ref004","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c5","event_id":"E003","offer_id":"O2","user_id":"U5","contribution_percentage":26,"email":"u5@mail.com","payment_reference":"ref005","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c6","event_id":"E003","offer_id":"O3","user_id":"U6","contribution_percentage":29,"email":"u6@mail.com","payment_reference":"ref006","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c7","event_id":"E003","offer_id":"O1","user_id":"U7","contribution_percentage":29,"email":"u7@mail.com","payment_reference":"ref007","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c8","event_id":"E003","offer_id":"O2","user_id":"U8","contribution_percentage":27,"email":"u8@mail.com","payment_reference":"ref008","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c9","event_id":"E003","offer_id":"O3","user_id":"U9","contribution_percentage":29,"email":"u9@mail.com","payment_reference":"ref009","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c10","event_id":"E003","offer_id":"O1","user_id":"U10","contribution_percentage":20,"email":"u10@mail.com","payment_reference":"ref010","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c11","event_id":"E003","offer_id":"O2","user_id":"U11","contribution_percentage":28,"email":"u11@mail.com","payment_reference":"ref011","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c12","event_id":"E003","offer_id":"O3","user_id":"U12","contribution_percentage":29,"email":"u12@mail.com","payment_reference":"ref012","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c13","event_id":"E003","offer_id":"O2","user_id":"U13","contribution_percentage":25,"email":"u13@mail.com","payment_reference":"ref013","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c14","event_id":"E003","offer_id":"O1","user_id":"U14","contribution_percentage":26,"email":"u14@mail.com","payment_reference":"ref014","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c15","event_id":"E003","offer_id":"O5","user_id":"U15","contribution_percentage":27,"email":"u15@mail.com","payment_reference":"ref015","is_earner":false,"created_at":"2025-10-11"},
+          {"id":"c16","event_id":"E003","offer_id":"O1","user_id":"U16","contribution_percentage":28,"email":"u16@mail.com","payment_reference":"ref016","is_earner":false,"created_at":"2025-10-11"}
+        ]
+      }
+    };
+
+    function callAlgorithm(contributors, offers) {
+      if (!contributors || contributors.length === 0) return { error: 'No contributors found' };
+
+      const offersMap = new Map(offers.map(o => [o.id, o]));
+      const scoredContributors = contributors.map(contributor => {
+        const offer = offersMap.get(contributor.offer_id);
+        if (!offer) return { ...contributor, score: 0, contribution_amount: 0, supportRatio: 0, isPremium: false };
+        const contribution_amount = (contributor.contribution_percentage * offer.price) / 100;
+        const isPremiumOffer = offer.is_premium || false;
+        const percentOfOfferPrice = contribution_amount / (offer.price || 1);
+        const lowPriceFactor = 1 / (offer.price || 1);
+        const score = (isPremiumOffer ? 1.5 : 1) * percentOfOfferPrice * lowPriceFactor;
+        return { ...contributor, contribution_amount, score, supportRatio: percentOfOfferPrice, isPremium: isPremiumOffer };
+      });
+
+      const totalPool = scoredContributors.reduce((sum, c) => sum + c.contribution_amount, 0);
+      const appFee = totalPool * 0.13;
+      const netPool = totalPool - appFee;
+
+      // Step 1: Divide by offer price (95% lowest, 5% random)
+      const sortedByPrice = [...scoredContributors].sort((a, b) => a.offer_price - b.offer_price);
+      const priceCutoff = Math.floor(sortedByPrice.length * 0.95);
+      const lowestPriceContributors = sortedByPrice.slice(0, priceCutoff);
+      const randomPriceContributors = weightedRandomSelect(sortedByPrice.slice(priceCutoff), Math.ceil(sortedByPrice.length * 0.05));
+
+      // Step 2: From lowest price, divide by support ratio (95% highest, 5% random)
+      const sortedBySupportRatio = [...lowestPriceContributors].sort((a, b) => b.supportRatio - a.supportRatio);
+      const supportRatioCutoff = Math.floor(sortedBySupportRatio.length * 0.95);
+      const highSupportRatioContributors = sortedBySupportRatio.slice(0, supportRatioCutoff);
+      const randomSupportRatioContributors = weightedRandomSelect(
+        sortedBySupportRatio.slice(supportRatioCutoff),
+        Math.ceil(sortedBySupportRatio.length * 0.05)
+      );
+
+      // Step 3: From high support ratio, divide by premium status (95% premium, 5% random)
+      const premiumContributors = highSupportRatioContributors.filter(c => c.isPremium);
+      const nonPremiumContributors = highSupportRatioContributors.filter(c => !c.isPremium);
+      const premiumCutoff = Math.floor(premiumContributors.length * 0.95);
+      const finalPremiumContributors = premiumContributors.slice(0, premiumCutoff);
+      const randomPremiumContributors = weightedRandomSelect(
+        [...premiumContributors.slice(premiumCutoff), ...nonPremiumContributors],
+        Math.ceil(highSupportRatioContributors.length * 0.05)
+      );
+
+      // Combine candidate pool
+      const candidatePool = [
+        ...finalPremiumContributors,
+        ...randomPriceContributors,
+        ...randomSupportRatioContributors,
+        ...randomPremiumContributors
+      ];
+
+      // Step 4: Select winners from candidate pool
+      let remainingPool = netPool;
+      const winners = [];
+      const sortedCandidates = [...candidatePool].sort((a, b) => b.score - a.score);
+      for (const candidate of sortedCandidates) {
+        const offer = offersMap.get(candidate.offer_id);
+        if (offer && remainingPool >= offer.price) {
+          winners.push(candidate);
+          remainingPool -= offer.price;
+        }
+      }
+
+      // Step 5: Fallback if no winners
+      if (winners.length === 0 && remainingPool > 0) {
+        const affordableContributors = scoredContributors
+          .filter(c => offersMap.get(c.offer_id)?.price <= remainingPool)
+          .sort((a, b) => offersMap.get(a.offer_id).price - offersMap.get(b.offer_id).price);
+        if (affordableContributors.length > 0) {
+          const numWinners = Math.min(
+            Math.floor(remainingPool / offersMap.get(affordableContributors[0].offer_id).price),
+            affordableContributors.length
+          );
+          winners.push(...weightedRandomSelect(affordableContributors, numWinners));
+        }
+      }
+
+      return {
+        total_contributors: contributors.length,
+        gross_pool: totalPool.toFixed(2),
+        app_revenue: appFee.toFixed(2),
+        net_pool: netPool.toFixed(2),
+        can_generate_winner: winners.length > 0,
+        num_winners: winners.length,
+        winners: winners.map(w => ({
+          contributor_id: w.id,
+          score: w.score.toFixed(8),
+          offer_price: offersMap.get(w.offer_id)?.price || 0,
+          support_ratio: w.supportRatio.toFixed(4),
+          is_premium: w.isPremium,
+          item_name: offersMap.get(w.offer_id)?.item_name || 'Unknown'
+        }))
+      };
+    }
+
+    function weightedRandomSelect(items, count) {
+      let totalWeight = items.reduce((sum, item) => sum + item.score, 0);
+      const result = [];
+      const available = [...items];
+
+      for (let i = 0; i < count; i++) {
+        if (available.length === 0) break;
+        let random = Math.random() * totalWeight;
+        let selectedIndex = -1;
+
+        for (let j = 0; j < available.length; j++) {
+          random -= available[j].score;
+          if (random <= 0) {
+            selectedIndex = j;
+            break;
+          }
+        }
+
+        if (selectedIndex === -1) selectedIndex = Math.floor(Math.random() * available.length);
+        const selected = available.splice(selectedIndex, 1)[0];
+        result.push(selected);
+        totalWeight -= selected.score;
+      }
+      return result;
+    }
+
+    function runTest(type) {
+      const { offers, contributors } = mockData[type];
+      const result = callAlgorithm(contributors, offers);
+
+      const winnersTable = result.winners.length > 0
+        ? `
+          <table>
+            <tr>
+              <th>Contributor ID</th>
+              <th>Score</th>
+              <th>Offer Price</th>
+              <th>Support Ratio</th>
+              <th>Premium</th>
+              <th>Item Name</th>
+            </tr>
+            ${result.winners.map(w => `
+              <tr>
+                <td>${w.contributor_id}</td>
+                <td>${w.score}</td>
+                <td>N${w.offer_price.toFixed(2)}</td>
+                <td>${w.support_ratio}</td>
+                <td>${w.is_premium ? 'Yes' : 'No'}</td>
+                <td>${w.item_name}</td>
+              </tr>
+            `).join('')}
+          </table>
+        `
+        : '<p>No winners selected.</p>';
+
+      document.getElementById("output").innerHTML = `
+        <table>
+          <tr><th>Total Contributors</th><td>${result.total_contributors}</td></tr>
+          <tr><th>Gross Pool</th><td>N${result.gross_pool}</td></tr>
+          <tr><th>App Revenue (13%)</th><td>N${result.app_revenue}</td></tr>
+          <tr><th>Net Pool</th><td>N${result.net_pool}</td></tr>
+          <tr><th>Can Generate Winner?</th><td>${result.can_generate_winner ? '✅ Yes' : '❌ No'}</td></tr>
+          <tr><th>Number of Winners</th><td>${result.num_winners}</td></tr>
+        </table>
+        <h4>Winners:</h4>
+        ${winnersTable}
+      `;
+    }
+  </script>
+</body>
+</html>

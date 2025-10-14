@@ -11,6 +11,17 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
+    // Idempotency check
+    const { data: existingContributor } = await supabase
+      .from('contributors')
+      .select('payment_reference')
+      .eq('payment_reference', ref)
+      .single();
+    if (existingContributor) {
+      console.log('API: Patronization transaction already processed');
+      return NextResponse.json({ status: 'already_processed', message: 'Patronage already recorded' }, { status: 200 });
+    }
+
     // Verify payment with Paystack
     const paystackResponse = await axios.get(`https://api.paystack.co/transaction/verify/${ref}`, {
       headers: {
@@ -49,7 +60,7 @@ export async function POST(request: NextRequest) {
       .eq('status', 'open')
       .single();
 
-      let event = eventData;
+    let event = eventData;
 
     // If no open event exists, create a new one with 2-day duration
     if (eventError || !event) {
