@@ -4,15 +4,17 @@ import { createContext, useContext, useState, useEffect, ReactNode } from 'react
 import { supabase } from '@/lib/supabase';
 import { logError } from '@/utils/logError';
 
+type JsonObject = Record<string, unknown>;
+
 // Define User type based on Supabase users table
 export interface CurrentUser {
   id: string;
   email: string;
   country?: string;
   title?: string;
-  banner?: Record<string, any>; // Will follow MediaSchema { type, url }
-  fonts?: Record<string, any>;
-  colors?: Record<string, any>;
+  banner?: JsonObject; // Will follow MediaSchema { type, url }
+  fonts?: JsonObject;
+  colors?: JsonObject;
   about?: string;
   otp?: string;
   loyalists?: string[];
@@ -20,8 +22,8 @@ export interface CurrentUser {
   ispremium?: boolean;
   createdat?: string;
   updatedat?: string;
-  hero?: Record<string, any>;
-  footer?: Record<string, any>;
+  hero?: JsonObject;
+  footer?: JsonObject;
   interactions?: {
     recentCategory?: string | null;
     recentPrice?: number | null;

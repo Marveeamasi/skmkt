@@ -1,4 +1,3 @@
-// api/schedule/route.ts
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { emailToName } from '@/utils/charFormatter';
@@ -9,7 +8,7 @@ export async function GET(req: Request) {
   // [UNCHANGED]: Verify CRON_SECRET
   if (req.headers.get('Authorization') !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  } 
 
   try {
     // [UNCHANGED]: Fetch expired premium users
@@ -138,12 +137,10 @@ export async function GET(req: Request) {
             continue;
           }
 
-          // [ADDED]: Calculate payment split and determine currency
           const earnerAmount = Math.round(contributor.offer_price * 0.72);
           const vendorAmount = Math.round(contributor.offer_price * 0.28);
           const currency = contributor.email.endsWith('.ng') || contributor.email.includes('@n') ? '₦' : '$';
 
-          // [ADDED]: Email content for winners
           const emailText = `Congratulations ${emailToName(contributor.email)}!\n\nYou have been selected as an earner in our Community Round!\n\nYour contribution of ${currency}${contributor.contribution_amount} towards "${contributor.item_name}" has earned you ${currency}${earnerAmount}.\n\nPayment Details:\n• You will receive: ${currency}${earnerAmount} (72% of offer value)\n• Vendor will receive: ${currency}${vendorAmount} (28% of offer value)\n\nThis distribution ensures vendors are rewarded for their offers while you receive the majority of the value for your support.\n\nTo receive your earnings, please reply to this email with your preferred payment details:\n${currency === '₦' ? '• Bank Name\n• Account Number\n• Account Name' : '• PayPal Email or Bank Details'}\n\nWe process payments within 24-48 hours of receiving your details.\n\nPlease share your success story in our Community Stories section to inspire others!\n\nBest regards,\nSkwerMkt Team`;
           const emailHtml = `
             <div style="font-family: Arial, sans-serif; padding: 20px;">
@@ -180,8 +177,6 @@ export async function GET(req: Request) {
               <p>Best regards,<br>SkwerMkt Team</p>
             </div>
           `;
-
-          // [ADDED]: Send winner email
           try {
             const response = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/send-email`, {
               method: 'POST',
@@ -202,22 +197,15 @@ export async function GET(req: Request) {
             console.error(`Error sending winner email to ${contributor.email}:`, emailError);
           }
         }
-
-        // [ADDED]: Increment event counter
         processedEvents++;
       } catch (eventError) {
-        // [ADDED]: Log per-event errors without stopping the cron job
         console.error(`Error processing event ${event.id}:`, eventError);
       }
     }
-
-    // [REPLACED]: Original response was `{ message: \`${users.length} expiries processed\` }`
-    // Replaced to include both expiries and events processed for clarity
     return NextResponse.json({ 
       message: `${processedExpiries} subscription expiries and ${processedEvents} events processed` 
     });
   } catch (error) {
-    // [UNCHANGED]: Handle global errors
     console.error('Cron error:', error);
     return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
