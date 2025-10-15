@@ -975,43 +975,61 @@ Or reach us anytime at _hello@email.com_ ✨
       const loyalists = userData?.loyalists || [];
       let targetUsers: string[] = [...loyalists];
 
-      // Added: If user is premium and subbed, fetch additional users based on interactions and needs
-      if (userData?.ispremium) {
-        // Fetch users with matching interactions.recentCategory or overlapping recentTags
-        const { data: matchedUsers, error: interactionError } = await supabase
-          .from("users")
-          .select("id")
-          .or(
-            `recentCategory.eq.${offerCategory},recentTags.ov.{${offerTags.join(
-              ","
-            )}}`,
-            { referencedTable: "interactions" }
-          );
+ // FIXED: Query users table with interactions column (JSONB column, not a separate table)
+if (userData?.ispremium) {
+  // Match users where interactions->recentCategory equals offerCategory
+  const { data: matchedUsersByCategory, error: categoryError } = await supabase
+    .from('users')
+    .select('id')
+    .eq('interactions->recentCategory', offerCategory)
+    .neq('id', vendor?.id); // Exclude current vendor
 
-        if (interactionError) throw interactionError;
+  if (categoryError) {
+    console.error('Error fetching users by category:', categoryError);
+  }
 
-        // Fetch needs with matching category, overlapping tags, and partial location match
-        const { data: matchedNeeds, error: needsError } = await supabase
-          .from("needs")
-          .select("customerid")
-          .eq("category", offerCategory)
-          .containedBy("tags", offerTags) // Checks for overlap
-          .ilike("location", `%${offerLocation}%`); // Partial match for location
+  // Match users where interactions->recentTags overlaps with offerTags
+  const { data: matchedUsersByTags, error: tagsError } = await supabase
+    .from('users')
+    .select('id, interactions')
+    .neq('id', vendor?.id);
 
-        if (needsError) throw needsError;
+  if (tagsError) {
+    console.error('Error fetching users by tags:', tagsError);
+  }
 
-        // Combine unique user IDs from interactions and needs, excluding the current user
-        const matchedUserIds = matchedUsers?.map((u) => u.id) || [];
-        const matchedNeedCustomerIds =
-          matchedNeeds?.map((n) => n.customerid) || [];
-        targetUsers = [
-          ...new Set([
-            ...targetUsers,
-            ...matchedUserIds,
-            ...matchedNeedCustomerIds,
-          ]),
-        ].filter((id) => id !== vendor?.id);
-      }
+  // Filter users with overlapping tags in memory
+  const usersWithMatchingTags = matchedUsersByTags?.filter((user) => {
+    const recentTags = user.interactions?.recentTags || [];
+    return offerTags.some(tag => recentTags.includes(tag));
+  }).map((user) => user.id) || [];
+
+  // Fetch needs - filter by tags and location in memory
+  const { data: matchedNeeds, error: needsError } = await supabase
+    .from('needs')
+    .select('customerid, tags, location')
+    .eq('category', offerCategory)
+    .neq('customerid', vendor?.id);
+
+  if (needsError) {
+    console.error('Error fetching needs:', needsError);
+  }
+
+  const matchedNeedCustomerIds = matchedNeeds?.filter((need) => {
+    const tagsMatch = need.tags?.some((tag: string) => offerTags.includes(tag)) || false;
+    const locationMatch = need.location?.toLowerCase().includes(offerLocation.toLowerCase()) || false;
+    return tagsMatch && locationMatch;
+  }).map((need) => need.customerid) || [];
+
+  // Combine unique user IDs
+  const matchedUsersByCategory_ids = matchedUsersByCategory?.map((u) => u.id) || [];
+  targetUsers = [...new Set([
+    ...targetUsers,
+    ...matchedUsersByCategory_ids,
+    ...usersWithMatchingTags,
+    ...matchedNeedCustomerIds
+  ])].filter((id) => id !== vendor?.id);
+}
 
       // FIXED: Query users table with interactions column (JSONB column, not a separate table)
       if (userData?.ispremium) {

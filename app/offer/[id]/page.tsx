@@ -30,28 +30,44 @@ import PatronizeBtn from '@/components/PatronizeBtn';
 
 const getOnlineUsers = async (): Promise<Set<string>> => {
   return new Promise((resolve, reject) => {
+    let resolved = false;
     const channel = supabase.channel('presence-channel');
+
+    const timeout = setTimeout(() => {
+      if (!resolved) {
+        resolved = true;
+        channel.unsubscribe();
+        resolve(new Set()); // Return empty set on timeout
+      }
+    }, 5000);
 
     channel
       .on('presence', { event: 'sync' }, () => {
-        try {
-          const state = channel.presenceState();
-          const onlineUsers = new Set(Object.keys(state));
-          resolve(onlineUsers);
-        } catch (error) {
-          reject(error);
-        } finally {
-          channel.unsubscribe();
+        if (!resolved) {
+          resolved = true;
+          clearTimeout(timeout);
+          try {
+            const state = channel.presenceState();
+            const onlineUsers = new Set(Object.keys(state));
+            resolve(onlineUsers);
+          } catch (error) {
+            reject(error);
+          } finally {
+            channel.unsubscribe();
+          }
         }
       })
       .subscribe((status, err) => {
-        if (status !== 'SUBSCRIBED') {
+        if (status !== 'SUBSCRIBED' && !resolved) {
+          resolved = true;
+          clearTimeout(timeout);
           reject(err || new Error('Subscription failed'));
           channel.unsubscribe();
         }
       });
   });
 };
+
 
 export default function OfferPage() {
   const { id } = useParams();
