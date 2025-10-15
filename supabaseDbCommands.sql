@@ -158,7 +158,6 @@ CREATE TABLE public.users (
   sub_expiry timestamp with time zone,
   payment_status text DEFAULT 'pending'::text,
   payment_ref text,
-  Version: integer,
   CONSTRAINT users_pkey PRIMARY KEY (id)
 );
 

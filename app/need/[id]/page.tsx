@@ -613,9 +613,7 @@ export default function NeedsPage() {
 
     const categoryUpdated = await checkAndUpdateCategory(editedNeed.category, editedNeed?.is_service ?? false);
     if (!categoryUpdated) {
-      setToast({ message: 'An issue occured, try again.', type: 'error' });
       logError('category not updated', { context: 'handlesubmitneeds' });
-      return;
     }
 
     setNeed(updatedNeed);
