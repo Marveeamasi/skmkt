@@ -299,7 +299,7 @@ export default function OffersEditCard({
           />
         </div>
         <div className="md:col-span-2">
-          <label className="block text-sm font-medium mb-2">`Media (3+)</label>
+          <label className="block text-sm font-medium mb-2">Media (3+)</label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             {(newOffer?.media ?? []).map((media, index) => (
               <div key={index} className="flex items-center p-4 gap-4 justify-between bg-[#88888810] rounded-lg">

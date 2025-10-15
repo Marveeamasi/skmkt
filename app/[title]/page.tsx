@@ -1,6 +1,5 @@
-'use client';
-
-import { useState, useEffect, useRef, ReactNode, useCallback, useMemo } from 'react';
+'use client'
+import { useState, useEffect, ReactNode, useRef } from 'react';
 import { notFound, useParams, useRouter } from 'next/navigation';
 import { User, Offer, Media, SocialMedia, HeroSection, Footer, Toast, NetworkInformation, NavigatorNetwork, getBankImage, BankAccountSchema, BankAccount, themes } from '@/types/index';
 import { IoMenu } from 'react-icons/io5';
@@ -31,6 +30,7 @@ import { ShareComponent } from '@/components/ShareComponent';
 const getOnlineUsers = async (): Promise<Set<string>> => {
   return new Promise((resolve, reject) => {
     const channel = supabase.channel('presence-channel');
+
     channel
       .on('presence', { event: 'sync' }, () => {
         try {
@@ -64,7 +64,7 @@ export default function BrandPage() {
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [isVendor, setIsVendor] = useState<boolean>(false);
   const [searchKeyword, setSearchKeyword] = useState<string>('');
-  const debouncedSearch = useDebounce(setSearchKeyword, 150);
+  const debouncedSearch = useDebounce(setSearchKeyword, 300);
   const [bannerUrl, setBannerUrl] = useState<string>('');
   const [isCreatingOffer, setIsCreatingOffer] = useState<boolean>(false);
   const [newOffer, setNewOffer] = useState<Partial<Offer> | null>(null);
@@ -83,29 +83,31 @@ export default function BrandPage() {
   const [isLoadingOfferSave, setIsLoadingOfferSave] = useState<boolean>(false);
   const [defaultTheme, setDefaultTheme] = useState({
     name: 'Default',
-    colors: themes[0].colors,
-    fonts: themes[0].fonts,
-    hero: themes[0].hero,
+    colors: themes[0].colors, // Fallback to static Default theme colors
+    fonts: themes[0].fonts,   // Fallback to static Default theme fonts
+    hero: themes[0].hero,     // Fallback to static Default theme hero
   });
   const [oldVendor, setOldVendor] = useState<User | null>(null);
   const [isChangesMade, setIsChangesMade] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
   const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
   const [userLoaded, setUserLoaded] = useState<boolean>(false);
-  const prevNetworkStatus = useRef<'online' | 'offline'>(navigator.onLine ? 'online' : 'offline');
-  const [isProcessingVideo, setIsProcessingVideo] = useState<{ index: number; value: boolean }>({ index: -1, value: false });
-  const visitCounted = useRef(false);
-  const normalizedTitle = typeof title === 'string' ? decodeURIComponent(title) : (Array.isArray(title) ? decodeURIComponent(title[0]) : '');
-  const isNewBrand = normalizedTitle.toLowerCase() === 'new';
-
+  const prevNetworkStatus = useRef<'online' | 'offline'>(
+    navigator.onLine ? 'online' : 'offline'
+  );
+  const [isProcessingVideo, setIsProcessingVideo] = useState<{ index: number, value: boolean }>({ index: -1, value: false });
   const socialMediaPlatforms = ['Instagram', 'Facebook', 'LinkedIn', 'TikTok', 'WhatsApp', 'Snapchat', 'YouTube', 'Twitter'];
   const fontFamilies = [
-    'bungee', 'caveat', 'comfortaa', 'comic', 'edu', 'inter', 'lexend', 'londrina',
-    'luckiest', 'manrope', 'manufacturing', 'montserrat', 'newsreader',
-    'opensans', 'oswald', 'outfit', 'oxygen', 'pacifico', 'permanent', 'poppins',
-    'quicksand', 'roboto', 'bubbles', 'dirt', 'doodle', 'share', 'source',
-    'square', 'twinkle', 'urbanist', 'work', 'zilla', 'merriweather', 'playfair', 'lobster',
+    "bungee", "caveat", "comfortaa", "comic", "edu", "inter", "lexend", "londrina",
+    "luckiest", "manrope", "manufacturing", "montserrat", "newsreader",
+    "opensans", "oswald", "outfit", "oxygen", "pacifico", "permanent", "poppins",
+    "quicksand", "roboto", "bubbles", "dirt", "doodle", "share", "source",
+    "square", "twinkle", "urbanist", "work", "zilla", "merriweather", "playfair", "lobster"
   ];
+  const visitCounted = useRef(false);
+
+  const normalizedTitle = typeof title === 'string' ? decodeURIComponent(title) : (Array.isArray(title) ? decodeURIComponent(title[0]) : '');
+  const isNewBrand = normalizedTitle === 'new';
 
   const vendorQueryKey = `vendor_by_title_${normalizedTitle}`;
 
@@ -120,213 +122,97 @@ export default function BrandPage() {
     {
       enabled: !!normalizedTitle && !isNewBrand && isOnline,
       subscription: { table: 'users', event: 'UPDATE', filter: `title=eq.${normalizedTitle}` },
-      dedupingInterval: 60000,
-      fallback: null,
+      dedupingInterval: 30000
     }
   );
 
-  const { data: fetchedOffers, error: offersError, mutate: mutateOffers } = useSupabaseQuery<Offer[]>(
-    vendor ? `offers_for_${vendor.id}` : '',
-    async () => {
-      const { data, error } = await supabase
-        .from('offers')
-        .select('*')
-        .eq('vendorid', vendor!.id)
-        .order('updatedat', { ascending: false })
-        .limit(100);
-      if (error) throw error;
-      return data || [];
-    },
-    {
-      enabled: !!vendor?.id && isOnline,
-      subscription: { table: 'offers', event: '*', filter: `vendorid=eq.${vendor?.id}` },
-      dedupingInterval: 60000,
-      fallback: [],
-    }
-  );
-
+  // UPDATED: Improved visit counting logic to ensure it only runs after vendor and user are fully loaded, preventing issues on bad network
   useEffect(() => {
-    if (offersError) {
-      setToast({ message: 'Error fetching offers.', type: 'error' });
-      setIsLoading(false);
-    } else if (fetchedOffers) {
-      setVendorOffers(fetchedOffers);
-      setIsLoading(false);
-    }
-  }, [fetchedOffers, offersError]);
+    // Only proceed if vendor exists, visit hasn't been counted, and user is loaded
+    if (!vendor || visitCounted.current || isLoading || !userLoaded) return;
 
-  useEffect(() => {
-    const getConnection = (): NetworkInformation | null => {
-      const nav = navigator as NavigatorNetwork;
-      return nav.connection || nav.mozConnection || nav.webkitConnection || null;
-    };
+    // Check if current user is not the vendor (or user is not logged in)
+    if (currentUserId !== vendor.id) {
+      visitCounted.current = true; // Mark visit as counted
 
-    const updateNetworkStatus = () => {
-      const online = navigator.onLine;
-      setIsOnline(online);
-      const currentStatus = !online ? 'offline' : 'online';
-      if (currentStatus !== prevNetworkStatus.current && userLoaded) {
-        if (currentStatus === 'offline') {
-          setToast({ message: 'You are offline. Showing cached data.', type: 'info' });
-        } else {
-          setToast({ message: 'You are back online! Refreshing data.', type: 'info' });
-          mutateVendor();
-          mutateOffers();
+      // Define async function to update visits
+      const updateVisits = async () => {
+        try {
+          // Fetch current visits to ensure accurate increment
+          const { data: currentVendor, error: fetchError } = await supabase
+            .from('users')
+            .select('visits')
+            .eq('id', vendor.id)
+            .single();
+
+          if (fetchError) {
+            console.error('Error fetching visits:', fetchError);
+            setToast({ message: 'Error occurred, check your internet connection.', type: 'error' });
+            return;
+          }
+          const newVisits = (currentVendor.visits || 0) + 1;
+          // Update visits in Supabase
+          const { error: updateError } = await supabase
+            .from('users')
+            .update({ visits: newVisits })
+            .eq('id', vendor.id);
+
+          if (updateError) {
+            console.error('Error updating visits:', updateError);
+            setToast({ message: 'Error occurred, check your internet connection.', type: 'error' });
+            return;
+          }
+
+          // Update local vendor state to reflect new visits count
+          setVendor((prev) => (prev ? { ...prev, visits: newVisits } : null));
+          mutateVendor(); // Trigger re-fetch to ensure consistency
+        } catch (error) {
+          console.error('Unexpected error tracking visit:', error);
+          setToast({ message: 'Unexpected error tracking visit.', type: 'error' });
         }
-        prevNetworkStatus.current = currentStatus;
-      }
-    };
+      };
 
-    updateNetworkStatus();
-    window.addEventListener('online', updateNetworkStatus);
-    window.removeEventListener('offline', updateNetworkStatus);
-    const connection = getConnection();
-    if (connection) {
-      connection.addEventListener('change', updateNetworkStatus);
+      // Execute update if online
+      if (isOnline) {
+        updateVisits();
+      } else {
+        setToast({ message: 'Offline: Visit will be tracked when online.', type: 'info' });
+      }
     }
-    return () => {
-      window.removeEventListener('online', updateNetworkStatus);
-      window.removeEventListener('offline', updateNetworkStatus);
-      if (connection) {
-        connection.removeEventListener('change', updateNetworkStatus);
-      }
-    };
-  }, [userLoaded, mutateVendor, mutateOffers]);
+  }, [vendor, currentUserId, isOnline, isLoading, userLoaded, mutateVendor, setToast]);
 
+  // ADDED: New useEffect to detect when currentUser has fully loaded (settled state, whether null or object) to improve UX and prevent premature redirects on slow networks
   useEffect(() => {
+    // Assume currentUser starts as undefined during loading; once it changes to null or an object, it's loaded
     if (currentUser !== undefined) {
       setUserLoaded(true);
     }
   }, [currentUser]);
 
-  useEffect(() => {
-    if (isNewBrand && userLoaded && !currentUserId && isOnline) {
-      router.push(`/login?redirect=${encodeURIComponent(normalizedTitle)}`);
-      return;
+useEffect(() => {
+  if (!userLoaded || !isOnline) return; // Wait for user to load and ensure online
+  if (isNewBrand) {
+    if (!currentUserId) {
+      // Redirect to login if not logged in
+      router.push(`/login?redirect=${encodeURIComponent('/new')}`);
+    } else if (currentUser?.title) {
+      // Redirect to user's existing title if they have one
+      router.replace(`/${encodeURIComponent(currentUser.title)}`);
+      setToast({ message: 'You already have a brand page. Redirecting to your page.', type: 'info' });
     }
+  }
+}, [isNewBrand, userLoaded, currentUserId, currentUser?.title, router, isOnline, setToast]);
 
+  useEffect(() => {
     if (fetchedVendor) {
       if (isNewBrand && fetchedVendor.title) {
-        router.replace(`/${encodeURIComponent(fetchedVendor.title)}`);
-        setToast({ message: 'Congrats on starting your own brand page', type: 'success' });
+        router.replace(`/${fetchedVendor.title.replace(/\s/g, '%20')}`);
+        setToast({ message: 'Congrats on starting up your own brand page', type: 'success' });
         return;
       }
-      const vendorToSet = isNewBrand
-        ? {
-            ...fetchedVendor,
-            title: 'My Brand',
-            banner: { type: 'image' as const, url: '/dummy.webp' },
-            colors: {
-              primary: '#4F7942',
-              accent: '#ffae00',
-              secondary: '#ededed',
-              topbar_background: '#f0fff7',
-              topbar_text: '#1a1a1a',
-              body_background: '#ffffff',
-              body_text: '#333333',
-              hero_background: '#f0fff7',
-              hero_text: '#000000',
-              brandname_text: '#4F7942',
-              button_text: '#ffffff',
-            },
-            fonts: { title: 'caveat', heading: 'caveat', body: 'manrope', action: 'manrope' },
-            about: `-center-
-##### **About Us**
-# **Welcome** to our *brand*!
-
-At _Our Place_, we believe in **designing spaces** that inspire people to live better.  
-We started with one goal: to make stylish living accessible for everyone.  
-
--right-
-~Overpriced luxury should not define good design.~  
-Instead, we focus on **affordable elegance** and timeless quality.  
-
--left-
-## Our Values  
-- **Creativity**: We bring fresh ideas to every product.  
-- *Sustainability*: We care about the planet.  
-- _Integrity_: We do what we promise.  
-
-### What We Offer
-1. **Furniture Collections**  
-   - Sofas  
-   - Tables  
-   - Chairs  
-   - Lighting  
-
-   (Yes, even custom designs if you ask nicely!)  
-
-2. **Interior Design Services**  
-   - From small apartments to large offices.  
-   - Personal consultations with our experts.  
-
-3. **Community Workshops**  
-   - Learn DIY hacks.  
-   - Meet other design lovers.  
-
--center-
-## Why Choose Us?
-Because your home deserves more than just furniture — it deserves a *story*.  
-
--left-
-### Get Connected
-Check out our work at ${process.env.NEXT_PUBLIC_APP_URL}  
-Or reach us anytime at _hello@email.com_ ✨  
-
--right-
-##### Thank you for trusting **us** — where style meets comfort.
-`,
-            otp: null,
-            loyalists: [],
-            offers: [],
-            ispremium: false,
-            hero: {
-              layout: 'split',
-              title: 'Welcome to Your Brand',
-              description: 'Discover our services and book your appointment today!',
-              actionText: 'Book Now',
-              actionLink: '#offers',
-              buttonStyle: '0',
-              bannerBlendWidth: 'full',
-              bannerStyle: 'normal full',
-              bannerFit: 'cover',
-            },
-            footer: {
-              email: fetchedVendor.email,
-              phone: '+234-000-000-0000',
-              socialMedia: [],
-              bankAccounts: [],
-            },
-            offerdisplay: 'grid',
-            offerhover: 'none',
-            sub: 'weekly',
-            subbed: false,
-            visits: 0,
-            sub_type: 'gifted',
-            sub_expiry: '',
-            payment_status: 'pending',
-            payment_ref: '',
-          }
-        : fetchedVendor;
-      setVendor(vendorToSet);
-      setOldVendor(vendorToSet);
-      setDefaultTheme({
-        name: 'Default',
-        colors: vendorToSet?.colors ?? themes[0].colors,
-        fonts: vendorToSet?.fonts ?? themes[0].fonts,
-        hero: vendorToSet?.hero ?? themes[0].hero,
-      });
-      setIsVendor(currentUserId ? fetchedVendor.id === currentUserId : false);
-      setOriginalTitle(fetchedVendor.title);
-      setIsLoading(false);
-    } else if (!isNewBrand && fetchedVendor === null && userLoaded && isOnline) {
-      notFound();
-    } else if (isNewBrand && userLoaded && currentUserId) {
-      const vendorToSet = {
-        id: currentUserId,
+      const vendorToSet = (isNewBrand && !fetchedVendor.title) ? {
+        ...fetchedVendor,
         title: 'My Brand',
-        email: currentUser?.email || '',
-        createdat: new Date().toISOString(),
         banner: { type: 'image' as const, url: '/dummy.webp' },
         colors: {
           primary: '#4F7942',
@@ -338,11 +224,12 @@ Or reach us anytime at _hello@email.com_ ✨
           body_text: '#333333',
           hero_background: '#f0fff7',
           hero_text: '#000000',
-          brandname_text: '#4F7942',
-          button_text: '#ffffff',
+          brandname_text: "#4F7942",
+          button_text: "#ffffff"
         },
         fonts: { title: 'caveat', heading: 'caveat', body: 'manrope', action: 'manrope' },
-        about: `-center-
+        about:
+          ` -center-
 ##### **About Us**
 # **Welcome** to our *brand*!
 
@@ -404,163 +291,320 @@ Or reach us anytime at _hello@email.com_ ✨
           bannerFit: 'cover',
         },
         footer: {
+          email: fetchedVendor.email,
+          phone: '+234-000-000-0000',
+          socialMedia: [],
+          bankAccounts: [],
+        },
+        offerdisplay: 'grid',
+        offerhover: 'none',
+        sub: 'weekly',
+        subbed: false,
+        visits: 0,
+        sub_type: "gifted",
+        sub_expiry: "",
+        payment_status: "pending",
+        payment_ref: "",
+      } : fetchedVendor;
+      setVendor(vendorToSet);
+      setOldVendor(vendorToSet);
+      setDefaultTheme({
+        name: 'Default',
+        colors: vendorToSet?.colors ?? themes[0].colors,
+        fonts: vendorToSet?.fonts ?? themes[0].fonts,
+        hero: vendorToSet?.hero ?? themes[0].hero,
+      });
+      setIsVendor(currentUserId ? fetchedVendor.id === currentUserId : false); // Check isVendor safely
+      setOriginalTitle(fetchedVendor.title);
+    } // ADDED: 404 handling - if no vendor found for existing title (not new brand), trigger Next.js notFound() for proper 404 page
+    else if (!isNewBrand && fetchedVendor === null && userLoaded) {
+      notFound();
+    }
+    else {
+      const vendorToSet = (isNewBrand) ? {
+        id: currentUserId || '',
+        title: 'My Brand',
+        email: currentUser?.email || '',
+        createdat: new Date().toISOString(),
+        banner: { type: 'image' as const, url: '/dummy.webp' },
+        colors: {
+          primary: '#4F7942',
+          accent: '#ffae00',
+          secondary: '#ededed',
+          topbar_background: '#f0fff7',
+          topbar_text: '#1a1a1a',
+          body_background: '#ffffff',
+          body_text: '#333333',
+          hero_background: '#f0fff7',
+          hero_text: '#000000',
+          brandname_text: "#4F7942",
+          button_text: "#ffffff"
+        },
+        fonts: { title: 'caveat', heading: 'caveat', body: 'manrope', action: 'manrope' },
+        about: `-center-
+##### **About Us**
+# **Welcome** to our *brand*!
+
+At _Our Place_, we believe in **designing spaces** that inspire people to live better.  
+We started with one goal: to make stylish living accessible for everyone.  
+
+-right-
+~Overpriced luxury should not define good design.~  
+Instead, we focus on **affordable elegance** and timeless quality.  
+
+-left-
+## Our Values  
+- **Creativity**: We bring fresh ideas to every product.  
+- *Sustainability*: We care about the planet.  
+- _Integrity_: We do what we promise.  
+
+### What We Offer
+1. **Furniture Collections**  
+   - Sofas  
+   - Tables  
+   - Chairs  
+   - Lighting  
+
+   (Yes, even custom designs if you ask nicely!)  
+
+2. **Interior Design Services**  
+   - From small apartments to large offices.  
+   - Personal consultations with our experts.  
+
+3. **Community Workshops**  
+   - Learn DIY hacks.  
+   - Meet other design lovers.  
+
+-center-
+## Why Choose Us?
+Because your home deserves more than just furniture — it deserves a *story*.  
+
+-left-
+### Get Connected
+Check out our work at ${process.env.NEXT_PUBLIC_APP_URL}  
+Or reach us anytime at _hello@email.com_ ✨  
+
+-right-
+##### Thank you for trusting **us** — where style meets comfort.`,
+        otp: null,
+        loyalists: [],
+        offers: [],
+        ispremium: false,
+        hero: {
+          layout: 'split',
+          title: 'Welcome to Your Brand',
+          description: 'Discover our services and book your appointment today!',
+          actionText: 'Book Now',
+          actionLink: '#offers',
+          buttonStyle: '0',
+          bannerBlendWidth: 'full',
+          bannerStyle: 'normal full',
+          bannerFit: 'cover',
+        },
+        footer: {
           email: currentUser?.email || '',
           phone: '+234-000-000-0000',
           socialMedia: [],
           bankAccounts: [],
         },
         country: currentUser?.country || 'Nigeria',
-        updatedat: new Date().toISOString(),
+        updatedat: new Date().toDateString(),
         offerdisplay: 'grid',
         offerhover: 'none',
         sub: 'weekly',
         subbed: false,
         visits: 0,
-        sub_type: 'gifted',
-        sub_expiry: '',
-        payment_status: 'pending',
-        payment_ref: '',
-      };
+        sub_type: "gifted",
+        sub_expiry: "",
+        payment_status: "pending",
+        payment_ref: "",
+      } : null;
       setVendor(vendorToSet);
       setOldVendor(vendorToSet);
       setDefaultTheme({
         name: 'Default',
-        colors: vendorToSet.colors,
-        fonts: vendorToSet.fonts,
-        hero: vendorToSet.hero,
+        colors: vendorToSet?.colors ?? themes[0].colors,
+        fonts: vendorToSet?.fonts ?? themes[0].fonts,
+        hero: vendorToSet?.hero ?? themes[0].hero,
       });
       setIsVendor(true);
-      setOriginalTitle(vendorToSet.title);
-      setIsLoading(false);
     }
-  }, [fetchedVendor, isNewBrand, userLoaded, currentUserId, currentUser?.email, currentUser?.country, router]);
+  }, [fetchedVendor, isNewBrand, router, userLoaded, currentUserId, currentUser?.country, currentUser?.email]);
+
+  const { data: fetchedOffers, mutate: mutateOffers } = useSupabaseQuery<Offer[]>(
+    vendor ? `offers_for_${vendor.id}` : '',
+    async () => {
+      const { data, error } = await supabase
+        .from('offers')
+        .select('*')
+        .eq('vendorid', vendor!.id)
+        .limit(100); // Fetch up to 100 offers
+      if (error) throw error;
+      localStorage.setItem(`offers_cache_${vendor!.id}`, JSON.stringify(data || []));
+      return data || [];
+    },
+    {
+      enabled: !!vendor?.id && isOnline,
+      subscription: {
+        table: 'offers',
+        event: '*',
+        filter: `vendorid=eq.${vendor?.id}`
+      },
+      dedupingInterval: 30000
+    }
+  );
 
   useEffect(() => {
-    if (vendor && userLoaded && !visitCounted.current && currentUserId !== vendor.id && isOnline) {
-      visitCounted.current = true;
-      const updateVisits = async () => {
-        try {
-          const { data: currentVendor, error: fetchError } = await supabase
-            .from('users')
-            .select('visits')
-            .eq('id', vendor.id)
-            .single();
-          if (fetchError) {
-            setToast({ message: 'Error tracking visit.', type: 'error' });
-            return;
-          }
-          const newVisits = (currentVendor.visits || 0) + 1;
-          const { error: updateError } = await supabase
-            .from('users')
-            .update({ visits: newVisits })
-            .eq('id', vendor.id);
-          if (updateError) {
-            setToast({ message: 'Error tracking visit.', type: 'error' });
-            return;
-          }
-          setVendor((prev) => (prev ? { ...prev, visits: newVisits } : null));
-          mutateVendor();
-        } catch (error) {
-          setToast({ message: 'Unexpected error tracking visit.', type: 'error' });
+    if (fetchedOffers) {
+      setVendorOffers(fetchedOffers);
+    }
+  }, [fetchedOffers]);
+
+  // UPDATED: Improved error handling for vendor query - now integrates with 404 logic and reduces toast spam on bad  network by checking userLoaded
+  useEffect(() => {
+    if (vendorQueryError) {
+      setError(vendorQueryError.message);
+      try {
+        const cachedOffers = localStorage.getItem(`offers_cache_${vendor?.id}`);
+        if (cachedOffers) {
+          setVendorOffers(JSON.parse(cachedOffers));
         }
-      };
-      updateVisits();
-    }
-  }, [vendor, userLoaded, currentUserId, isOnline, mutateVendor]);
-
-  useEffect(() => {
-    if (vendorQueryError && userLoaded && isOnline) {
-      if (!isNewBrand) {
-        notFound();
-      } else {
-        setToast({ message: 'Error loading brand page.', type: 'error' });
+        if (!isOnline && userLoaded) { // UPDATED: Added userLoaded to prevent toast on initial load
+          setToast({ message: 'You are offline, check internet connection to get real time update.', type: 'info' });
+        }
+      } catch (e) {
+        console.error('Failed to parse cached data:', e);
+        if (userLoaded) { // UPDATED: Added userLoaded to prevent toast on initial load
+          setToast({ message: 'Error occurred, please check internet connection.', type: 'error' });
+        }
       }
-      setIsLoading(false);
     }
-  }, [vendorQueryError, userLoaded, isNewBrand, isOnline]);
+    setIsLoading(false);
+  }, [vendorQueryError, isOnline, vendor?.id, currentUserId, userLoaded]);
 
-  const handlePatronize = useCallback(async () => {
-    if (!vendor || !currentUserId) {
-      router.push(`/login?redirect=${encodeURIComponent(normalizedTitle)}`);
-      return;
-    }
-    rateLimitThis(1, 3000, 'patronize_action');
-    const isPatron = vendor.loyalists?.includes(currentUserId) ?? false;
-    const updatedLoyalists = isPatron
-      ? vendor.loyalists?.filter((id: string) => id !== currentUserId) ?? []
-      : [...(vendor.loyalists ?? []), currentUserId];
-    const prevLoyalists = vendor.loyalists;
-    setVendor((prev) => (prev ? { ...prev, loyalists: updatedLoyalists } : null));
-    setIsLoadingPatronize(true);
+  // Handle patronize/unpatronize action
+  const handlePatronize = async (): Promise<void> => {
+  if (!vendor) return;
+  if (!currentUserId) {
+    router.push(`/login?${encodeURIComponent(normalizedTitle)}`);
+    return;
+  }
+  const isPatron = vendor.loyalists?.includes(currentUserId) ?? false;
+  const updatedLoyalists = isPatron
+    ? vendor.loyalists?.filter((id: string): boolean => id !== currentUserId) ?? []
+    : [...(vendor.loyalists ?? []), currentUserId];
+  const prevLoyalists = vendor.loyalists;
+  setVendor((prev: User | null) => prev ? { ...prev, loyalists: updatedLoyalists } : null);
+  setIsLoadingPatronize(true);
 
-    const updates: Partial<User> = { loyalists: updatedLoyalists };
+  // ADDED: Check if loyalists count reaches 100 and update ispremium and subbed
+  const updates: Partial<User> = { loyalists: updatedLoyalists };
+  if (!isPatron && updatedLoyalists.length >= 100) {
+    updates.ispremium = true;
+    updates.subbed = false; // Ensure subbed is false to indicate non-subscription premium
+  }
+
+  const { error } = await supabase.from('users').update(updates).eq('id', vendor.id);
+  if (error) {
+    setIsLoadingPatronize(false);
+    setVendor((prev: User | null) => prev ? { ...prev, loyalists: prevLoyalists } : null);
+    setToast({ message: 'Following failed, please try again', type: 'error' });
+    console.error(error);
+  } else {
+    setIsLoadingPatronize(false);
+    setToast({
+      message: `You are ${isPatron ? 'no longer' : 'now'} a loyalist of ${normalizedTitle}`,
+      type: 'success'
+    });
+    // ADDED: Update vendor state with premium status if applicable
     if (!isPatron && updatedLoyalists.length >= 100) {
-      updates.ispremium = true;
-      updates.subbed = false;
+      setVendor((prev: User | null) => prev ? { ...prev, ispremium: true, subbed: false } : null);
     }
-
-    try {
-      const { error } = await supabase.from('users').update(updates).eq('id', vendor.id);
-      if (error) {
-        setVendor((prev) => (prev ? { ...prev, loyalists: prevLoyalists } : null));
-        setToast({ message: 'Following failed, please try again.', type: 'error' });
-        throw error;
-      }
-      setToast({
-        message: `You are ${isPatron ? 'no longer' : 'now'} a loyalist of ${vendor.title}`,
-        type: 'success',
-      });
-      if (!isPatron && updatedLoyalists.length >= 100) {
-        setVendor((prev) => (prev ? { ...prev, ispremium: true, subbed: false } : null));
-      }
-      mutateVendor();
-    } catch (error) {
-      setToast({ message: 'Unexpected error during patronize action.', type: 'error' });
-    } finally {
-      setIsLoadingPatronize(false);
-    }
-  }, [vendor, currentUserId, normalizedTitle, router, mutateVendor]);
-
-  const handleCustomize = useCallback((field: string, value: string | Media | SocialMedia[] | HeroSection | Footer) => {
+    mutateVendor();
+  }
+};
+  // Handle customization
+  const handleCustomize = (field: string, value: string | Media | SocialMedia[] | HeroSection | Footer): void => {
     setIsChangesMade(true);
     if (!vendor) return;
     if (field === 'title') {
-      const sanitizedTitle = (value as string).trim();
-      if (sanitizedTitle.toLowerCase() === 'new') {
-        setToast({ message: 'Title cannot be "new".', type: 'error' });
+      const sanitizedTitle = value;
+      if (sanitizedTitle === 'new' || sanitizedTitle === 'New' || sanitizedTitle === 'NEW') {
+        setToast({ message: `Title cannot be ${value}.`, type: 'error' });
         return;
       }
-      setVendor((prev) => (prev ? { ...prev, title: sanitizedTitle } : null));
+      setVendor((prev: User | null) => prev ? { ...prev, title: value as string } : null);
     } else if (field === 'about') {
-      setVendor((prev) => (prev ? { ...prev, about: value as string } : null));
-    } else if (field === 'offerdisplay') {
-      setVendor((prev) => (prev ? { ...prev, offerdisplay: value as string } : null));
-    } else if (field === 'offerhover') {
-      setVendor((prev) => (prev ? { ...prev, offerhover: value as string } : null));
+      setVendor((prev: User | null) => prev ? { ...prev, about: value as string } : null);
+    }
+    else if (field === 'offerdisplay') {
+      setVendor((prev: User | null) => prev ? { ...prev, offerdisplay: value as string } : null);
+    }
+    else if (field === 'offerhover') {
+      setVendor((prev: User | null) => prev ? { ...prev, offerhover: value as string } : null);
     } else if (field === 'banner') {
-      setVendor((prev) => (prev ? { ...prev, banner: value as Media } : null));
+      setVendor((prev: User | null) => prev ? { ...prev, banner: value as Media } : null);
     } else if (field.startsWith('color')) {
       const colorKey = field.split('-')[1] as keyof User['colors'];
-      setVendor((prev) => (prev && prev.colors ? { ...prev, colors: { ...prev.colors, [colorKey]: value } } : null));
+      setVendor((prev: User | null) => prev && prev.colors ? { ...prev, colors: { ...prev.colors, [colorKey]: value } } : null);
     } else if (field.startsWith('font')) {
       const fontKey = field.split('-')[1] as keyof User['fonts'];
-      setVendor((prev) => (prev && prev.fonts ? { ...prev, fonts: { ...prev.fonts, [fontKey]: value } } : null));
+      setVendor((prev: User | null) => prev && prev.fonts ? { ...prev, fonts: { ...prev.fonts, [fontKey]: value } } : null);
     } else if (field === 'hero') {
-      setVendor((prev) => (prev ? { ...prev, hero: value as HeroSection } : null));
+      setVendor((prev: User | null) => prev ? { ...prev, hero: value as HeroSection } : null);
     } else if (field === 'footer') {
-      setVendor((prev) => (prev ? { ...prev, footer: value as Footer } : null));
+      setVendor((prev: User | null) => prev ? { ...prev, footer: value as Footer } : null);
     }
-  }, [vendor]);
+  };
 
-  const handleColorChange = useCallback((key: string, value: string) => {
+  useEffect(() => {
+    const getConnection = (): NetworkInformation | null => {
+      const nav = navigator as NavigatorNetwork;
+      return nav.connection || nav.mozConnection || nav.webkitConnection || null;
+    };
+
+    const updateNetworkStatus = () => {
+      const online = navigator.onLine;
+      setIsOnline(online);
+
+      const currentStatus = !online ? 'offline' : 'online';
+      if (currentStatus !== prevNetworkStatus.current && userLoaded) {
+        if (currentStatus === 'offline') {
+          setToast({ message: 'You are currently offline, please check your internet connection.', type: 'info' });
+        }else if (currentStatus === 'online') {
+          setToast({ message: 'You are back online!', type: 'info' });
+        }
+        prevNetworkStatus.current = currentStatus;
+      }
+    };
+
+    updateNetworkStatus();
+    window.addEventListener('online', updateNetworkStatus);
+    window.addEventListener('offline', updateNetworkStatus);
+    const connection = getConnection();
+    if (connection) {
+      connection.addEventListener('change', updateNetworkStatus);
+    }
+    return () => {
+      window.removeEventListener('online', updateNetworkStatus);
+      window.removeEventListener('offline', updateNetworkStatus);
+      if (connection) {
+        connection.removeEventListener('change', updateNetworkStatus);
+      }
+    };
+  }, [setToast, userLoaded]);
+
+  const handleColorChange = (key: string, value: string) => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
+
     timeoutRef.current = setTimeout(() => {
       handleCustomize(`color-${key}`, value);
-    }, 100);
-  }, [handleCustomize]);
+    }, 100); // delay 100ms
+  };
 
-  const addSocialMedia = useCallback(() => {
-    setVendor((prev) => {
+  // Handle adding social media
+  const addSocialMedia = () => {
+    setVendor((prev: User | null) => {
       if (!prev || !prev.footer) return prev;
       return {
         ...prev,
@@ -570,30 +614,30 @@ Or reach us anytime at _hello@email.com_ ✨
         },
       };
     });
-    setIsChangesMade(true);
-  }, []);
+  };
 
-  const updateSocialMedia = useCallback((index: number, field: keyof SocialMedia, value: string) => {
-    setVendor((prev) => {
+  // Handle updating social media
+  const updateSocialMedia = (index: number, field: keyof SocialMedia, value: string) => {
+    setVendor((prev: User | null) => {
       if (!prev || !prev.footer) return prev;
       const newSocialMedia = [...(prev.footer.socialMedia ?? [])];
       newSocialMedia[index] = { ...newSocialMedia[index], [field]: value };
       return { ...prev, footer: { ...prev.footer, socialMedia: newSocialMedia } };
     });
-    setIsChangesMade(true);
-  }, []);
+  };
 
-  const removeSocialMedia = useCallback((index: number) => {
-    setVendor((prev) => {
+  // Handle removing social media
+  const removeSocialMedia = (index: number) => {
+    setVendor((prev: User | null) => {
       if (!prev || !prev.footer) return prev;
       const newSocialMedia = (prev.footer.socialMedia ?? []).filter((_, i) => i !== index);
       return { ...prev, footer: { ...prev.footer, socialMedia: newSocialMedia } };
     });
-    setIsChangesMade(true);
-  }, []);
+  };
 
-  const addBankAccount = useCallback(() => {
-    setVendor((prev) => {
+  // Handle adding bank account
+  const addBankAccount = () => {
+    setVendor((prev: User | null) => {
       if (!prev || !prev.footer) return prev;
       return {
         ...prev,
@@ -603,163 +647,182 @@ Or reach us anytime at _hello@email.com_ ✨
         },
       };
     });
-    setIsChangesMade(true);
-  }, []);
+  };
 
-  const updateBankAccount = useCallback((index: number, field: keyof BankAccount, value: string | number) => {
-    setVendor((prev) => {
+  // Handle updating bank account
+  const updateBankAccount = (index: number, field: keyof BankAccount, value: string | number) => {
+    setVendor((prev: User | null) => {
       if (!prev || !prev.footer) return prev;
       const newBankAccounts = [...(prev.footer.bankAccounts ?? [])];
       newBankAccounts[index] = { ...newBankAccounts[index], [field]: value };
       return { ...prev, footer: { ...prev.footer, bankAccounts: newBankAccounts } };
     });
-    setIsChangesMade(true);
-  }, []);
+  };
 
-  const removeBankAccount = useCallback((index: number) => {
-    setVendor((prev) => {
+  // Handle removing bank account
+  const removeBankAccount = (index: number) => {
+    setVendor((prev: User | null) => {
       if (!prev || !prev.footer) return prev;
       const newBankAccounts = (prev.footer.bankAccounts ?? []).filter((_, i) => i !== index);
       return { ...prev, footer: { ...prev.footer, bankAccounts: newBankAccounts } };
     });
-    setIsChangesMade(true);
-  }, []);
+  };
 
-  const handleCreateNewOffer = useCallback(() => {
-    rateLimitThis(1, 3000, 'create_new_offer');
+  // Handle creating a new offer
+  const handleCreateNewOffer = () => {
     const newOfferId = `offer${Date.now()}`;
     const defaultOffer: Partial<Offer> = {
       id: newOfferId,
       title: 'New Offer',
       description: 'New offer description',
-      category: null,
+      category: null, // Default to first enum value
       price: 0,
       priceunit: 'per unit',
-      currency: currentUser?.country === 'Nigeria' ? 'NGN' : 'USD',
+      currency: 'NGN',
       location: '',
       vendorid: currentUserId,
       media: [
         { type: 'image' as const, url: '/dummy.webp' },
         { type: 'image' as const, url: '/dummy.webp' },
         { type: 'image' as const, url: '/dummy.webp' },
+        { type: 'image' as const, url: '/dummy.webp' }
       ],
       tags: [],
       approvals: [],
       commentlength: 0,
       createdat: new Date().toISOString(),
       updatedat: new Date().toISOString(),
-      is_service: false,
+      is_service: null,
     };
     setNewOffer(defaultOffer);
     setIsCreatingOffer(true);
-  }, [currentUserId, currentUser?.country]);
+  };
 
-  const createNotifications = useCallback(
-    async (itemId: string, itemTitle: string, itemType: 'offer' | 'need', action: 'created' | 'updated', offerCategory: string, offerTags: string[], offerLocation: string) => {
-      try {
-        const { data: userData, error: userError } = await supabase
+  // Modified: Renamed createNotificationsForLoyalists to createNotifications and expanded it to handle loyalists, matched users, and matched needs for premium users
+  const createNotifications = async (itemId: string, itemTitle: string, itemType: 'offer' | 'need', action: 'created' | 'updated', offerCategory: string, offerTags: string[], offerLocation: string) => {
+    try {
+      // Fetch the current user's data to check ispremium and subbed status
+      const { data: userData, error: userError } = await supabase
+        .from('users')
+        .select('loyalists, ispremium')
+        .eq('id', vendor?.id)
+        .single();
+      if (userError) throw userError;
+
+      const loyalists = userData?.loyalists || [];
+      let targetUsers: string[] = [...loyalists];
+
+      // Added: If user is premium and subbed, fetch additional users based on interactions and needs
+      if (userData?.ispremium) {
+        // Fetch users with matching interactions.recentCategory or overlapping recentTags
+        const { data: matchedUsers, error: interactionError } = await supabase
           .from('users')
-          .select('loyalists, ispremium, subbed')
-          .eq('id', vendor?.id)
-          .single();
-        if (userError) throw userError;
+          .select('id')
+          .or(`recentCategory.eq.${offerCategory},recentTags.ov.{${offerTags.join(',')}}`, { referencedTable: 'interactions' });
 
-        let targetUsers: string[] = userData?.loyalists || [];
-        if (userData?.ispremium && userData?.subbed) {
-          const { data: matchedUsers, error: interactionError } = await supabase
+        if (interactionError) throw interactionError;
+
+        // Fetch needs with matching category, overlapping tags, and partial location match
+        const { data: matchedNeeds, error: needsError } = await supabase
+          .from('needs')
+          .select('customerid')
+          .eq('category', offerCategory)
+          .containedBy('tags', offerTags) // Checks for overlap
+          .ilike('location', `%${offerLocation}%`); // Partial match for location
+
+        if (needsError) throw needsError;
+
+        // Combine unique user IDs from interactions and needs, excluding the current user
+        const matchedUserIds = matchedUsers?.map((u) => u.id) || [];
+        const matchedNeedCustomerIds = matchedNeeds?.map((n) => n.customerid) || [];
+        targetUsers = [...new Set([...targetUsers, ...matchedUserIds, ...matchedNeedCustomerIds])].filter(
+          (id) => id !== vendor?.id
+        );
+      }
+
+      if (targetUsers.length === 0) return; // No users to notify
+
+      // Create notifications for all target users
+      const notifications = targetUsers.map((userId: string) => ({
+        userid: userId,
+        type: 'others',
+        itemid: itemId,
+        senderid: vendor?.id,
+        message: `${itemType === 'offer' ? 'Offer' : 'Need'} ${action}: ${itemTitle}`,
+        isread: false,
+        createdat: new Date().toISOString(),
+        itemtype: itemType,
+      }));
+
+      const { error: notificationError } = await supabase
+        .from('notifications')
+        .insert(notifications);
+      if (notificationError) throw notificationError;
+
+      let onlineUsers: Set<string>;
+      try {
+        onlineUsers = await getOnlineUsers();
+      } catch (error) {
+        console.error('Error fetching presence:', error);
+        onlineUsers = new Set(); // Fallback: assume all offline or handle as needed
+      }
+
+      // Added: Send email notifications to offline users
+      for (const userId of targetUsers) {
+        if (!onlineUsers.has(userId)) {
+          const { data: recipientData, error: recipientError } = await supabase
             .from('users')
-            .select('id')
-            .or(`recentCategory.eq.${offerCategory},recentTags.ov.{${offerTags.join(',')}}`, { referencedTable: 'interactions' });
-          if (interactionError) throw interactionError;
+            .select('email')
+            .eq('id', userId)
+            .single();
+          if (recipientError) {
+            console.error(`Error fetching email for user ${userId}:`, recipientError);
+            continue;
+          }
 
-          const { data: matchedNeeds, error: needsError } = await supabase
-            .from('needs')
-            .select('customerid')
-            .eq('category', offerCategory)
-            .containedBy('tags', offerTags)
-            .ilike('location', `%${offerLocation}%`);
-          if (needsError) throw needsError;
+          const emailText = `An offer you might be interested in, "${itemTitle}", has been ${action} by ${vendor?.title || 'Someone'}. View it at ${process.env.NEXT_PUBLIC_APP_URL}/offer/${itemId}.`;
+          const emailHtml = `
+            <div style="font-family: Arial, sans-serif; padding: 20px;">
+              <h1>Offer ${action.charAt(0).toUpperCase() + action.slice(1)} Notification</h1>
+              <p>An offer you might be interested in, "<strong>${itemTitle}</strong>", has been ${action} by <strong>${vendor?.title || 'Someone'}</strong>.</p>
+              <p>
+                <a href="${process.env.NEXT_PUBLIC_APP_URL}/offer/${itemId}" style="display: inline-block; padding: 10px 20px; background-color: #4F7942; color: #ffffff; text-decoration: none; border-radius: 5px;">
+                  View Offer
+                </a>
+              </p>
+              <p>Best regards,<br>SkwerMkt Team</p>
+            </div>
+          `;
 
-          const matchedUserIds = matchedUsers?.map((u) => u.id) || [];
-          const matchedNeedCustomerIds = matchedNeeds?.map((n) => n.customerid) || [];
-          targetUsers = [...new Set([...targetUsers, ...matchedUserIds, ...matchedNeedCustomerIds])].filter((id) => id !== vendor?.id);
-        }
-
-        if (targetUsers.length === 0) return;
-
-        const notifications = targetUsers.map((userId: string) => ({
-          userid: userId,
-          type: 'others',
-          itemid: itemId,
-          senderid: vendor?.id,
-          message: `${itemType === 'offer' ? 'Offer' : 'Need'} ${action}: ${itemTitle}`,
-          isread: false,
-          createdat: new Date().toISOString(),
-          itemtype: itemType,
-        }));
-
-        const { error: notificationError } = await supabase.from('notifications').insert(notifications);
-        if (notificationError) throw notificationError;
-
-        let onlineUsers: Set<string> = new Set();
-        try {
-          onlineUsers = await getOnlineUsers();
-        } catch (error) {
-          setToast({ message: 'Error checking online users.', type: 'error' });
-        }
-
-        for (const userId of targetUsers) {
-          if (!onlineUsers.has(userId)) {
-            const { data: recipientData, error: recipientError } = await supabase
-              .from('users')
-              .select('email')
-              .eq('id', userId)
-              .single();
-            if (recipientError) continue;
-
-            const emailText = `An offer you might be interested in, "${itemTitle}", has been ${action} by ${vendor?.title || 'Someone'}. View it at ${process.env.NEXT_PUBLIC_APP_URL}/offer/${itemId}.`;
-            const emailHtml = `
-              <div style="font-family: Arial, sans-serif; padding: 20px;">
-                <h1>Offer ${action.charAt(0).toUpperCase() + action.slice(1)} Notification</h1>
-                <p>An offer you might be interested in, "<strong>${itemTitle}</strong>", has been ${action} by <strong>${vendor?.title || 'Someone'}</strong>.</p>
-                <p>
-                  <a href="${process.env.NEXT_PUBLIC_APP_URL}/offer/${itemId}" style="display: inline-block; padding: 10px 20px; background-color: #4F7942; color: #ffffff; text-decoration: none; border-radius: 5px;">
-                    View Offer
-                  </a>
-                </p>
-                <p>Best regards,<br>SkwerMkt Team</p>
-              </div>
-            `;
-
-            try {
-              await fetch('/api/send-email', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  to: recipientData.email,
-                  subject: `Offer ${action.charAt(0).toUpperCase() + action.slice(1)}: ${itemTitle}`,
-                  text: emailText,
-                  html: emailHtml,
-                }),
-              });
-            } catch (emailError) {
-              setToast({ message: `Notification sent, but email to ${recipientData.email} failed.`, type: 'info' });
-            }
+          try {
+            await fetch('/api/send-email', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                to: recipientData.email,
+                subject: `Offer ${action.charAt(0).toUpperCase() + action.slice(1)}: ${itemTitle}`,
+                text: emailText,
+                html: emailHtml,
+              }),
+            });
+          } catch (emailError) {
+            console.error(`Error sending email to ${recipientData.email}:`, emailError);
+            setToast({ message: `Notification sent, but email to ${recipientData.email} failed.`, type: 'info' });
           }
         }
-      } catch (error) {
-        setToast({ message: 'Error creating notifications.', type: 'error' });
       }
-    },
-    [vendor?.id, vendor?.title, setToast]
-  );
 
-  const saveNewOffer = useCallback(async () => {
-    rateLimitThis(1, 5000, 'save_new_offer');
-    if (!newOffer || !vendor) {
-      setToast({ message: 'Invalid offer or vendor data.', type: 'error' });
-      return;
+      console.log('Notifications created for target users');
+    } catch (error) {
+      console.error('Error creating notifications:', error);
+      setToast({ message: 'Error creating notifications.', type: 'error' });
     }
+  };
+
+  // Save new offer
+  const saveNewOffer = async () => {
+    rateLimitThis(1, 5000, `Saving new offer`);
+    if (!newOffer || !vendor) return;
 
     if (
       !newOffer.title ||
@@ -768,141 +831,150 @@ Or reach us anytime at _hello@email.com_ ✨
       newOffer.description === 'New offer description' ||
       newOffer.price === 0 ||
       !newOffer.location ||
-      newOffer.media?.some((m) => !m.url || m.url === '/dummy.webp')
+      newOffer.location === '' ||
+      newOffer.media?.some(m => !m.url || m.url === '/dummy.webp')
     ) {
-      setToast({ message: 'Please fill in all required fields with valid values.', type: 'error' });
+      setIsLoadingOfferSave(false);
+      setToast({ message: 'Please fill in all required fields (title, description, price, location, and valid media URLs) with non-default values.', type: 'error' });
       return;
     }
 
     setIsLoadingOfferSave(true);
 
-    const videoCount = newOffer.media?.filter((m) => m.type === 'video').length ?? 0;
+    const videoCount = newOffer.media?.filter(m => m.type === 'video').length ?? 0;
     if (videoCount > 1) {
-      setToast({ message: 'Maximum of 1 video allowed.', type: 'error' });
       setIsLoadingOfferSave(false);
+      setToast({ message: 'Maximum of 1 videos allowed.', type: 'error' });
       return;
     }
 
-    const maxMedia = vendor.ispremium ? 10 : 5;
-    if (newOffer.media?.length < 3 || newOffer.media?.length > maxMedia) {
-      setToast({ message: `Please add between 3 and ${maxMedia} media items.`, type: 'error' });
-      setIsLoadingOfferSave(false);
-      return;
-    }
-
-    try {
-      const uploadedMedia = await Promise.all(
-        newOffer.media?.map(async (m, i) => {
-          if (mediaFiles[i] && m.url !== '/dummy.webp') {
-            const formData = new FormData();
-            formData.append('file', mediaFiles[i]);
+    const uploadedMedia = await Promise.all(
+      newOffer.media?.map(async (m, i) => {
+        if (mediaFiles[i]) {
+          const formData = new FormData();
+          formData.append('file', mediaFiles[i]);
+          try {
             const response = await fetch('/api/upload', {
               method: 'POST',
               body: formData,
             });
             const data = await response.json();
-            if (!response.ok) throw new Error(data.error || 'Failed to upload media');
+            if (!response.ok) {
+              throw new Error(data.error || 'Failed to upload media');
+            }
             return { type: m.type as 'image' | 'video', url: data.url };
+          } catch (error) {
+            console.error('Media upload error:', error);
+            setToast({ message: `Failed to upload media: ${(error as Error).message}`, type: 'error' });
+            throw error; // Stop execution if upload fails
           }
-          return m;
-        }) ?? []
-      );
+        }
+        return { ...m, type: m.type as 'image' | 'video' };
+      }) ?? []
+    );
 
-      const offerToInsert: Omit<Offer, 'id' | 'createdat' | 'updatedat' | 'old_price'> = {
-        vendorid: vendor.id,
-        title: newOffer.title ?? 'My offer',
-        description: newOffer.description ?? '',
-        category: newOffer.category ?? null,
-        price: newOffer.price ?? 0,
-        priceunit: newOffer.priceunit ?? 'per unit',
-        currency: newOffer.currency ?? (currentUser?.country === 'Nigeria' ? 'NGN' : 'USD'),
-        location: newOffer.location ?? '',
-        media: uploadedMedia,
-        approvals: newOffer.approvals ?? [],
-        disapprovals: newOffer.disapprovals ?? [],
-        commentlength: newOffer.commentlength ?? 0,
-        tags: newOffer.tags ?? [],
-        is_premium: newOffer.is_premium ?? false,
-        premium_features: newOffer.premium_features ?? [],
-        premium_payment_ref: newOffer.premium_payment_ref ?? '',
-        is_service: newOffer.is_service ?? false,
-      };
-
-      const { data: insertedOffer, error: insertError } = await supabase.from('offers').insert(offerToInsert).select().single();
-      if (insertError) {
-        setToast({ message: 'Error saving offer.', type: 'error' });
-        throw insertError;
-      }
-
-      const newOfferId = insertedOffer.id;
-      const updatedVendorOffers = [...(vendor.offers ?? []), newOfferId];
-      const { error: updateError } = await supabase.from('users').update({ offers: updatedVendorOffers }).eq('id', vendor.id);
-      if (updateError) {
-        setToast({ message: 'Error updating vendor offers.', type: 'error' });
-        throw updateError;
-      }
-
-      await createNotifications(
-        insertedOffer.id,
-        insertedOffer.title,
-        'offer',
-        'created',
-        offerToInsert.category || '',
-        offerToInsert.tags || [],
-        offerToInsert.location || ''
-      );
-
-      await getUserInteraction({
-        recentPrice: newOffer.price,
-        recentCurrency: newOffer.currency,
-        recentCategory: newOffer.category,
-        recentLocation: newOffer.location,
-        recentTags: newOffer.tags || [],
-      });
-
-      setVendor((prev) => (prev ? { ...prev, offers: updatedVendorOffers } : null));
-      setVendorOffers((prev) => [...prev, { ...offerToInsert, id: newOfferId, createdat: new Date().toISOString(), updatedat: new Date().toISOString(), old_price: null }]);
-      setToast({ message: 'Offer saved successfully.', type: 'success' });
-      setIsCreatingOffer(false);
-      setNewOffer(null);
-      setMediaPreviews({});
-      setMediaFiles([]);
-      mutateOffers();
-    } catch (error) {
-      setToast({ message: 'Unexpected error saving offer.', type: 'error' });
-    } finally {
+    const maxMedia = vendor.ispremium ? 10 : 5;
+    if (uploadedMedia.length < 3 || uploadedMedia.length > maxMedia) {
       setIsLoadingOfferSave(false);
+      setToast({ message: `Please add between 3 and ${maxMedia} media items.`, type: 'error' });
+      return;
     }
-  }, [newOffer, vendor, mediaFiles, currentUser?.country, createNotifications, getUserInteraction, mutateOffers]);
 
-  const cancelCreateOffer = useCallback(() => {
+    const offerToInsert: Omit<Offer, 'id' | 'createdat' | 'updatedat' | 'old_price'> = {
+      vendorid: vendor.id,
+      title: newOffer.title ?? 'My offer',
+      description: newOffer.description ?? '',
+      category: newOffer.category ?? null,
+      price: newOffer.price ?? 0,
+      priceunit: newOffer.priceunit ?? 'per unit',
+      currency: newOffer.currency ?? 'NGN',
+      location: newOffer.location ?? '',
+      media: uploadedMedia,
+      approvals: newOffer.approvals ?? [],
+      disapprovals: newOffer.disapprovals ?? [],
+      commentlength: newOffer.commentlength ?? 0,
+      tags: newOffer.tags ?? [],
+      is_premium: newOffer.is_premium ?? false,
+      premium_features: newOffer.premium_features ?? [],
+      premium_payment_ref: newOffer.premium_payment_ref ?? '',
+      is_service: newOffer.is_service ?? false,
+    };
+
+    const { data: insertedOffer, error: insertError } = await supabase.from('offers').insert(offerToInsert).select().single();
+    if (insertError) {
+      console.error(insertError);
+      setIsLoadingOfferSave(false);
+      setToast({ message: 'Error occurred while saving offer, try again', type: 'error' });
+      return;
+    }
+
+    const newOfferId = insertedOffer.id;
+    const updatedVendorOffers = [...(vendor.offers ?? []), newOfferId];
+    const { error: updateError } = await supabase.from('users').update({ offers: updatedVendorOffers }).eq('id', vendor.id);
+    if (updateError) {
+      console.error(updateError);
+      setIsLoadingOfferSave(false);
+      setToast({ message: 'Error occurred while saving offer, try again', type: 'error' });
+      return;
+    }
+    // Modified: Replaced createNotificationsForLoyalists with createNotifications, passing offer category, tags, and location
+    await createNotifications(
+      insertedOffer.id,
+      insertedOffer.title,
+      'offer',
+      'created',
+      offerToInsert.category || '',
+      offerToInsert.tags || [],
+      offerToInsert.location || ''
+    );
+    try {
+      await getUserInteraction({ recentPrice: newOffer.price, recentCurrency: newOffer.currency, recentCategory: newOffer.category, recentLocation: newOffer.location, recentTags: newOffer.tags || [] });
+    } catch (error) {
+      setToast({ message: 'A slight error occurred.', type: 'error' });
+      console.log('Failed to update user interactions.', error);
+    }
+    setIsLoadingOfferSave(false);
+    setToast({ message: 'Offer has been saved successfully', type: 'success' });
+    setVendor((prev) => prev ? { ...prev, offers: updatedVendorOffers } : null);
+    setVendorOffers((prev) => [...prev, { ...offerToInsert, id: newOfferId, createdat: new Date().toISOString(), old_price: null, updatedat: new Date().toISOString() }]);
+    mutateOffers();
     setIsCreatingOffer(false);
     setNewOffer(null);
     setMediaPreviews({});
     setMediaFiles([]);
-  }, []);
+  };
 
-  const deleteOffer = useCallback(async (offerId: string | null) => {
-    if (!offerId) return;
+  // Cancel creating new offer
+  const cancelCreateOffer = () => {
+    setIsCreatingOffer(false);
+    setNewOffer(null);
+    setMediaPreviews({});
+  };
+
+  const deleteOffer = async (offerId: string | null) => {
     if (!isConfirm) {
       setIsConfirm(true);
       setOfferToDelete(offerId);
       return;
     }
-    rateLimitThis(1, 5000, 'delete_offer');
     setIsLoadingConfirm(true);
 
     try {
+      // Fetch the offer to get its media
       const { data: offer, error: fetchError } = await supabase
         .from('offers')
         .select('media')
         .eq('id', offerId)
         .single();
+
       if (fetchError) {
-        setToast({ message: 'Error fetching offer details.', type: 'error' });
-        throw fetchError;
+        console.error(fetchError);
+        setIsLoadingConfirm(false);
+        setToast({ message: 'Error fetching offer details, try again', type: 'error' });
+        return;
       }
 
+      // Delete each media file from storage
       if (offer?.media && offer.media.length > 0) {
         await Promise.all(
           offer.media.map(async (media: Media) => {
@@ -919,50 +991,68 @@ Or reach us anytime at _hello@email.com_ ✨
                 }
               } catch (error) {
                 console.error('Error removing media:', error);
+                // Continue with deletion even if a media file fails to delete
               }
             }
           })
         );
       }
 
-      const { error: deleteError } = await supabase.from('offers').delete().eq('id', offerId);
+      // Delete the offer from the database
+      const { error: deleteError } = await supabase
+        .from('offers')
+        .delete()
+        .eq('id', offerId);
+
       if (deleteError) {
-        setToast({ message: 'Error deleting offer.', type: 'error' });
-        throw deleteError;
+        console.error(deleteError);
+        setIsLoadingConfirm(false);
+        setToast({ message: 'Error occurred while deleting offer, try again', type: 'error' });
+        return;
       }
 
+      // Update the vendor's offers list
       const updatedVendorOffers = (vendor?.offers ?? []).filter((id) => id !== offerId);
-      const { error: updateError } = await supabase.from('users').update({ offers: updatedVendorOffers }).eq('id', vendor?.id);
+      const { error: updateError } = await supabase
+        .from('users')
+        .update({ offers: updatedVendorOffers })
+        .eq('id', vendor?.id);
+
       if (updateError) {
-        setToast({ message: 'Error updating vendor offers.', type: 'error' });
-        throw updateError;
+        console.error(updateError);
+        setIsLoadingConfirm(false);
+        setToast({ message: 'Error occurred while updating vendor offers, try again', type: 'error' });
+        return;
       }
 
-      setVendor((prev) => (prev ? { ...prev, offers: updatedVendorOffers } : null));
+      setIsLoadingConfirm(false);
+      setToast({ message: 'Offer and associated media have been successfully removed', type: 'success' });
+      setVendor((prev) => prev ? { ...prev, offers: updatedVendorOffers } : null);
       setVendorOffers((prev) => prev.filter((o) => o.id !== offerId));
-      setToast({ message: 'Offer deleted successfully.', type: 'success' });
       setIsConfirm(false);
       setOfferToDelete(null);
       mutateOffers();
     } catch (error) {
-      setToast({ message: 'Unexpected error deleting offer.', type: 'error' });
-    } finally {
+      console.error(error);
       setIsLoadingConfirm(false);
+      setToast({ message: 'Unexpected error occurred while deleting offer', type: 'error' });
     }
-  }, [vendor, isConfirm, mutateOffers]);
+  };
 
-  const updateMedia = useCallback((index: number, field: keyof Media, value: string) => {
+  // Update media item
+  const updateMedia = (index: number, field: keyof Media, value: string) => {
     setNewOffer((prev) => {
       if (!prev || !prev.media) return prev;
       const newMedia = [...prev.media];
       newMedia[index] = { ...newMedia[index], [field]: value };
       return { ...prev, media: newMedia };
     });
-  }, []);
+  };
 
-  const removeMedia = useCallback((index: number) => {
+  // Remove media item
+  const removeMedia = (index: number) => {
     if (newOffer?.media && newOffer.media.length <= 3) {
-      setToast({ message: 'Minimum of 3 media items required.', type: 'error' });
+      setToast({ message: 'Minimum of 3 media items (images or videos) allowed.', type: 'error' });
       return;
     }
     setNewOffer((prev) => {
@@ -976,12 +1066,13 @@ Or reach us anytime at _hello@email.com_ ✨
       return newPreviews;
     });
     setMediaFiles((prev) => prev.filter((_, i) => i !== index));
-  }, [newOffer]);
+  };
 
-  const addMedia = useCallback(() => {
+  // Add new media item
+  const addMedia = () => {
     const maxMedia = vendor?.ispremium ? 10 : 5;
     if (newOffer?.media && newOffer.media.length >= maxMedia) {
-      setToast({ message: `Maximum of ${maxMedia} media items allowed.`, type: 'error' });
+      setToast({ message: `Maximum of ${maxMedia} media items (images or videos) allowed.`, type: 'error' });
       return;
     }
     setNewOffer((prev) => {
@@ -990,100 +1081,106 @@ Or reach us anytime at _hello@email.com_ ✨
       return { ...prev, media: newMedia };
     });
     setMediaFiles((prev) => [...prev, null as unknown as File]);
-  }, [newOffer, vendor?.ispremium]);
+  };
 
-  const handleFileUpload = useCallback(
-    async (index: number, file: File) => {
-      const validImageTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
-      const validVideoTypes = ['video/mp4', 'video/webm', 'video/ogg'];
+  // Handle file upload and validation
+  const handleFileUpload = async (index: number, file: File) => {
+    const validImageTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
+    const validVideoTypes = ['video/mp4', 'video/webm', 'video/ogg'];
 
-      if (!validImageTypes.includes(file.type) && !validVideoTypes.includes(file.type)) {
-        setToast({ message: 'Only JPEG, PNG, JPG, WEBP images or MP4, WEBM, OGG videos allowed.', type: 'error' });
-        return;
-      }
+    const isPremiumWithMoreMedia = vendor?.ispremium;
 
-      if (file.type.startsWith('video') && !vendor?.ispremium) {
-        setToast({ message: 'Video uploads require a premium account.', type: 'error' });
-        return;
-      }
-
-      let processedFile = file;
-      let isTrimmed = false;
-
-      if (validVideoTypes.includes(file.type)) {
-        setIsProcessingVideo({ index, value: true });
-        try {
-          const video = document.createElement('video');
-          video.src = URL.createObjectURL(file);
-          await new Promise((resolve, reject) => {
-            video.onloadedmetadata = () => resolve(null);
-            video.onerror = () => reject(new Error('Error loading video metadata'));
-          });
-          const duration = video.duration;
-          URL.revokeObjectURL(video.src);
-
-          processedFile = await processVideo(file);
-          if (duration > 15) {
-            isTrimmed = true;
-          }
-        } catch (error) {
-          setToast({ message: `Error processing video: ${error instanceof Error ? error.message : 'Unknown error'}`, type: 'error' });
-          return;
-        } finally {
-          setIsProcessingVideo({ index, value: false });
-        }
-      }
-
-      const objectUrl = URL.createObjectURL(processedFile);
-      setMediaPreviews((prev) => ({ ...prev, [index]: objectUrl }));
-      setMediaFiles((prev) => {
-        const newFiles = [...prev];
-        newFiles[index] = processedFile;
-        return newFiles;
-      });
-      updateMedia(index, 'url', objectUrl);
-      updateMedia(index, 'type', validVideoTypes.includes(file.type) ? 'video' : 'image');
-
-      if (isTrimmed) {
-        setToast({ message: 'Video trimmed to 15 seconds.', type: 'success' });
-      }
-    },
-    [vendor?.ispremium, updateMedia]
-  );
-
-  const handleBannerUpload = useCallback(
-    async (file: File) => {
-      setIsChangesMade(true);
-      const validTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
-      if (!validTypes.includes(file.type)) {
-        setToast({ message: 'Only JPEG, PNG, JPG, WEBP images allowed.', type: 'error' });
-        return;
-      }
-
-      const objectUrl = URL.createObjectURL(file);
-      setBannerUrl(objectUrl);
-      setBannerFile(file);
-      handleCustomize('banner', { type: 'image', url: objectUrl });
-    },
-    [handleCustomize]
-  );
-
-  const handleSave = useCallback(async () => {
-    rateLimitThis(1, 5000, 'save_brand_page');
-    if (!vendor) {
-      setToast({ message: 'No vendor data to save.', type: 'error' });
+    if (!validImageTypes.includes(file.type) && !validVideoTypes.includes(file.type)) {
+      setToast({ message: 'Only images (JPEG, PNG, JPG, WEBP) or videos (MP4, WEBM, OGG) are allowed.', type: 'error' });
       return;
     }
 
-    setIsLoadingSave(true);
+    if (file.type.startsWith('video') && !isPremiumWithMoreMedia) {
+      setToast({
+        message: 'Currently you can upload ONLY images. Try VIP to upload videos',
+        type: 'error',
+      });
+      return;
+    }
+
+    let processedFile = file;
+    let isTrimmed = false;
+
+    if (validVideoTypes.includes(file.type)) {
+      setIsProcessingVideo({ index, value: true });
+      try {
+        const video = document.createElement('video');
+        video.src = URL.createObjectURL(file);
+        await new Promise((resolve, reject) => {
+          video.onloadedmetadata = () => resolve(null);
+          video.onerror = () => reject(new Error('Error loading video metadata'));
+        });
+        const duration = video.duration;
+        URL.revokeObjectURL(video.src);
+
+        // Process video (convert to WebM and trim if needed)
+        processedFile = await processVideo(file);
+        if (duration > 15) {
+          isTrimmed = true;
+        }
+      } catch (error) {
+        setToast({
+          message: error instanceof Error ? `Error processing video: ${error.message}` : 'Error processing video.',
+          type: 'error',
+        });
+        setIsProcessingVideo({ index, value: false });
+        return;
+      } finally {
+        setIsProcessingVideo({ index, value: false });
+      }
+    }
+
+    const objectUrl = URL.createObjectURL(processedFile);
+    setMediaPreviews((prev) => ({ ...prev, [index]: objectUrl }));
+    setMediaFiles((prev) => {
+      const newFiles = [...prev];
+      newFiles[index] = processedFile;
+      return newFiles;
+    });
+    updateMedia(index, 'url', objectUrl);
+    updateMedia(index, 'type', validVideoTypes.includes(file.type) ? 'video' : 'image');
+
+    if (isTrimmed) {
+      setToast({ message: 'Video trimmed to 15 seconds.', type: 'success' });
+    }
+  };
+
+  // Handle banner upload and validation
+  const handleBannerUpload = async (file: File) => {
+    setIsChangesMade(true);
+    const validTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
+    if (!validTypes.includes(file.type)) {
+      alert('Only images (JPEG, PNG, JPG, WEBP) are allowed.');
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    setBannerUrl(objectUrl);
+    setBannerFile(file);
+    handleCustomize('banner', { type: 'image', url: objectUrl });
+  };
+
+  // Save user updates
+  const handleSave = async () => {
+    rateLimitThis(1, 5000, `Updating brand page`);
     try {
-      const sanitizedTitle = vendor.title?.trim();
-      if (!sanitizedTitle || sanitizedTitle.length < 3) {
-        setToast({ message: 'Title must be at least 3 characters.', type: 'error' });
+      setIsLoadingSave(true);
+      if (!vendor?.title || vendor.title.trim() === '') {
+        setToast({ message: 'Title cannot be empty.', type: 'error' });
         return;
       }
+      const sanitizedTitle = vendor.title.trim();
       if (sanitizedTitle.toLowerCase() === 'new') {
         setToast({ message: 'Title cannot be "new".', type: 'error' });
+        return;
+      }
+      if (sanitizedTitle.length < 3) {
+        setToast({ message: 'Title must be at least 3 words.', type: 'error' });
         return;
       }
       const validTitleRegex = /^[a-zA-Z0-9 ']+$/;
@@ -1097,75 +1194,70 @@ Or reach us anytime at _hello@email.com_ ✨
           .select('id')
           .eq('title', sanitizedTitle);
         if (checkError) {
-          setToast({ message: 'Error checking title uniqueness.', type: 'error' });
-          throw checkError;
+          console.error(checkError);
+          setToast({ message: 'Error checking title uniqueness, try again.', type: 'error' });
+          return;
         }
         if (existingUsers && existingUsers.length > 0 && existingUsers[0].id !== vendor.id) {
           setToast({ message: 'Title must be unique.', type: 'error' });
           return;
         }
       }
-
       const updates: Partial<User> = {
-        title: sanitizedTitle,
-        fonts: vendor.fonts,
-        colors: vendor.colors,
-        about: vendor.about,
-        hero: vendor.hero,
-        footer: vendor.footer,
-        offerdisplay: vendor.offerdisplay,
-        offerhover: vendor.offerhover,
+        title: sanitizedTitle ?? undefined, // Convert null to undefined
+        fonts: vendor?.fonts ?? undefined, // Convert null to undefined
+        colors: vendor?.colors ?? undefined, // Convert null to undefined
+        about: vendor?.about ?? undefined, // Convert null to undefined
+        hero: vendor?.hero ?? undefined, // Convert null to undefined
+        footer: vendor?.footer ?? undefined, // Convert null to undefined
+        offerdisplay: vendor?.offerdisplay ?? undefined,
+        offerhover: vendor?.offerhover ?? undefined,
       };
-
       if (bannerFile) {
         const formData = new FormData();
         formData.append('file', bannerFile);
-        const response = await fetch('/api/upload', {
-          method: 'POST',
-          body: formData,
-        });
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error || 'Failed to upload banner');
+        try {
+          const response = await fetch('/api/upload', {
+            method: 'POST',
+            body: formData,
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.error || 'Failed to upload banner');
+          }
+          updates.banner = { type: 'image' as const, url: data.url };
+        } catch (error) {
+          console.error('Banner upload error:', error);
+          setToast({ message: `Failed to upload banner: ${(error as Error).message}`, type: 'error' });
+          return;
         }
-        updates.banner = { type: 'image' as const, url: data.url };
-      } else if (vendor.banner) {
-        updates.banner = vendor.banner;
+      } else if (vendor?.banner) {
+        updates.banner = vendor.banner ?? undefined; // Convert null to undefined
       }
-
       await updateUser(updates as Partial<CurrentUser>);
-      setVendor((prev) => (prev ? { ...prev, ...updates } : null));
-      setToast({ message: 'Design saved successfully.', type: 'success' });
+      setVendor((prev) => prev ? { ...prev, ...updates } : null);
+      setToast({ message: 'Design saved successfully', type: 'success' })
       setIsEditing(false);
       setBannerFile(null);
-      setIsChangesMade(false);
       mutateVendor();
-      if (sanitizedTitle !== originalTitle) {
-        router.push(`/${encodeURIComponent(sanitizedTitle)}`);
+      if (vendor?.title !== originalTitle && vendor?.title) {
+        router.push(`/${vendor.title.replace(/ /g, '%20')}`);
       }
-    } catch (error) {
-      setToast({ message: 'Error saving brand page.', type: 'error' });
-    } finally {
+    } catch (e) {
+      console.error(e);
+      setToast({ message: 'Error occurred while saving brand page design, try again', type: 'error' })
+    }
+    finally {
       setIsLoadingSave(false);
     }
-  }, [vendor, bannerFile, originalTitle, updateUser, mutateVendor, router]);
-
-  const filteredOffers = useMemo(() => {
-    if (!searchKeyword) return vendorOffers;
-    const lowerQuery = searchKeyword.toLowerCase();
-    return vendorOffers.filter((offer: Offer) =>
-      (offer.tags ?? []).some((keyword: string) => keyword.toLowerCase().includes(lowerQuery)) ||
-      offer.title?.toLowerCase().includes(lowerQuery) ||
-      offer.description?.toLowerCase().includes(lowerQuery)
-    );
-  }, [vendorOffers, searchKeyword]);
-
-  if (!vendor && isLoading) {
-    return <ReturnableComponent />;
-  }
+  };
 
   if (!vendor) {
-    return notFound();
+    if (error) console.log(error);
+    // REMOVED: Infinite ReturnableComponent for not-found cases; now handled by notFound() earlier
+    return (
+      <ReturnableComponent /> // This now only shows for transient errors like offline, not permanent 404s
+    )
   }
 
   const brandStyles = {
@@ -1179,17 +1271,23 @@ Or reach us anytime at _hello@email.com_ ✨
       body_text: '#333333',
       hero_background: '#ffffff',
       hero_text: '#000000',
-      brandname_text: '#4F7942',
-      button_text: '#ffffff',
+      brandname_text: '4F7942',
+      button_text: '#ffffff'
     }),
     ...(vendor.fonts ?? {
       title: 'dirt',
       heading: 'bubbles',
       body: 'manrope',
-      action: 'manrope',
+      action: 'manrope'
     }),
   };
 
+  // Filter offers by search keyword
+  const filteredOffers = vendorOffers.filter((offer: Offer) =>
+    (offer.tags ?? []).some((keyword: string) => keyword.toLowerCase().includes(searchKeyword.toLowerCase()))
+  );
+
+  // Social media icon mapping
   const socialMediaIcons: { [key: string]: ReactNode } = {
     Instagram: <FaInstagram className="text-2xl" />,
     Facebook: <FaFacebook className="text-2xl" />,
@@ -1208,55 +1306,40 @@ Or reach us anytime at _hello@email.com_ ✨
         <div className="mx-auto flex items-center justify-between">
           <div className="flex items-center gap-4">
             <h1 className="text-2xl font-semibold" style={{ fontFamily: brandStyles.title, color: brandStyles.brandname_text }}>{vendor.title}</h1>
-            {vendor.title && isVendor && <ShareComponent share={`${process.env.NEXT_PUBLIC_APP_URL}/${encodeURIComponent(normalizedTitle)}`} setToast={setToast} primary={brandStyles.primary} />}
+           {vendor.title && isVendor && <ShareComponent share={`${process.env.NEXT_PUBLIC_APP_URL}/${normalizedTitle}`} setToast={setToast} primary={brandStyles.primary}/>}
           </div>
-          <div className="hidden sm:flex items-center gap-4">
-            {isVendor && (
-              <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
-                {vendor.visits} Visit{vendor.visits !== 1 ? 's' : ''}
-              </span>
-            )}
-            <div className="flex flex-col items-start">
-              {!isVendor || (vendor.loyalists?.length ?? 0) >= 100 ? (
-                <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
-                  {(vendor.loyalists?.length ?? 0)} Loyalist{(vendor.loyalists?.length ?? 0) !== 1 ? 's' : ''}
-                </span>
-              ) : (
-                <>
-                  <span className="text-xs" style={{ fontFamily: brandStyles.body, color: brandStyles.body_text }}>
-                    {Math.min(vendor.loyalists?.length ?? 0, 100)}/100 to VIP
-                  </span>
-                  <div className="w-24 h-1 rounded-full mt-1" style={{ background: `${brandStyles.accent}20` }}>
-                    <div
-                      className="h-full rounded-full transition-all duration-300"
-                      style={{
-                        width: `${Math.min(((vendor.loyalists?.length ?? 0) / 100) * 100, 100)}%`,
-                        background: brandStyles.accent,
-                      }}
-                    ></div>
-                  </div>
-                </>
-              )}
-            </div>
-            <span className="text-sm flex items-center gap-1" style={{ fontFamily: brandStyles.body }}>
-              {vendor.ispremium ? (
-                <>
-                  <IoIosPricetag className="text-[var(--accent)]" /> VIP
-                </>
-              ) : (
-                <>
-                  <GrStatusGood /> Basic
-                </>
-              )}
-            </span>
+         <div className="hidden sm:flex items-center gap-4">
+  {isVendor && <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
+    {vendor.visits} Visit{vendor.visits !== 1 ? 's' : ''}
+  </span>}
+  <div className="flex flex-col items-start">
+    {!isVendor || (vendor.loyalists ?? []).length >100 && <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
+      {(vendor.loyalists ?? []).length} Loyalist{(vendor.loyalists ?? []).length !== 1 ? 's' : ''}
+    </span>}
+    {/* ADDED: Progress bar for loyalist count */}
+     {isVendor && (vendor.loyalists ?? []).length <100 && <span className="text-xs" style={{ fontFamily: brandStyles.body, color: brandStyles.body_text }}>
+      {Math.min((vendor.loyalists ?? []).length, 100)}/100 to VIP
+    </span>}
+   {isVendor && (vendor.loyalists ?? []).length <100 && <div className="w-24 h-1 rounded-full mt-1" style={{background: `${brandStyles.accent}20`}}>
+      <div
+        className="h-full rounded-full transition-all duration-300"
+        style={{
+          width: `${Math.min(((vendor.loyalists ?? []).length / 100) * 100, 100)}%`,
+          background: brandStyles.accent,
+        }}
+      ></div>
+    </div>}
+  </div>
+  <span className="text-sm flex items-center gap-1" style={{ fontFamily: brandStyles.body }}>
+    {vendor.ispremium ? <><IoIosPricetag className='text-[var(--accent)]' /> VIP</> : <><GrStatusGood /> Basic</>}
+  </span>
             {!isVendor ? (
               <button
                 onClick={handlePatronize}
-                disabled={isLoadingPatronize}
-                className="p-2 px-4 text-sm hover:opacity-80 transition font-medium cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                style={{ color: isEditing ? brandStyles.topbar_text : brandStyles.button_text, background: vendor.loyalists?.includes(currentUserId ?? '') ? '#88888820' : brandStyles.primary, fontFamily: brandStyles.action, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
+                className="p-2 px-4 text-sm hover:opacity-80 transition font-medium cursor-pointer flex items-center justify-center gap-2"
+                style={{ color: isEditing ? brandStyles.topbar_text : brandStyles.button_text, background: (vendor.loyalists ?? []).includes(currentUserId ?? '') ? '#88888820' : brandStyles.primary, fontFamily: brandStyles.action, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
               >
-                {vendor.loyalists?.includes(currentUserId ?? '') ? 'Unfollow' : 'Follow'}
+                {(vendor.loyalists ?? []).includes(currentUserId ?? '') ? 'Unfollow' : 'Follow'}
                 {isLoadingPatronize && '..'}
               </button>
             ) : (
@@ -1271,8 +1354,7 @@ Or reach us anytime at _hello@email.com_ ✨
             {isVendor && isEditing && (
               <button
                 onClick={handleSave}
-                disabled={isLoadingSave || !isChangesMade}
-                className="p-2 px-4 text-sm hover:opacity-80 transition font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="p-2 px-4 text-sm hover:opacity-80 transition font-medium cursor-pointer"
                 style={{ color: brandStyles.button_text, background: brandStyles.primary, fontFamily: brandStyles.action, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
               >
                 {isLoadingSave ? 'Saving..' : 'Save'}
@@ -1286,50 +1368,35 @@ Or reach us anytime at _hello@email.com_ ✨
         {isMenuOpen && (
           <div className="sm:hidden mt-4 flex flex-col gap-4 p-4 bg-[#88888810] rounded-lg">
             <div className="flex gap-5 flex-wrap items-center">
-              {isVendor && (
-                <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
-                  {vendor.visits} Visit{vendor.visits !== 1 ? 's' : ''}
-                </span>
-              )}
-              <div className="flex flex-col items-start">
-                {!isVendor || (vendor.loyalists?.length ?? 0) >= 100 ? (
-                  <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
-                    {(vendor.loyalists?.length ?? 0)} Loyalist{(vendor.loyalists?.length ?? 0) !== 1 ? 's' : ''}
-                  </span>
-                ) : (
-                  <>
-                    <span className="text-xs" style={{ fontFamily: brandStyles.body, color: brandStyles.body_text }}>
-                      {Math.min(vendor.loyalists?.length ?? 0, 100)}/100 to VIP
-                    </span>
-                    <div className="w-24 h-1 rounded-full mt-1" style={{ background: `${brandStyles.accent}20` }}>
-                      <div
-                        className="h-full rounded-full transition-all duration-300"
-                        style={{
-                          width: `${Math.min(((vendor.loyalists?.length ?? 0) / 100) * 100, 100)}%`,
-                          background: brandStyles.accent,
-                        }}
-                      ></div>
-                    </div>
-                  </>
-                )}
-              </div>
-              <span className="text-sm flex items-center gap-1" style={{ fontFamily: brandStyles.body }}>
-                {vendor.ispremium ? (
-                  <>
-                    <IoIosPricetag className="text-[var(--accent)]" /> VIP
-                  </>
-                ) : (
-                  <>
-                    <GrStatusGood /> Basic
-                  </>
-                )}
-              </span>
-            </div>
+      {isVendor && <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
+        {vendor.visits} Visit{vendor.visits !== 1 ? 's' : ''}
+      </span>}
+      <div className="flex flex-col items-start">
+        {!isVendor || (vendor.loyalists ?? []).length >100 && <span className="text-sm flex items-center gap-2" style={{ fontFamily: brandStyles.body }}>
+          {(vendor.loyalists ?? []).length} Loyalist{(vendor.loyalists ?? []).length !== 1 ? 's' : ''}
+        </span>}
+        {/* ADDED: Progress bar for loyalist count */}
+           {isVendor && (vendor.loyalists ?? []).length <100 && <span className="text-xs" style={{ fontFamily: brandStyles.body, color: brandStyles.body_text }}>
+          {Math.min((vendor.loyalists ?? []).length, 100)}/100 to VIP
+        </span>}
+        {isVendor && (vendor.loyalists ?? []).length <100 && <div className="w-24 h-1 rounded-full mt-1" style={{background: `${brandStyles.accent}20`}}>
+          <div
+            className="h-full rounded-full transition-all duration-300"
+            style={{
+              width: `${Math.min(((vendor.loyalists ?? []).length / 100) * 100, 100)}%`,
+              background: brandStyles.accent,
+            }}
+          ></div>
+        </div>}
+      </div>
+      <span className="text-sm flex items-center gap-1" style={{ fontFamily: brandStyles.body }}>
+        {vendor.ispremium ? <><IoIosPricetag className='text-[var(--accent)]' /> VIP</> : <><GrStatusGood /> Basic</>}
+      </span>
+    </div>
             {isVendor && isEditing && (
               <button
                 onClick={handleSave}
-                disabled={isLoadingSave || !isChangesMade}
-                className="p-2 px-4 text-sm hover:opacity-80 transition font-medium w-full cursor-pointer flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="p-2 px-4 text-sm hover:opacity-80 transition font-medium w-full cursor-pointer flex justify-center items-center gap-2"
                 style={{ background: brandStyles.primary, color: brandStyles.button_text, fontFamily: brandStyles.action, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
               >
                 {isLoadingSave ? 'Saving..' : 'Save'}
@@ -1338,11 +1405,10 @@ Or reach us anytime at _hello@email.com_ ✨
             {!isVendor ? (
               <button
                 onClick={handlePatronize}
-                disabled={isLoadingPatronize}
-                className="p-2 px-4 text-sm hover:opacity-80 transition font-medium w-full cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                style={{ background: vendor.loyalists?.includes(currentUserId ?? '') ? '#88888820' : brandStyles.primary, color: isEditing ? brandStyles.topbar_text : brandStyles.button_text, fontFamily: brandStyles.action, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
+                className="p-2 px-4 text-sm hover:opacity-80 transition font-medium w-full cursor-pointer flex items-center justify-center gap-2"
+                style={{ background: (vendor.loyalists ?? []).includes(currentUserId ?? '') ? '#88888820' : brandStyles.primary, color: isEditing ? brandStyles.topbar_text : brandStyles.button_text, fontFamily: brandStyles.action, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
               >
-                {vendor.loyalists?.includes(currentUserId ?? '') ? 'Unfollow' : 'Follow'}
+                {(vendor.loyalists ?? []).includes(currentUserId ?? '') ? 'Unfollow' : 'Follow'}
                 {isLoadingPatronize && '..'}
               </button>
             ) : (
@@ -1374,38 +1440,14 @@ Or reach us anytime at _hello@email.com_ ✨
                 </Link>
               </div>
               <div className={`md:h-[500px] h-[300px] order-1 md:order-2 ${vendor.hero.bannerStyle === 'rounded' || vendor.hero.bannerStyle === 'normal' ? 'md:mr-25 max-md:m-5' : ''}`}>
-                <Image
-                  src={bannerUrl || vendor.banner?.url || '/dummy.webp'}
-                  alt={`${vendor.title} banner`}
-                  width={800}
-                  height={800}
-                  className="h-full"
-                  priority
-                  style={{ objectFit: vendor.hero?.bannerFit as React.CSSProperties['objectFit'], borderRadius: vendor.hero.bannerStyle.includes('rounded') ? '24px' : '0px' }}
-                />
+                <Image src={bannerUrl ? bannerUrl : vendor.banner?.url ?? '/dummy.webp'} alt={`${vendor.title} banner`} width={800} height={800} className='h-full' priority style={{ objectFit: vendor.hero?.bannerFit as React.CSSProperties["objectFit"], borderRadius: vendor.hero.bannerStyle.includes('rounded') ? '24px' : '0px' }} />
               </div>
             </div>
           ) : (
             <div className="relative sm:min-h-[80vh] h-[80vh] flex flex-col items-center justify-center">
-              <Image
-                className="w-full h-full sm:h-full sm:max-h-[80vh] object-contain"
-                src={bannerUrl || vendor.banner?.url || '/dummy.webp'}
-                alt={`${vendor.title} banner`}
-                width={800}
-                height={800}
-                priority
-                style={{ objectFit: vendor.hero?.bannerFit as React.CSSProperties['objectFit'] }}
-              />
+              <Image className='w-full h-full sm:h-full sm:max-h-[80vh] object-contain' src={bannerUrl ? bannerUrl : vendor.banner?.url ?? '/card-image.svg'} alt={`${vendor.title} banner`} width={800} height={800} priority style={{ objectFit: vendor.hero?.bannerFit as React.CSSProperties["objectFit"], }} />
               <div className="absolute inset-0 flex items-center justify-center">
-                <div
-                  className="text-center p-8 flex flex-col items-center justify-center"
-                  style={{
-                    background: `${brandStyles.hero_background}cc`,
-                    width: vendor.hero?.bannerBlendWidth === 'full' ? '100%' : 'fit-content',
-                    height: vendor.hero?.bannerBlendWidth === 'full' ? '100%' : 'fit-content',
-                    borderRadius: vendor.hero?.bannerBlendWidth === 'fit' ? `${vendor.hero.buttonStyle}px` : '0px',
-                  }}
-                >
+                <div className="text-center p-8 flex flex-col items-center justify-center" style={{ background: `${brandStyles.hero_background}cc`, width: vendor.hero?.bannerBlendWidth === 'full' ? '100%' : 'fit-content', height: vendor.hero?.bannerBlendWidth === 'full' ? '100%' : 'fit-content', borderRadius: vendor.hero?.bannerBlendWidth === 'fit' ? `${vendor.hero.buttonStyle}px` : '0px' }}>
                   <h2 className="text-4xl font-bold mb-4 max-w-2xl" style={{ fontFamily: brandStyles.heading, color: brandStyles.hero_text }}>{vendor.hero?.title}</h2>
                   <p className="text-lg mb-5 max-w-2xl" style={{ fontFamily: brandStyles.body, color: brandStyles.hero_text }}>{vendor.hero?.description}</p>
                   <Link
@@ -1421,10 +1463,9 @@ Or reach us anytime at _hello@email.com_ ✨
           )}
         </section>
 
-        <section id="about" className="py-12 max-w-4xl w-full mx-auto px-5">
-          {vendor.about ? (
-            formattedText(vendor.about, brandStyles.accent, brandStyles.heading)
-          ) : (
+        <section id='about' className="py-12 max-w-4xl w-full mx-auto px-5">
+          {vendor.about ? formattedText(vendor.about, brandStyles.accent, brandStyles.heading)
+            :
             <>
               <p className="font-semibold">Craft Your About Section</p>
               <p className="mt-2">Add a description to showcase your brand! Use these simple formatting options:</p>
@@ -1438,18 +1479,15 @@ Or reach us anytime at _hello@email.com_ ✨
                 <li>Numbered lists: Start lines with 1., 2., etc., e.g., 1. Step</li>
                 <li>Alignment: Start with -center-, -left-, or -right- on a new line</li>
                 <li>Indent: Use spaces or tabs before lines for nested content</li>
-                <li>Headers: Use # for larger text, ## for 2x larger, ... , ##### for largest, e.g., # Heading (start from extreme left)</li>
+                <li>Headers: Use # for larger text, ## for 2x larger, ... , ... , ##### for largest, e.g., # Heading (ensure to start from extreme left)</li>
               </ul>
               <p className="mt-2">Example: -center-<br /># **Welcome** to our *brand*!<br />- Item 1<br />- Item 2</p>
             </>
-          )}
+          }
         </section>
 
         {isVendor && isEditing && (
-          <div
-            className="h-[600px] max-sm:h-[400px] top-[50%] max-sm:top-[70%] border-2 border-[var(--dark)] transition-all w-full duration-300 ease-in-out left-[50%] fixed rounded-2xl overflow-y-auto max-w-[70%] z-10 flex justify-center max-sm:max-w-full bg-[var(--white)]"
-            style={{ transform: 'translate(-50%, -50%)' }}
-          >
+          <div className='h-[600px] max-sm:h-[400px] top-[50%] max-sm:top-[70%] border-2 border-[var(--dark)] transition-all w-full duration-300 ease-in-out left-[50%] fixed rounded-2xl overflow-y-auto max-w-[70%] z-10 flex justify-center max-sm:max-w-full bg-[var(--white)]' style={{ transform: 'translate(-50%, -50%)' }}>
             <CustomizeCard
               isChangesMade={isChangesMade}
               setIsChangesMade={setIsChangesMade}
@@ -1463,9 +1501,9 @@ Or reach us anytime at _hello@email.com_ ✨
               addSocialMedia={addSocialMedia}
               updateSocialMedia={updateSocialMedia}
               removeSocialMedia={removeSocialMedia}
-              addBankAccount={addBankAccount}
-              updateBankAccount={updateBankAccount}
-              removeBankAccount={removeBankAccount}
+              addBankAccount={addBankAccount} // Add this
+              updateBankAccount={updateBankAccount} // Add this
+              removeBankAccount={removeBankAccount} // Add this
               handleBannerUpload={handleBannerUpload}
               selectedThemeName={selectedThemeName}
               setSelectedThemeName={setSelectedThemeName}
@@ -1475,29 +1513,27 @@ Or reach us anytime at _hello@email.com_ ✨
           </div>
         )}
 
-        <section id="offers" className="py-12 sm:px-20 lg:px-40">
-          {!isEditing && !isCreatingOffer && (
-            <div className="flex px-5 gap-4 mb-8 w-full mx-auto flex-wrap sticky z-1 top-20">
-              <input
-                type="text"
-                id="search-bar"
-                aria-label="Search for offers by keywords"
-                placeholder="Search keywords: cheap, peppery, insurance, free, rich, furniture, etc"
-                onChange={(e) => debouncedSearch(e.target.value)}
-                className="text-xs flex-1 p-3 outline-none max-w-lg"
-                style={{ background: brandStyles.body_background, color: brandStyles.body_text, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px`, border: `1px solid ${vendor.colors?.primary}50` }}
-              />
-              {isVendor && (
-                <button
-                  onClick={handleCreateNewOffer}
-                  className="px-5 text-sm font-medium hover:opacity-80 transition cursor-pointer"
-                  style={{ background: brandStyles.primary, color: brandStyles.button_text, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
-                >
-                  Create
-                </button>
-              )}
-            </div>
-          )}
+        <section id='offers' className="py-12 sm:px-20 lg:px-40">
+          {!isEditing && !isCreatingOffer && <div className="flex px-5 gap-4 mb-8 w-full mx-auto flex-wrap sticky z-1 top-20">
+            <input
+              type="text"
+              id="search-bar"
+              aria-label="Search for offers or needs by keywords"
+              placeholder="Search keywords: cheap, peppery, insurance, free, rich, furniture, etc"
+              onChange={(e) => debouncedSearch(e.target.value)}
+              className="text-xs flex-1 p-3 outline-none max-w-lg"
+              style={{ background: brandStyles.body_background, color: brandStyles.body_text, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px`, border: `1px solid ${vendor.colors?.primary}50` }}
+            />
+            {isVendor && (
+              <button
+                onClick={handleCreateNewOffer}
+                className="px-5 text-sm font-medium hover:opacity-80 transition cursor-pointer"
+                style={{ background: brandStyles.primary, color: brandStyles.button_text, borderRadius: `${vendor.hero?.buttonStyle ?? '0'}px` }}
+              >
+                Create
+              </button>
+            )}
+          </div>}
 
           {isVendor && isCreatingOffer && newOffer && (
             <OffersEditCard
@@ -1516,29 +1552,23 @@ Or reach us anytime at _hello@email.com_ ✨
             />
           )}
 
-          {!isCreatingOffer && (
-            <OfferList
-              offers={filteredOffers}
-              isLoading={isLoading}
-              deleteOffer={deleteOffer}
-              brandStyles={brandStyles}
-              vendor={vendor}
-            />
-          )}
+          {!isCreatingOffer && <OfferList
+            offers={filteredOffers}
+            isLoading={isLoading}
+            deleteOffer={deleteOffer}
+            brandStyles={brandStyles}
+            vendor={vendor}
+          />}
         </section>
       </main>
 
       <footer className="py-12 pb-20 px-5 sm:px-20 lg:px-40" style={{ background: brandStyles.topbar_background || '#1a1a1a', color: brandStyles.topbar_text || '#ffffff' }}>
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 mb-5">
-          <div className="flex flex-col gap-5">
+          <div className='flex flex-col gap-5'>
             <div>
               <h3 className="text-xl font-bold mb-4">Contact</h3>
-              <p className="text-sm" style={{ fontFamily: brandStyles.body }}>
-                Email: <a href={`mailto:${vendor.footer?.email}`} className="hover:underline">{vendor.footer?.email}</a>
-              </p>
-              <p className="text-sm" style={{ fontFamily: brandStyles.body }}>
-                Phone: <a href={`tel:${vendor.footer?.phone}`} className="hover:underline">{vendor.footer?.phone}</a>
-              </p>
+              <p className="text-sm" style={{ fontFamily: brandStyles.body }}>Email: <a href={`mailto:${vendor.footer?.email}`} className="hover:underline">{vendor.footer?.email}</a></p>
+              <p className="text-sm" style={{ fontFamily: brandStyles.body }}>Phone: <a href={`tel:${vendor.footer?.phone}`} className="hover:underline">{vendor.footer?.phone}</a></p>
             </div>
             <div>
               <h3 className="text-xl font-bold mb-4">{vendor.title}</h3>
@@ -1565,11 +1595,9 @@ Or reach us anytime at _hello@email.com_ ✨
                     {bankImage.includes('/banks/') ? (
                       <Image src={bankImage} alt={account.bank} width={100} height={100} className="w-10 h-10 object-contain" />
                     ) : (
-                      <span className="font-semibold">{account.bank}</span>
+                      <span className='font-semibold'>{account.bank}</span>
                     )}
-                    <span>
-                      - <i style={{ color: brandStyles.topbar_text }}>{account.name}</i> ({account.number})
-                    </span>
+                    <span>- <i style={{ color: brandStyles.topbar_text }}>{account.name}</i> ({account.number})</span>
                   </div>
                 );
               })}
@@ -1579,7 +1607,7 @@ Or reach us anytime at _hello@email.com_ ✨
             </div>
           </div>
         </div>
-        {isVendor && currentUser?.title && (
+        {isVendor && currentUser?.title &&
           <PremiumUserBtn
             user={vendor}
             brandStyles={{
@@ -1589,17 +1617,17 @@ Or reach us anytime at _hello@email.com_ ✨
               buttonStyle: vendor.hero?.buttonStyle,
             }}
           />
-        )}
+        }
       </footer>
       <Confirm
         isOpen={isConfirm}
-        message="Are you sure you want to delete this offer?"
+        message="Are you sure you want to delete this message?"
         onCancel={() => {
           setIsConfirm(false);
           setOfferToDelete(null);
         }}
         loading={isLoadingConfirm}
-        onContinue={() => deleteOffer(offerToDelete)}
+        onContinue={() => deleteOffer(offerToDelete!)}
       />
       {isVendor && <NotificationIcon userId={currentUser?.id ?? null} />}
     </div>
