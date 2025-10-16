@@ -36,6 +36,7 @@ interface LoyalistInfo {
   vendor_id: string;
   loyalist_id: string;
   loyalist_title?: string;
+  loyalist_email?: string;
   loyalist_banner?: { type: string; url: string };
   updated_at: string;
 }
@@ -188,8 +189,7 @@ export default function AnalyticsCard({ vendor, brandStyles, onClose }: Analytic
                           ? `${visit.city}, ${visit.region}, ${visit.country}`
                           : "Unknown"}
                       </td>
-                      <td className="p-2">{visit.visitor_email || "N/A"}</td>
-                      <td className="p-2">{visit.visitor_title || "N/A"}</td>
+                      <td className="p-2">{visit.visitor_title || visit.visitor_email}</td>
                       <td className="p-2">
                         {new Date(visit.visit_timestamp).toLocaleString()}
                       </td>
@@ -207,36 +207,31 @@ export default function AnalyticsCard({ vendor, brandStyles, onClose }: Analytic
               Loyalists
             </h3>
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr style={{ borderBottom: `1px solid ${brandStyles.accent}` }}>
-                    <th className="p-2 text-left">Title</th>
-                    <th className="p-2 text-left">Banner</th>
-                    <th className="p-2 text-left">Last Updated</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {loyalistsInfo.map((loyalist) => (
-                    <tr key={loyalist.id} style={{ borderBottom: `1px solid ${brandStyles.accent}20` }}>
-                      <td className="p-2">{loyalist.loyalist_title || "N/A"}</td>
-                      <td className="p-2">
+              <div className="w-full text-sm">
+                {loyalistsInfo.map((loyalist) => (
+                    <div key={loyalist.id} style={{ border: `1px solid ${brandStyles.topbar_text}` }} className="flex items-center rounded-lg w-fit p-2 py-0">
+                       <div className="p-2">
                         {loyalist.loyalist_banner?.url ? (
                           <Image
                             src={loyalist.loyalist_banner.url}
+                            width={30}
+                            height={30}
                             alt="Loyalist Banner"
-                            className="w-16 h-16 object-cover rounded"
+                            className="object-cover rounded-full h-[30px] w-[30px]"
                           />
                         ) : (
-                          "N/A"
+                          <div className="h-[30px] w-[30px] rounded-full" style={{background: brandStyles.primary}}></div>
                         )}
-                      </td>
-                      <td className="p-2">
+                      </div>
+                      <div>
+                      <h1>{loyalist.loyalist_title || loyalist.loyalist_email}</h1>
+                      <p className="text-[10px]">
                         {new Date(loyalist.updated_at).toLocaleString()}
-                      </td>
-                    </tr>
+                      </p>
+                      </div>
+                    </div>
                   ))}
-                </tbody>
-              </table>
+              </div>
             </div>
           </div>
         </div>

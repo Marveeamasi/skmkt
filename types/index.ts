@@ -127,6 +127,7 @@ export interface LoyalistInfo {
   vendor_id: string;
   loyalist_id: string;
   loyalist_title?: string;
+  loyalist_email?: string;
   loyalist_banner?: Media;
   updated_at: string;
 }

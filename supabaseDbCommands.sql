@@ -183,27 +183,10 @@ CREATE TABLE loyalists_info (
   vendor_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   loyalist_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   loyalist_title TEXT,
+  loyalist_email TEXT,
   loyalist_banner JSONB,
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
--- Enable Row Level Security (RLS) for visits_analytics
-ALTER TABLE visits_analytics ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Allow vendor to view their own analytics" ON visits_analytics
-  FOR SELECT
-  USING (vendor_id = auth.uid());
-CREATE POLICY "Allow vendor to insert analytics" ON visits_analytics
-  FOR INSERT
-  WITH CHECK (vendor_id = auth.uid());
-
--- Enable Row Level Security (RLS) for loyalists_info
-ALTER TABLE loyalists_info ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Allow vendor to view their own loyalists" ON loyalists_info
-  FOR SELECT
-  USING (vendor_id = auth.uid());
-CREATE POLICY "Allow vendor to manage loyalists" ON loyalists_info
-  FOR ALL
-  WITH CHECK (vendor_id = auth.uid());
 
 --all functions
 add_chat_to_need: BEGIN
