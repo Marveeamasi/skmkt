@@ -1149,7 +1149,7 @@ export default function OfferPage() {
           <div className="flex items-center text-[var(--dark)] gap-1 text-sm">
             <IoPricetagOutline className="text-xl" />{vendorTitle ? (
               <Link
-                href={`/:${vendorTitle}`}
+                href={`/${vendorTitle}`}
                 className="hover:underline"
                 aria-label="See brand"
               >

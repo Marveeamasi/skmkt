@@ -161,6 +161,50 @@ CREATE TABLE public.users (
   CONSTRAINT users_pkey PRIMARY KEY (id)
 );
 
+-- Table to store visit analytics
+CREATE TABLE visits_analytics (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  vendor_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  visitor_ip TEXT NOT NULL,
+  country TEXT,
+  city TEXT,
+  region TEXT,
+  latitude FLOAT,
+  longitude FLOAT,
+  visitor_email TEXT,
+  visitor_title TEXT,
+  visit_timestamp TIMESTAMPTZ DEFAULT NOW(),
+  is_unique BOOLEAN DEFAULT TRUE
+);
+
+-- Table to store loyalists information
+CREATE TABLE loyalists_info (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  vendor_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  loyalist_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  loyalist_title TEXT,
+  loyalist_banner JSONB,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Enable Row Level Security (RLS) for visits_analytics
+ALTER TABLE visits_analytics ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow vendor to view their own analytics" ON visits_analytics
+  FOR SELECT
+  USING (vendor_id = auth.uid());
+CREATE POLICY "Allow vendor to insert analytics" ON visits_analytics
+  FOR INSERT
+  WITH CHECK (vendor_id = auth.uid());
+
+-- Enable Row Level Security (RLS) for loyalists_info
+ALTER TABLE loyalists_info ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow vendor to view their own loyalists" ON loyalists_info
+  FOR SELECT
+  USING (vendor_id = auth.uid());
+CREATE POLICY "Allow vendor to manage loyalists" ON loyalists_info
+  FOR ALL
+  WITH CHECK (vendor_id = auth.uid());
+
 --all functions
 add_chat_to_need: BEGIN
   UPDATE public.needs

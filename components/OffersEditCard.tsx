@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { FaPlus } from 'react-icons/fa';
 import { IoIosRemoveCircleOutline } from 'react-icons/io';
 import Dropdown from './DropDown';
-import { getSuggestions } from '@/utils/getSuggestions';
+import { getSuggestions, findClosestCategory, loadSuggestions } from '@/utils/getSuggestions';
 import { useDebounce } from '@/utils/useDebounce';
 import { logError } from '@/utils/logError';
 
@@ -54,7 +54,7 @@ export default function OffersEditCard({
     let isMounted = true;
 
     const updateOffer = async () => {
-      if (typeof window === 'undefined' || !isMounted) return; // --- ADDED: Skip during SSR or unmounted ---
+      if (typeof window === 'undefined' || !isMounted) return;
       if (category !== null) {
         setNewOffer((prev) => ({ ...prev, category }));
         try {
@@ -75,7 +75,7 @@ export default function OffersEditCard({
             setPreviousSuggestion(suggestion);
           }
         } catch (error) {
-          logError(error, { context: 'Failed to load category suggestions:' });
+          logError(error, { context: 'Failed to load category suggestions' });
         }
       }
       if (currency !== null && isMounted) {
@@ -89,6 +89,7 @@ export default function OffersEditCard({
     };
   }, [category, currency, setNewOffer, newOffer?.title, newOffer?.description, previousSuggestion]);
 
+  // MODIFIED: Updated fetchTags to use fuzzy matching
   useEffect(() => {
     const fetchTags = async () => {
       if (!category) {
@@ -96,14 +97,35 @@ export default function OffersEditCard({
         return;
       }
 
-      const suggestionsData = await (await fetch(`/offer_suggestions.json`)).json();
-      if (suggestionsData && suggestionsData[category]?.tags) {
-        setAvailableTags(Object.keys(suggestionsData[category].tags));
+      try {
+        const suggestionsData = await loadSuggestions('offer');
+        if (!suggestionsData) {
+          logError('Failed to load offer_suggestions.json', { context: 'fetchTags' });
+          setAvailableTags([]);
+          return;
+        }
+
+        // Use findClosestCategory to match the input category
+        const availableCategories = Object.keys(suggestionsData);
+        const matchedCategory = findClosestCategory(category, availableCategories);
+        if (matchedCategory && suggestionsData[matchedCategory]?.tags) {
+          setAvailableTags(Object.keys(suggestionsData[matchedCategory].tags));
+          // Update the category state to the matched category
+          if (matchedCategory !== category) {
+            setCategory(matchedCategory as Category);
+            setNewOffer((prev) => ({ ...prev, category: matchedCategory }));
+          }
+        } else {
+          setAvailableTags([]);
+        }
+      } catch (error) {
+        logError(error, { context: 'Failed to fetch tags' });
+        setAvailableTags([]);
       }
     };
 
     fetchTags();
-  }, [category]);
+  }, [category, setNewOffer]);
 
   const handleTagsChange = useDebounce(
     useCallback(
@@ -151,30 +173,27 @@ export default function OffersEditCard({
     300
   );
 
-    // MODIFIED: Update category handling to include is_service
-    const handleCategorySelect = (category: string, is_service?: boolean) => {
-      setCategory(category as Category);
-      setNewOffer((prev) => ({ ...prev, category, is_service: is_service ?? null }));
-      setShowTypePopup(false); // ADDED: Hide popup when selecting from dropdown
-    };
+  const handleCategorySelect = (category: string, is_service?: boolean) => {
+    setCategory(category as Category);
+    setNewOffer((prev) => ({ ...prev, category, is_service: is_service ?? null }));
+    setShowTypePopup(false);
+  };
 
-      const debouncedGetSuggestions = useDebounce(async (value: string) => {
-        setCategory(value as Category);
-      }, 1000);
-  
-    // ADDED: Handle custom category input
-    const handleCategoryInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      const value = e.target.value;
-      debouncedGetSuggestions(value);
-      setNewOffer((prev) => ({ ...prev, category: value, is_service: null }));
-      setShowTypePopup(!!value); // Show popup when typing
-    };
-  
-    // ADDED: Handle service/product selection
-    const handleTypeSelect = (is_service: boolean) => {
-      setNewOffer((prev) => ({ ...prev, is_service }));
-      setShowTypePopup(false);
-    };
+  const debouncedGetSuggestions = useDebounce(async (value: string) => {
+    setCategory(value as Category);
+  }, 1000);
+
+  const handleCategoryInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    debouncedGetSuggestions(value);
+    setNewOffer((prev) => ({ ...prev, category: value, is_service: null }));
+    setShowTypePopup(!!value);
+  };
+
+  const handleTypeSelect = (is_service: boolean) => {
+    setNewOffer((prev) => ({ ...prev, is_service }));
+    setShowTypePopup(false);
+  };
 
   return (
     <div className="bg-[var(--white)] text-[var(--black)] p-8 rounded-xl border border-[#88888830] max-w-4xl mx-auto mb-8">
@@ -192,38 +211,38 @@ export default function OffersEditCard({
         <div className='flex gap-2 items-center relative'>
           <Dropdown
             label="Category"
-            onSelect={handleCategorySelect} // MODIFIED: Use new handler
-                  isSearchable
-                  placeholder="Search or select category..."
+            onSelect={handleCategorySelect}
+            isSearchable
+            placeholder="Search or select category..."
           />
           <input
             type="text"
             value={newOffer?.category ?? ''}
             className="flex-[1] h-full outline-none"
-            onChange={handleCategoryInputChange} // ADDED: Handle custom input
-                  onFocus={() => setShowTypePopup(!!newOffer?.category)} // ADDED: Show popup if category exists
-                  placeholder="Enter or select a category"
+            onChange={handleCategoryInputChange}
+            onFocus={() => setShowTypePopup(!!newOffer?.category)}
+            placeholder="Enter or select a category"
             ref={inputRef}
           />
           {showTypePopup && (
-                  <div className="absolute z-20 bottom-full bg-[var(--white)] border border-[var(--light)] text-[var(--dark)] rounded-xl shadow-xl p-2">
-                    <p className="text-xs mb-2 text-[var(--black)]">This is a?</p>
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => handleTypeSelect(true)}
-                        className={`text-xs underline ${newOffer?.is_service === true ? 'text-[var(--accent)] font-bold' : ''}`}
-                      >
-                        Service
-                      </button>
-                      <button
-                        onClick={() => handleTypeSelect(false)}
-                        className={`text-xs underline ${newOffer?.is_service === false ? 'text-[var(--accent)] font-bold' : ''}`}
-                      >
-                        Product
-                      </button>
-                    </div>
-                  </div>
-                )}
+            <div className="absolute z-20 bottom-full bg-[var(--white)] border border-[var(--light)] text-[var(--dark)] rounded-xl shadow-xl p-2">
+              <p className="text-xs mb-2 text-[var(--black)]">This is a?</p>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => handleTypeSelect(true)}
+                  className={`text-xs underline ${newOffer?.is_service === true ? 'text-[var(--accent)] font-bold' : ''}`}
+                >
+                  Service
+                </button>
+                <button
+                  onClick={() => handleTypeSelect(false)}
+                  className={`text-xs underline ${newOffer?.is_service === false ? 'text-[var(--accent)] font-bold' : ''}`}
+                >
+                  Product
+                </button>
+              </div>
+            </div>
+          )}
         </div>
         <div className="md:col-span-2">
           <label className="block text-sm font-medium mb-2">Description</label>
@@ -353,7 +372,7 @@ export default function OffersEditCard({
                   <input
                     type="file"
                     id={`upload-new-${index}`}
-                    accept="image/jpeg,image/png,image/jpg, image/webp,video/mp4,video/webm,video/ogg"
+                    accept="image/jpeg,image/png,image/jpg,image/webp,video/mp4,video/webm,video/ogg"
                     onChange={(e) => {
                       const file = e.target.files?.[0];
                       if (file) handleFileUpload(index, file);

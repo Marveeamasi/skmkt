@@ -107,6 +107,30 @@ export interface User {
   payment_ref: string | null;
 }
 
+export interface VisitAnalytics {
+  id: string;
+  vendor_id: string;
+  visitor_ip: string;
+  country?: string;
+  city?: string;
+  region?: string;
+  latitude?: number;
+  longitude?: number;
+  visitor_email?: string;
+  visitor_title?: string;
+  visit_timestamp: string;
+  is_unique: boolean;
+}
+
+export interface LoyalistInfo {
+  id: string;
+  vendor_id: string;
+  loyalist_id: string;
+  loyalist_title?: string;
+  loyalist_banner?: Media;
+  updated_at: string;
+}
+
 export interface Offer {
   id: string;
   vendorid: string;

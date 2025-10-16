@@ -1,4 +1,5 @@
 import Fuse from 'fuse.js';
+import { logError } from './logError';
 
 interface Suggestion {
   title: string;
@@ -14,7 +15,7 @@ interface SuggestionsData {
 
 const suggestionsCache = new Map<'offer' | 'need', SuggestionsData>();
 
-const loadSuggestions = async (context: 'offer' | 'need'): Promise<SuggestionsData | null> => {
+export const loadSuggestions = async (context: 'offer' | 'need'): Promise<SuggestionsData | null> => {
   if (suggestionsCache.has(context)) {
     return suggestionsCache.get(context)!;
   }
@@ -29,6 +30,7 @@ const loadSuggestions = async (context: 'offer' | 'need'): Promise<SuggestionsDa
     suggestionsCache.set(context, data as SuggestionsData);
     return suggestionsCache.get(context)!;
   } catch (error) {
+    logError(error, {context: 'error from setting suggestion'})
     return null; 
   }
 };
@@ -56,7 +58,7 @@ const findClosestTag = (inputTag: string, availableTags: string[]): string | nul
   return null;
 };
 
-const findClosestCategory = (inputCategory: string, availableCategories: string[]): string | null => {
+export const findClosestCategory = (inputCategory: string, availableCategories: string[]): string | null => {
   if (!inputCategory || availableCategories.length === 0) return null;
 
   const fuse = new Fuse(availableCategories, {

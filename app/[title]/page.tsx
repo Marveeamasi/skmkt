@@ -1,4 +1,6 @@
 "use client";
+import axios from "axios";
+import AnalyticsCard from "@/components/AnalyticsCard";
 import { useState, useEffect, ReactNode, useRef } from "react";
 import { notFound, useParams, useRouter } from "next/navigation";
 import {
@@ -128,6 +130,7 @@ export default function BrandPage() {
   const [isLoadingSave, setIsLoadingSave] = useState<boolean>(false);
   const [isLoadingConfirm, setIsLoadingConfirm] = useState<boolean>(false);
   const [isLoadingOfferSave, setIsLoadingOfferSave] = useState<boolean>(false);
+  const [isAnalyticsOpen, setIsAnalyticsOpen] = useState<boolean>(false);
   const [defaultTheme, setDefaultTheme] = useState({
     name: "Default",
     colors: themes[0].colors, // Fallback to static Default theme colors
@@ -231,80 +234,122 @@ export default function BrandPage() {
     }
   );
 
-  // UPDATED: Improved visit counting logic to ensure it only runs after vendor and user are fully loaded, preventing issues on bad network
-  useEffect(() => {
-    // Only proceed if vendor exists, visit hasn't been counted, and user is loaded
-    if (!vendor || visitCounted.current || isLoading || !userLoaded) return;
+useEffect(() => {
+  if (!vendor || visitCounted.current || isLoading || !userLoaded || !isOnline) return;
 
-    // Check if current user is not the vendor (or user is not logged in)
-    if (currentUserId !== vendor.id) {
-      visitCounted.current = true; // Mark visit as counted
+  if (currentUserId !== vendor.id) {
+    visitCounted.current = true;
 
-      // Define async function to update visits
-      const updateVisits = async () => {
-        try {
-          // Fetch current visits to ensure accurate increment
-          const { data: currentVendor, error: fetchError } = await supabase
-            .from("users")
-            .select("visits")
-            .eq("id", vendor.id)
-            .single();
+    const updateVisits = async () => {
+      try {
+        // Get visitor IP and location using IP Geolocation API
+        const response = await axios.get("https://api.ipgeolocation.io/ipgeo", {
+          params: {
+            apiKey: process.env.NEXT_PUBLIC_IPGEOLOCATION_API_KEY, // Add your API key to .env
+          },
+        });
+        const geoData = response.data;
 
-          if (fetchError) {
-            console.error("Error fetching visits:", fetchError);
-            setToast({
-              message: "Error occurred, check your internet connection.",
-              type: "error",
-            });
-            return;
-          }
-          const newVisits = (currentVendor.visits || 0) + 1;
-          // Update visits in Supabase
-          const { error: updateError } = await supabase
-            .from("users")
-            .update({ visits: newVisits })
-            .eq("id", vendor.id);
+        // Fetch current visits for total count
+        const { data: currentVendor, error: fetchError } = await supabase
+          .from("users")
+          .select("visits")
+          .eq("id", vendor.id)
+          .single();
 
-          if (updateError) {
-            console.error("Error updating visits:", updateError);
-            setToast({
-              message: "Error occurred, check your internet connection.",
-              type: "error",
-            });
-            return;
-          }
-
-          // Update local vendor state to reflect new visits count
-          setVendor((prev) => (prev ? { ...prev, visits: newVisits } : null));
-          mutateVendor(); // Trigger re-fetch to ensure consistency
-        } catch (error) {
-          console.error("Unexpected error tracking visit:", error);
+        if (fetchError) {
+          console.error("Error fetching visits:", fetchError);
           setToast({
-            message: "Unexpected error tracking visit.",
+            message: "Error occurred, check your internet connection.",
             type: "error",
           });
+          return;
         }
-      };
 
-      // Execute update if online
-      if (isOnline) {
-        updateVisits();
-      } else {
-        setToast({
-          message: "Offline: Visit will be tracked when online.",
-          type: "info",
-        });
+        // Check if this IP has visited before
+        const { data: existingVisits, error: visitsError } = await supabase
+          .from("visits_analytics")
+          .select("id")
+          .eq("vendor_id", vendor.id)
+          .eq("visitor_ip", geoData.ip);
+
+        if (visitsError) {
+          console.error("Error checking existing visits:", visitsError);
+          setToast({ message: "Error tracking visit.", type: "error" });
+          return;
+        }
+
+        const isUnique = !existingVisits || existingVisits.length === 0;
+        const newVisits = (currentVendor.visits || 0) + 1;
+
+        // Insert visit into visits_analytics
+        const visitData = {
+          vendor_id: vendor.id,
+          visitor_ip: geoData.ip,
+          country: geoData.country_name,
+          city: geoData.city,
+          region: geoData.state_prov,
+          latitude: parseFloat(geoData.latitude) || null,
+          longitude: parseFloat(geoData.longitude) || null,
+          visitor_email: currentUser?.email || null,
+          visitor_title: currentUser?.title || null,
+          is_unique: isUnique,
+        };
+
+        const { error: insertError } = await supabase
+          .from("visits_analytics")
+          .insert(visitData);
+
+        if (insertError) {
+          console.error("Error inserting visit analytics:", insertError);
+          setToast({ message: "Error tracking visit.", type: "error" });
+          return;
+        }
+
+        // Update visits count in users table
+        const { error: updateError } = await supabase
+          .from("users")
+          .update({ visits: newVisits })
+          .eq("id", vendor.id);
+
+        if (updateError) {
+          console.error("Error updating visits:", updateError);
+          setToast({
+            message: "Error occurred, check your internet connection.",
+            type: "error",
+          });
+          return;
+        }
+
+        // Update local vendor state
+        setVendor((prev) => (prev ? { ...prev, visits: newVisits } : null));
+        mutateVendor();
+
+        // Update loyalists_info if the visitor is a loyalist
+        if (currentUserId && vendor.loyalists?.includes(currentUserId)) {
+          const { error: loyalistError } = await supabase
+            .from("loyalists_info")
+            .upsert({
+              vendor_id: vendor.id,
+              loyalist_id: currentUserId,
+              loyalist_title: currentUser?.title || null,
+              loyalist_banner: currentUser?.banner || null,
+              updated_at: new Date().toISOString(),
+            });
+
+          if (loyalistError) {
+            console.error("Error updating loyalist info:", loyalistError);
+          }
+        }
+      } catch (error) {
+        console.error("Unexpected error tracking visit:", error);
+        setToast({ message: "Unexpected error tracking visit.", type: "error" });
       }
-    }
-  }, [
-    vendor,
-    currentUserId,
-    isOnline,
-    isLoading,
-    userLoaded,
-    mutateVendor,
-    setToast,
-  ]);
+    };
+
+    updateVisits();
+  }
+}, [vendor, currentUserId, isOnline, isLoading, userLoaded, mutateVendor, setToast, currentUser]);
 
   // ADDED: New useEffect to detect when currentUser has fully loaded (settled state, whether null or object) to improve UX and prevent premature redirects on slow networks
   useEffect(() => {
@@ -658,63 +703,82 @@ Or reach us anytime at _hello@email.com_ ✨
     setIsLoading(false);
   }, [vendorQueryError, isOnline, vendor?.id, currentUserId, userLoaded]);
 
-  // Handle patronize/unpatronize action
-  const handlePatronize = async (): Promise<void> => {
-    if (!vendor) return;
-    if (!currentUserId) {
-      router.push(`/login?${encodeURIComponent(normalizedTitle)}`);
-      return;
-    }
-    const isPatron = vendor.loyalists?.includes(currentUserId) ?? false;
-    const updatedLoyalists = isPatron
-      ? vendor.loyalists?.filter(
-          (id: string): boolean => id !== currentUserId
-        ) ?? []
-      : [...(vendor.loyalists ?? []), currentUserId];
-    const prevLoyalists = vendor.loyalists;
+ const handlePatronize = async (): Promise<void> => {
+  if (!vendor) return;
+  if (!currentUserId) {
+    router.push(`/login?${encodeURIComponent(normalizedTitle)}`);
+    return;
+  }
+  const isPatron = vendor.loyalists?.includes(currentUserId) ?? false;
+  const updatedLoyalists = isPatron
+    ? vendor.loyalists?.filter((id: string): boolean => id !== currentUserId) ?? []
+    : [...(vendor.loyalists ?? []), currentUserId];
+  const prevLoyalists = vendor.loyalists;
+  setVendor((prev: User | null) =>
+    prev ? { ...prev, loyalists: updatedLoyalists } : null
+  );
+  setIsLoadingPatronize(true);
+
+  const updates: Partial<User> = { loyalists: updatedLoyalists };
+  if (!isPatron && updatedLoyalists.length >= 100) {
+    updates.ispremium = true;
+    updates.subbed = false;
+  }
+
+  const { error } = await supabase
+    .from("users")
+    .update(updates)
+    .eq("id", vendor.id);
+  if (error) {
+    setIsLoadingPatronize(false);
     setVendor((prev: User | null) =>
-      prev ? { ...prev, loyalists: updatedLoyalists } : null
+      prev ? { ...prev, loyalists: prevLoyalists } : null
     );
-    setIsLoadingPatronize(true);
-
-    // ADDED: Check if loyalists count reaches 100 and update ispremium and subbed
-    const updates: Partial<User> = { loyalists: updatedLoyalists };
-    if (!isPatron && updatedLoyalists.length >= 100) {
-      updates.ispremium = true;
-      updates.subbed = false; // Ensure subbed is false to indicate non-subscription premium
-    }
-
-    const { error } = await supabase
-      .from("users")
-      .update(updates)
-      .eq("id", vendor.id);
-    if (error) {
-      setIsLoadingPatronize(false);
-      setVendor((prev: User | null) =>
-        prev ? { ...prev, loyalists: prevLoyalists } : null
-      );
-      setToast({
-        message: "Following failed, please try again",
-        type: "error",
-      });
-      console.error(error);
-    } else {
-      setIsLoadingPatronize(false);
-      setToast({
-        message: `You are ${
-          isPatron ? "no longer" : "now"
-        } a loyalist of ${normalizedTitle}`,
-        type: "success",
-      });
-      // ADDED: Update vendor state with premium status if applicable
-      if (!isPatron && updatedLoyalists.length >= 100) {
-        setVendor((prev: User | null) =>
-          prev ? { ...prev, ispremium: true, subbed: false } : null
-        );
+    setToast({
+      message: "Following failed, please try again",
+      type: "error",
+    });
+    console.error(error);
+  } else {
+    // Update loyalists_info table
+    if (!isPatron) {
+      const { error: loyalistError } = await supabase
+        .from("loyalists_info")
+        .upsert({
+          vendor_id: vendor.id,
+          loyalist_id: currentUserId,
+          loyalist_title: currentUser?.title || null,
+          loyalist_banner: currentUser?.banner || null,
+          updated_at: new Date().toISOString(),
+        });
+      if (loyalistError) {
+        console.error("Error updating loyalist info:", loyalistError);
       }
-      mutateVendor();
+    } else {
+      const { error: deleteError } = await supabase
+        .from("loyalists_info")
+        .delete()
+        .eq("vendor_id", vendor.id)
+        .eq("loyalist_id", currentUserId);
+      if (deleteError) {
+        console.error("Error removing loyalist info:", deleteError);
+      }
     }
-  };
+
+    setIsLoadingPatronize(false);
+    setToast({
+      message: `You are ${isPatron ? "no longer" : "now"} a loyalist of ${normalizedTitle}`,
+      type: "success",
+    });
+    if (!isPatron && updatedLoyalists.length >= 100) {
+      setVendor((prev: User | null) =>
+        prev ? { ...prev, ispremium: true, subbed: false } : null
+      );
+    }
+    mutateVendor();
+  }
+};
+
   // Handle customization
   const handleCustomize = (
     field: string,
@@ -975,61 +1039,76 @@ Or reach us anytime at _hello@email.com_ ✨
       const loyalists = userData?.loyalists || [];
       let targetUsers: string[] = [...loyalists];
 
- // FIXED: Query users table with interactions column (JSONB column, not a separate table)
-if (userData?.ispremium) {
-  // Match users where interactions->recentCategory equals offerCategory
-  const { data: matchedUsersByCategory, error: categoryError } = await supabase
-    .from('users')
-    .select('id')
-    .eq('interactions->recentCategory', offerCategory)
-    .neq('id', vendor?.id); // Exclude current vendor
+      // FIXED: Query users table with interactions column (JSONB column, not a separate table)
+      if (userData?.ispremium) {
+        // Match users where interactions->recentCategory equals offerCategory
+        const { data: matchedUsersByCategory, error: categoryError } =
+          await supabase
+            .from("users")
+            .select("id")
+            .eq("interactions->recentCategory", offerCategory)
+            .neq("id", vendor?.id); // Exclude current vendor
 
-  if (categoryError) {
-    console.error('Error fetching users by category:', categoryError);
-  }
+        if (categoryError) {
+          console.error("Error fetching users by category:", categoryError);
+        }
 
-  // Match users where interactions->recentTags overlaps with offerTags
-  const { data: matchedUsersByTags, error: tagsError } = await supabase
-    .from('users')
-    .select('id, interactions')
-    .neq('id', vendor?.id);
+        // Match users where interactions->recentTags overlaps with offerTags
+        const { data: matchedUsersByTags, error: tagsError } = await supabase
+          .from("users")
+          .select("id, interactions")
+          .neq("id", vendor?.id);
 
-  if (tagsError) {
-    console.error('Error fetching users by tags:', tagsError);
-  }
+        if (tagsError) {
+          console.error("Error fetching users by tags:", tagsError);
+        }
 
-  // Filter users with overlapping tags in memory
-  const usersWithMatchingTags = matchedUsersByTags?.filter((user) => {
-    const recentTags = user.interactions?.recentTags || [];
-    return offerTags.some(tag => recentTags.includes(tag));
-  }).map((user) => user.id) || [];
+        // Filter users with overlapping tags in memory
+        const usersWithMatchingTags =
+          matchedUsersByTags
+            ?.filter((user) => {
+              const recentTags = user.interactions?.recentTags || [];
+              return offerTags.some((tag) => recentTags.includes(tag));
+            })
+            .map((user) => user.id) || [];
 
-  // Fetch needs - filter by tags and location in memory
-  const { data: matchedNeeds, error: needsError } = await supabase
-    .from('needs')
-    .select('customerid, tags, location')
-    .eq('category', offerCategory)
-    .neq('customerid', vendor?.id);
+        // Fetch needs - filter by tags and location in memory
+        const { data: matchedNeeds, error: needsError } = await supabase
+          .from("needs")
+          .select("customerid, tags, location")
+          .eq("category", offerCategory)
+          .neq("customerid", vendor?.id);
 
-  if (needsError) {
-    console.error('Error fetching needs:', needsError);
-  }
+        if (needsError) {
+          console.error("Error fetching needs:", needsError);
+        }
 
-  const matchedNeedCustomerIds = matchedNeeds?.filter((need) => {
-    const tagsMatch = need.tags?.some((tag: string) => offerTags.includes(tag)) || false;
-    const locationMatch = need.location?.toLowerCase().includes(offerLocation.toLowerCase()) || false;
-    return tagsMatch && locationMatch;
-  }).map((need) => need.customerid) || [];
+        const matchedNeedCustomerIds =
+          matchedNeeds
+            ?.filter((need) => {
+              const tagsMatch =
+                need.tags?.some((tag: string) => offerTags.includes(tag)) ||
+                false;
+              const locationMatch =
+                need.location
+                  ?.toLowerCase()
+                  .includes(offerLocation.toLowerCase()) || false;
+              return tagsMatch && locationMatch;
+            })
+            .map((need) => need.customerid) || [];
 
-  // Combine unique user IDs
-  const matchedUsersByCategory_ids = matchedUsersByCategory?.map((u) => u.id) || [];
-  targetUsers = [...new Set([
-    ...targetUsers,
-    ...matchedUsersByCategory_ids,
-    ...usersWithMatchingTags,
-    ...matchedNeedCustomerIds
-  ])].filter((id) => id !== vendor?.id);
-}
+        // Combine unique user IDs
+        const matchedUsersByCategory_ids =
+          matchedUsersByCategory?.map((u) => u.id) || [];
+        targetUsers = [
+          ...new Set([
+            ...targetUsers,
+            ...matchedUsersByCategory_ids,
+            ...usersWithMatchingTags,
+            ...matchedNeedCustomerIds,
+          ]),
+        ].filter((id) => id !== vendor?.id);
+      }
 
       // FIXED: Query users table with interactions column (JSONB column, not a separate table)
       if (userData?.ispremium) {
@@ -1226,12 +1305,25 @@ if (userData?.ispremium) {
       return;
     }
 
-      const categoryUpdated = await checkAndUpdateCategory(newOffer.category?? '', newOffer?.is_service ?? false);
-        if (!categoryUpdated) {
-          logError('category not updated', { context: 'savenewoffer in brand page' });
-        }
-
     setIsLoadingOfferSave(true);
+
+    const categoryUpdated = await checkAndUpdateCategory(
+      newOffer.category ?? "",
+      newOffer?.is_service ?? false
+    );
+    if (!categoryUpdated) {
+      setIsLoadingOfferSave(false);
+      setToast({
+        message:
+          "Failed to update category. Please try a different category or check your connection.",
+        type: "error",
+      });
+      logError("Category update failed", {
+        context: "saveNewOffer",
+        category: newOffer.category,
+      });
+      return;
+    }
 
     const videoCount =
       newOffer.media?.filter((m) => m.type === "video").length ?? 0;
@@ -1806,8 +1898,15 @@ if (userData?.ispremium) {
         background: brandStyles.body_background,
         color: brandStyles.body_text,
       }}
-    >
+    >   
       <ToastNote toast={toast} setToast={setToast} />
+      {isVendor && isAnalyticsOpen && (
+  <AnalyticsCard
+    vendor={vendor}
+    brandStyles={brandStyles}
+    onClose={() => setIsAnalyticsOpen(false)}
+  />
+)}
       <nav
         className="px-5 sm:px-20 lg:px-40 py-2 sm:py-3 sticky top-0 z-20 transition-all duration-500 ease-in-out bg-[var(--white)]"
         style={{
@@ -1835,14 +1934,20 @@ if (userData?.ispremium) {
             )}
           </div>
           <div className="hidden sm:flex items-center gap-4">
-            {isVendor && (
-              <span
-                className="text-sm flex items-center gap-2"
-                style={{ fontFamily: brandStyles.body }}
-              >
-                {vendor.visits} Visit{vendor.visits !== 1 ? "s" : ""}
-              </span>
-            )}
+        {isVendor && (
+  <button
+    onClick={() => setIsAnalyticsOpen(true)}
+    className="p-2 px-4 text-sm hover:opacity-80 transition font-medium cursor-pointer"
+    style={{
+      background: brandStyles.primary,
+      color: brandStyles.button_text,
+      fontFamily: brandStyles.action,
+      borderRadius: `${vendor.hero?.buttonStyle ?? "0"}px`,
+    }}
+  >
+    Analytics
+  </button>
+)}
             <div className="flex flex-col items-start">
               {!isVendor ||
                 ((vendor.loyalists ?? []).length > 100 && (
@@ -1962,14 +2067,20 @@ if (userData?.ispremium) {
         {isMenuOpen && (
           <div className="sm:hidden mt-4 flex flex-col gap-4 p-4 bg-[#88888810] rounded-lg">
             <div className="flex gap-5 flex-wrap items-center">
-              {isVendor && (
-                <span
-                  className="text-sm flex items-center gap-2"
-                  style={{ fontFamily: brandStyles.body }}
-                >
-                  {vendor.visits} Visit{vendor.visits !== 1 ? "s" : ""}
-                </span>
-              )}
+            {isVendor && (
+  <button
+    onClick={() => setIsAnalyticsOpen(true)}
+    className="p-2 px-4 text-sm hover:opacity-80 transition font-medium cursor-pointer"
+    style={{
+      background: brandStyles.primary,
+      color: brandStyles.button_text,
+      fontFamily: brandStyles.action,
+      borderRadius: `${vendor.hero?.buttonStyle ?? "0"}px`,
+    }}
+  >
+    Analytics
+  </button>
+)}
               <div className="flex flex-col items-start">
                 {!isVendor ||
                   ((vendor.loyalists ?? []).length > 100 && (
