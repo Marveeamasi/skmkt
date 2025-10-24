@@ -53,53 +53,9 @@ import { NotificationIcon } from "@/components/NotificationIcon";
 import { ShareComponent } from "@/components/ShareComponent";
 import { checkAndUpdateCategory } from "@/utils/catCheck";
 import { logError } from "@/utils/logError";
+import { getOnlineUsers } from "@/utils/getOnlineUsers";
 
-const getOnlineUsers = async (): Promise<Set<string>> => {
-  return new Promise((resolve, reject) => {
-    const channel = supabase.channel("presence-channel");
-    let resolved = false;
-
-    // Set a timeout to avoid hanging forever
-    const timeout = setTimeout(() => {
-      if (!resolved) {
-        resolved = true;
-        channel.unsubscribe();
-        resolve(new Set()); // Return empty set on timeout
-      }
-    }, 5000);
-
-    channel
-      .on("presence", { event: "sync" }, () => {
-        if (!resolved) {
-          try {
-            const state = channel.presenceState();
-            const onlineUsers = new Set(Object.keys(state));
-            resolved = true;
-            clearTimeout(timeout);
-            channel.unsubscribe();
-            resolve(onlineUsers);
-          } catch (error) {
-            if (!resolved) {
-              resolved = true;
-              clearTimeout(timeout);
-              channel.unsubscribe();
-              reject(error);
-            }
-          }
-        }
-      })
-      .subscribe((status, err) => {
-        if (status !== "SUBSCRIBED" && !resolved) {
-          resolved = true;
-          clearTimeout(timeout);
-          channel.unsubscribe();
-          reject(err || new Error("Subscription failed"));
-        }
-      });
-  });
-};
-
-export default function BrandPage() {
+export default function BrandPage() { 
   const { title } = useParams();
   const router = useRouter();
   const { user: currentUser, updateUser, getUserInteraction } = useUser();
@@ -1024,7 +980,6 @@ Or reach us anytime at _hello@email.com_ ✨
       category: null, // Default to first enum value
       price: 0,
       priceunit: "per unit",
-      currency: "NGN",
       location: "",
       vendorid: currentUserId,
       media: [
@@ -1044,234 +999,139 @@ Or reach us anytime at _hello@email.com_ ✨
     setIsCreatingOffer(true);
   };
 
-  // Modified: Renamed createNotificationsForLoyalists to createNotifications and expanded it to handle loyalists, matched users, and matched needs for premium users
   const createNotifications = async (
-    itemId: string,
-    itemTitle: string,
-    itemType: "offer" | "need",
-    action: "created" | "updated",
-    offerCategory: string,
-    offerTags: string[],
-    offerLocation: string
-  ) => {
+  itemId: string,
+  itemTitle: string,
+  itemType: "offer" | "need",
+  action: "created" | "updated",
+  offerCategory: string,
+  offerTags: string[],
+  offerLocation: string
+) => {
+  try {
+    // Fetch the current user's data to check ispremium and loyalists
+    const { data: userData, error: userError } = await supabase
+      .from("users")
+      .select("loyalists, ispremium")
+      .eq("id", vendor?.id)
+      .single();
+    if (userError) throw userError;
+
+    const loyalists = userData?.loyalists || [];
+    let targetUsers: string[] = [...loyalists];
+
+    if (userData?.ispremium) {
+      // Query user_insights for users with matching recentCategory
+      const { data: matchedUsersByCategory, error: categoryError } = await supabase
+        .from("user_insights")
+        .select("user_id")
+        .eq("recent_category", offerCategory)
+        .neq("user_id", vendor?.id);
+      if (categoryError) {
+        console.error("Error fetching users by category:", categoryError);
+      }
+
+      // Query user_insights for users with matching recentTags (using array containment)
+      const { data: matchedUsersByTags, error: tagsError } = await supabase
+        .from("user_insights")
+        .select("user_id")
+        .contains("recent_tags", offerTags)
+        .neq("user_id", vendor?.id);
+      if (tagsError) {
+        console.error("Error fetching users by tags:", tagsError);
+      }
+
+      // Query user_insights for users with matching recentLocation (using ILIKE for partial matches)
+      const { data: matchedUsersByLocation, error: locationError } = await supabase
+        .from("user_insights")
+        .select("user_id")
+        .ilike("recent_location", `%${offerLocation.toLowerCase()}%`)
+        .neq("user_id", vendor?.id);
+      if (locationError) {
+        console.error("Error fetching users by location:", locationError);
+      }
+
+      // Fetch needs and filter by category, tags, and location
+      const { data: matchedNeeds, error: needsError } = await supabase
+        .from("needs")
+        .select("customerid, tags, location")
+        .eq("category", offerCategory)
+        .neq("customerid", vendor?.id);
+      if (needsError) {
+        console.error("Error fetching needs:", needsError);
+      }
+
+      const matchedNeedCustomerIds = matchedNeeds
+        ?.filter((need) => {
+          const tagsMatch = need.tags?.some((tag: string) => offerTags.includes(tag)) || false;
+          const locationMatch = need.location?.toLowerCase().includes(offerLocation.toLowerCase()) || false;
+          return tagsMatch && locationMatch;
+        })
+        .map((need) => need.customerid) || [];
+
+      // Combine unique user IDs from category, tags, location, and needs
+      const matchedUsers = [
+        ...(matchedUsersByCategory?.map((u) => u.user_id) || []),
+        ...(matchedUsersByTags?.map((u) => u.user_id) || []),
+        ...(matchedUsersByLocation?.map((u) => u.user_id) || []),
+        ...matchedNeedCustomerIds,
+      ];
+
+      targetUsers = [...new Set([...targetUsers, ...matchedUsers])].filter(
+        (id) => id !== vendor?.id
+      );
+    }
+
+    if (targetUsers.length === 0) return;
+
+    // Create notifications for all target users
+    const notifications = targetUsers.map((userId: string) => ({
+      userid: userId,
+      type: "others",
+      itemid: itemId,
+      senderid: vendor?.id,
+      message: `${itemType === "offer" ? "Offer" : "Need"} ${action}: ${itemTitle}`,
+      isread: false,
+      createdat: new Date().toISOString(),
+      itemtype: itemType,
+    }));
+
+    const { error: notificationError } = await supabase
+      .from("notifications")
+      .insert(notifications);
+    if (notificationError) throw notificationError;
+
+    let onlineUsers: Set<string>;
     try {
-      // Fetch the current user's data to check ispremium and subbed status
-      const { data: userData, error: userError } = await supabase
-        .from("users")
-        .select("loyalists, ispremium")
-        .eq("id", vendor?.id)
-        .single();
-      if (userError) throw userError;
+      onlineUsers = await getOnlineUsers();
+    } catch (error) {
+      console.error("Error fetching presence:", error);
+      onlineUsers = new Set();
+    }
 
-      const loyalists = userData?.loyalists || [];
-      let targetUsers: string[] = [...loyalists];
-
-      // FIXED: Query users table with interactions column (JSONB column, not a separate table)
-      if (userData?.ispremium) {
-        // Match users where interactions->recentCategory equals offerCategory
-        const { data: matchedUsersByCategory, error: categoryError } =
-          await supabase
+    // Send email notifications to offline users
+    const emailPromises = targetUsers
+      .filter((userId) => !onlineUsers.has(userId))
+      .map(async (userId) => {
+        try {
+          const { data: recipientData, error: recipientError } = await supabase
             .from("users")
-            .select("id")
-            .eq("interactions->recentCategory", offerCategory)
-            .neq("id", vendor?.id); // Exclude current vendor
+            .select("email")
+            .eq("id", userId)
+            .single();
+          if (recipientError) throw recipientError;
 
-        if (categoryError) {
-          console.error("Error fetching users by category:", categoryError);
-        }
-
-        // Match users where interactions->recentTags overlaps with offerTags
-        const { data: matchedUsersByTags, error: tagsError } = await supabase
-          .from("users")
-          .select("id, interactions")
-          .neq("id", vendor?.id);
-
-        if (tagsError) {
-          console.error("Error fetching users by tags:", tagsError);
-        }
-
-        // Filter users with overlapping tags in memory
-        const usersWithMatchingTags =
-          matchedUsersByTags
-            ?.filter((user) => {
-              const recentTags = user.interactions?.recentTags || [];
-              return offerTags.some((tag) => recentTags.includes(tag));
-            })
-            .map((user) => user.id) || [];
-
-        // Fetch needs - filter by tags and location in memory
-        const { data: matchedNeeds, error: needsError } = await supabase
-          .from("needs")
-          .select("customerid, tags, location")
-          .eq("category", offerCategory)
-          .neq("customerid", vendor?.id);
-
-        if (needsError) {
-          console.error("Error fetching needs:", needsError);
-        }
-
-        const matchedNeedCustomerIds =
-          matchedNeeds
-            ?.filter((need) => {
-              const tagsMatch =
-                need.tags?.some((tag: string) => offerTags.includes(tag)) ||
-                false;
-              const locationMatch =
-                need.location
-                  ?.toLowerCase()
-                  .includes(offerLocation.toLowerCase()) || false;
-              return tagsMatch && locationMatch;
-            })
-            .map((need) => need.customerid) || [];
-
-        // Combine unique user IDs
-        const matchedUsersByCategory_ids =
-          matchedUsersByCategory?.map((u) => u.id) || [];
-        targetUsers = [
-          ...new Set([
-            ...targetUsers,
-            ...matchedUsersByCategory_ids,
-            ...usersWithMatchingTags,
-            ...matchedNeedCustomerIds,
-          ]),
-        ].filter((id) => id !== vendor?.id);
-      }
-
-      // FIXED: Query users table with interactions column (JSONB column, not a separate table)
-      if (userData?.ispremium) {
-        // Match users where interactions->recentCategory equals offerCategory
-        const { data: matchedUsersByCategory, error: categoryError } =
-          await supabase
-            .from("users")
-            .select("id")
-            .eq("interactions->recentCategory", offerCategory)
-            .neq("id", vendor?.id); // Exclude current vendor
-
-        if (categoryError) {
-          console.error("Error fetching users by category:", categoryError);
-        }
-
-        // Match users where interactions->recentTags overlaps with offerTags
-        const { data: matchedUsersByTags, error: tagsError } = await supabase
-          .from("users")
-          .select("id, interactions")
-          .neq("id", vendor?.id);
-
-        if (tagsError) {
-          console.error("Error fetching users by tags:", tagsError);
-        }
-
-        // Filter users with overlapping tags in memory
-        const usersWithMatchingTags =
-          matchedUsersByTags
-            ?.filter((user) => {
-              const recentTags = user.interactions?.recentTags || [];
-              return offerTags.some((tag) => recentTags.includes(tag));
-            })
-            .map((user) => user.id) || [];
-
-        // Fetch needs - filter by tags and location in memory
-        const { data: matchedNeeds, error: needsError } = await supabase
-          .from("needs")
-          .select("customerid, tags, location")
-          .eq("category", offerCategory)
-          .neq("customerid", vendor?.id);
-
-        if (needsError) {
-          console.error("Error fetching needs:", needsError);
-        }
-
-        const matchedNeedCustomerIds =
-          matchedNeeds
-            ?.filter((need) => {
-              const tagsMatch =
-                need.tags?.some((tag: string) => offerTags.includes(tag)) ||
-                false;
-              const locationMatch =
-                need.location
-                  ?.toLowerCase()
-                  .includes(offerLocation.toLowerCase()) || false;
-              return tagsMatch && locationMatch;
-            })
-            .map((need) => need.customerid) || [];
-
-        // Combine unique user IDs
-        const matchedUsersByCategory_ids =
-          matchedUsersByCategory?.map((u) => u.id) || [];
-        targetUsers = [
-          ...new Set([
-            ...targetUsers,
-            ...matchedUsersByCategory_ids,
-            ...usersWithMatchingTags,
-            ...matchedNeedCustomerIds,
-          ]),
-        ].filter((id) => id !== vendor?.id);
-      }
-
-      if (targetUsers.length === 0) return; // No users to notify
-
-      // Create notifications for all target users
-      const notifications = targetUsers.map((userId: string) => ({
-        userid: userId,
-        type: "others",
-        itemid: itemId,
-        senderid: vendor?.id,
-        message: `${
-          itemType === "offer" ? "Offer" : "Need"
-        } ${action}: ${itemTitle}`,
-        isread: false,
-        createdat: new Date().toISOString(),
-        itemtype: itemType,
-      }));
-
-      const { error: notificationError } = await supabase
-        .from("notifications")
-        .insert(notifications);
-      if (notificationError) throw notificationError;
-
-      let onlineUsers: Set<string>;
-      try {
-        onlineUsers = await getOnlineUsers();
-      } catch (error) {
-        console.error("Error fetching presence:", error);
-        onlineUsers = new Set(); // Fallback: assume all offline or handle as needed
-      }
-
-      // Send email notifications to offline users only
-      const emailPromises = targetUsers
-        .filter((userId) => !onlineUsers.has(userId))
-        .map(async (userId) => {
-          try {
-            const { data: recipientData, error: recipientError } =
-              await supabase
-                .from("users")
-                .select("email")
-                .eq("id", userId)
-                .single();
-
-            if (recipientError) {
-              console.error(
-                `Error fetching email for user ${userId}:`,
-                recipientError
-              );
-              return;
-            }
-
-            const emailText = `An offer you might be interested in, "${itemTitle}", has been ${action} by ${
-              vendor?.title || "Someone"
-            }. View it at ${process.env.NEXT_PUBLIC_APP_URL}/offer/${itemId}.`;
-            const emailHtml = `
+          const emailText = `An offer you might be interested in, "${itemTitle}", has been ${action} by ${
+            vendor?.title || "Someone"
+          }. View it at ${process.env.NEXT_PUBLIC_APP_URL}/offer/${itemId}.`;
+          const emailHtml = `
             <div style="font-family: Arial, sans-serif; padding: 20px;">
-              <h1>Offer ${
-                action.charAt(0).toUpperCase() + action.slice(1)
-              } Notification</h1>
+              <h1>Offer ${action.charAt(0).toUpperCase() + action.slice(1)} Notification</h1>
               <p>An offer you might be interested in, "<strong>${itemTitle}</strong>", has been ${action} by <strong>${
-              vendor?.title || "Someone"
-            }</strong>.</p>
+                vendor?.title || "Someone"
+              }</strong>.</p>
               <p>
-                <a href="${
-                  process.env.NEXT_PUBLIC_APP_URL
-                }/offer/${itemId}" style="display: inline-block; padding: 10px 20px; background-color: #4F7942; color: #ffffff; text-decoration: none; border-radius: 5px;">
+                <a href="${process.env.NEXT_PUBLIC_APP_URL}/offer/${itemId}" style="display: inline-block; padding: 10px 20px; background-color: #4F7942; color: #ffffff; text-decoration: none; border-radius: 5px;">
                   View Offer
                 </a>
               </p>
@@ -1279,34 +1139,27 @@ Or reach us anytime at _hello@email.com_ ✨
             </div>
           `;
 
-            await fetch("/api/send-email", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                to: recipientData.email,
-                subject: `Offer ${
-                  action.charAt(0).toUpperCase() + action.slice(1)
-                }: ${itemTitle}`,
-                text: emailText,
-                html: emailHtml,
-              }),
-            });
-          } catch (emailError) {
-            console.error(
-              `Error sending email for user ${userId}:`,
-              emailError
-            );
-          }
-        });
+          await fetch("/api/send-email", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              to: recipientData.email,
+              subject: `Offer ${action.charAt(0).toUpperCase() + action.slice(1)}: ${itemTitle}`,
+              text: emailText,
+              html: emailHtml,
+            }),
+          });
+        } catch (emailError) {
+          console.error(`Error sending email for user ${userId}:`, emailError);
+        }
+      });
 
-      await Promise.allSettled(emailPromises);
-
-      console.log("Notifications created for target users");
-    } catch (error) {
-      console.error("Error creating notifications:", error);
-      setToast({ message: "Error creating notifications.", type: "error" });
-    }
-  };
+    await Promise.allSettled(emailPromises);
+  } catch (error) {
+    console.error("Error creating notifications:", error);
+    setToast({ message: "Error creating notifications.", type: "error" });
+  }
+};
 
   // Save new offer
   const saveNewOffer = async () => {
@@ -1339,17 +1192,10 @@ Or reach us anytime at _hello@email.com_ ✨
       newOffer?.is_service ?? false
     );
     if (!categoryUpdated) {
-      setIsLoadingOfferSave(false);
-      setToast({
-        message:
-          "Failed to update category. Please try a different category or check your connection.",
-        type: "error",
-      });
       logError("Category update failed", {
         context: "saveNewOffer",
         category: newOffer.category,
       });
-      return;
     }
 
     const videoCount =
@@ -1408,7 +1254,6 @@ Or reach us anytime at _hello@email.com_ ✨
       category: newOffer.category ?? null,
       price: newOffer.price ?? 0,
       priceunit: newOffer.priceunit ?? "per unit",
-      currency: newOffer.currency ?? "NGN",
       location: newOffer.location ?? "",
       media: uploadedMedia,
       approvals: newOffer.approvals ?? [],
@@ -1464,7 +1309,6 @@ Or reach us anytime at _hello@email.com_ ✨
     try {
       await getUserInteraction({
         recentPrice: newOffer.price,
-        recentCurrency: newOffer.currency,
         recentCategory: newOffer.category,
         recentLocation: newOffer.location,
         recentTags: newOffer.tags || [],

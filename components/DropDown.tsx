@@ -131,11 +131,11 @@ const handleClick = (option: string) => {
             />
           )}
           <ul>
-            {filteredOptions.map((option) =>  (
+            {filteredOptions.map((option, i) =>  (
                 <li
                   onPointerEnter={() => setHovered(option)}
                   onPointerLeave={() => setHovered(null)}
-                  key={option}
+                  key={i}
                   onClick={() => handleClick(option)}
                   className={`cursor-pointer px-4 py-2 text-xs hover:bg-[var(--primary)] hover:text-[var(--black)] capitalize`}
                   style={{ fontFamily: font ? option : "manrope", background: hovered === option ? bg : '', color: hovered === option ? color : '' }}

@@ -14,14 +14,6 @@ export function truncateText(text: string, limit: number): string {
   return text.substring(0, limit) + "..";
 }
 
-// utils/emailToName.ts
-
-/**
- * Convert an email into a consistent display name
- * - Uses the part before @
- * - Cleans it up into a readable name
- * - Ensures same email always maps to same name
- */
 export function emailToName(email: string): string {
   if (!email) return "You are?";
 

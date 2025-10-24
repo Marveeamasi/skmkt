@@ -28,7 +28,6 @@ export interface CurrentUser {
     recentCategory?: string | null;
     recentPrice?: number | null;
     recentLocation?: string | null;
-    recentCurrency?: string | null;
     recentTags?: string[];
   };
   offerdisplay?: string;
@@ -118,21 +117,15 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const getUserInteraction = async (updates: Partial<CurrentUser['interactions']>) => {
+const getUserInteraction = async (updates: Partial<CurrentUser['interactions']>) => {
   try {
     if (!user) throw new Error('No user logged in');
-
-    // Validate price and currency together
-    if (updates?.recentPrice !== undefined && updates.recentCurrency === undefined) {
-      throw new Error('Currency must be provided when updating price');
-    }
 
     // Merge new interactions with existing ones
     const currentInteractions = user.interactions || {
       recentCategory: null,
       recentPrice: null,
       recentLocation: null,
-      recentCurrency: null,
       recentTags: [],
     };
 
@@ -140,25 +133,34 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       recentCategory: updates?.recentCategory !== undefined ? updates.recentCategory : currentInteractions.recentCategory,
       recentPrice: updates?.recentPrice !== undefined ? updates.recentPrice : currentInteractions.recentPrice,
       recentLocation: updates?.recentLocation !== undefined ? updates.recentLocation : currentInteractions.recentLocation,
-      recentCurrency: updates?.recentCurrency !== undefined ? updates.recentCurrency : currentInteractions.recentCurrency,
       recentTags: updates?.recentTags !== undefined ? updates.recentTags : currentInteractions.recentTags,
     };
 
-    // Update in Supabase
-    const { data, error } = await supabase
+    // Update users table (interactions column)
+    const { error: userError } = await supabase
       .from('users')
       .update({ interactions: newInteractions, updatedat: new Date().toISOString() })
-      .eq('id', user.id)
-      .select()
-      .single();
+      .eq('id', user.id);
 
-    if (error) throw error;
+    if (userError) throw userError;
 
-    if (data) {
-      setUser((prev) => (prev ? { ...prev, ...data } : data));
-    }
+    // Update or insert into user_insights table
+    const { error: insightsError } = await supabase
+      .from('user_insights')
+      .upsert({
+        user_id: user.id,
+        recent_category: newInteractions.recentCategory,
+        recent_price: newInteractions.recentPrice,
+        recent_location: newInteractions.recentLocation,
+        recent_tags: newInteractions.recentTags,
+      }, { onConflict: 'user_id' });
+
+    if (insightsError) throw insightsError;
+
+    // Update local state
+    setUser((prev) => (prev ? { ...prev, interactions: newInteractions } : prev));
   } catch (error) {
-   logError(error, { context: 'UserContext', action: 'get_user_interaction', updates });
+    logError(error, { context: 'UserContext', action: 'get_user_interaction', updates });
     throw error;
   }
 };

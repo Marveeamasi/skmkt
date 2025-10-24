@@ -188,6 +188,13 @@ CREATE TABLE loyalists_info (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+CREATE TABLE user_insights (
+  user_id uuid PRIMARY KEY,
+  recent_category text,
+  recent_tags text[],
+  recent_location text
+);
+
 --all functions
 add_chat_to_need: BEGIN
   UPDATE public.needs

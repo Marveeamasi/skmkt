@@ -140,7 +140,6 @@ export interface Offer {
   category: Category;
   price: number | null;
   priceunit: string | null;
-  currency: string | null;
   location: string | null;
   media: z.infer<typeof MediaSchema>[] | null;
   approvals: string[] | null;
@@ -164,7 +163,6 @@ export interface Need {
   category: Category;
   price: number | null;
   priceunit: string | null;
-  currency: string | null;
   location: string | null;
   createdat: string;
   updatedat: string;
@@ -176,7 +174,6 @@ export interface Interactions {
     recentCategory?: string | null;
     recentPrice?: number | null;
     recentLocation?: string | null;
-    recentCurrency?: string | null;
     recentTags?: string[];
   };
 
@@ -262,30 +259,355 @@ export interface NetworkInformation extends EventTarget {
   removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
 }
 
+export const countries = [
+  "country",
+  "Nigeria",
+  "Afghanistan",
+  "Albania",
+  "Algeria",
+  "Andorra",
+  "Angola",
+  "Antigua and Barbuda",
+  "Argentina",
+  "Armenia",
+  "Australia",
+  "Austria",
+  "Azerbaijan",
+  "Bahamas",
+  "Bahrain",
+  "Bangladesh",
+  "Barbados",
+  "Belarus",
+  "Belgium",
+  "Belize",
+  "Benin",
+  "Bhutan",
+  "Bolivia",
+  "Bosnia and Herzegovina",
+  "Botswana",
+  "Brazil",
+  "Brunei",
+  "Bulgaria",
+  "Burkina Faso",
+  "Burundi",
+  "Cabo Verde",
+  "Cambodia",
+  "Cameroon",
+  "Canada",
+  "Central African Republic",
+  "Chad",
+  "Chile",
+  "China",
+  "Colombia",
+  "Comoros",
+  "Congo (Congo-Brazzaville)",
+  "Costa Rica",
+  "Croatia",
+  "Cuba",
+  "Cyprus",
+  "Czech Republic (Czechia)",
+  "Democratic Republic of the Congo",
+  "Denmark",
+  "Djibouti",
+  "Dominica",
+  "Dominican Republic",
+  "Ecuador",
+  "Egypt",
+  "El Salvador",
+  "Equatorial Guinea",
+  "Eritrea",
+  "Estonia",
+  "Eswatini (fmr. Swaziland)",
+  "Ethiopia",
+  "Fiji",
+  "Finland",
+  "France",
+  "Gabon",
+  "Gambia",
+  "Georgia",
+  "Germany",
+  "Ghana",
+  "Greece",
+  "Grenada",
+  "Guatemala",
+  "Guinea",
+  "Guinea-Bissau",
+  "Guyana",
+  "Haiti",
+  "Honduras",
+  "Hungary",
+  "Iceland",
+  "India",
+  "Indonesia",
+  "Iran",
+  "Iraq",
+  "Ireland",
+  "Israel",
+  "Italy",
+  "Jamaica",
+  "Japan",
+  "Jordan",
+  "Kazakhstan",
+  "Kenya",
+  "Kiribati",
+  "Kuwait",
+  "Kyrgyzstan",
+  "Laos",
+  "Latvia",
+  "Lebanon",
+  "Lesotho",
+  "Liberia",
+  "Libya",
+  "Liechtenstein",
+  "Lithuania",
+  "Luxembourg",
+  "Madagascar",
+  "Malawi",
+  "Malaysia",
+  "Maldives",
+  "Mali",
+  "Malta",
+  "Marshall Islands",
+  "Mauritania",
+  "Mauritius",
+  "Mexico",
+  "Micronesia",
+  "Moldova",
+  "Monaco",
+  "Mongolia",
+  "Montenegro",
+  "Morocco",
+  "Mozambique",
+  "Myanmar (formerly Burma)",
+  "Namibia",
+  "Nauru",
+  "Nepal",
+  "Netherlands",
+  "New Zealand",
+  "Nicaragua",
+  "Niger",
+  "North Korea",
+  "North Macedonia",
+  "Norway",
+  "Oman",
+  "Pakistan",
+  "Palau",
+  "Palestine State",
+  "Panama",
+  "Papua New Guinea",
+  "Paraguay",
+  "Peru",
+  "Philippines",
+  "Poland",
+  "Portugal",
+  "Qatar",
+  "Romania",
+  "Russia",
+  "Rwanda",
+  "Saint Kitts and Nevis",
+  "Saint Lucia",
+  "Saint Vincent and the Grenadines",
+  "Samoa",
+  "San Marino",
+  "Sao Tome and Principe",
+  "Saudi Arabia",
+  "Senegal",
+  "Serbia",
+  "Seychelles",
+  "Sierra Leone",
+  "Singapore",
+  "Slovakia",
+  "Slovenia",
+  "Solomon Islands",
+  "Somalia",
+  "South Africa",
+  "South Korea",
+  "South Sudan",
+  "Spain",
+  "Sri Lanka",
+  "Sudan",
+  "Suriname",
+  "Sweden",
+  "Switzerland",
+  "Syria",
+  "Taiwan",
+  "Tajikistan",
+  "Tanzania",
+  "Thailand",
+  "Timor-Leste",
+  "Togo",
+  "Tonga",
+  "Trinidad and Tobago",
+  "Tunisia",
+  "Turkey",
+  "Turkmenistan",
+  "Tuvalu",
+  "Uganda",
+  "Ukraine",
+  "United Arab Emirates",
+  "United Kingdom",
+  "United States",
+  "Uruguay",
+  "Uzbekistan",
+  "Vanuatu",
+  "Vatican City",
+  "Venezuela",
+  "Vietnam",
+  "Yemen",
+  "Zambia",
+  "Zimbabwe"
+];
+
+
 export const getCurrencySymbol = (code: string): string => {
   const currencyMap: { [key: string]: string } = {
-    USD: '$',
-    EUR: '€',
-    JPY: '¥',
-    GBP: '£',
-    CNY: '¥',
-    INR: '₹',
-    NGN: '₦',
-    ZAR: 'R',
-    BRL: 'R$',
-    CAD: 'C$',
-    AUD: 'A$',
-    CHF: 'CHF',
-    SAR: '﷼',
+    // Common & Global
+    NGN: '₦', // Nigeria
+    USD: "$", // United States
+    EUR: "€", // Eurozone
+    GBP: "£", // United Kingdom
+    JPY: "¥", // Japan
+    CNY: "¥", // China
+    INR: "₹", // India
+    GHS: "₵", // Ghana
+    ZAR: "R", // South Africa
+    KES: "KSh", // Kenya
+    UGX: "USh", // Uganda
+    TZS: "TSh", // Tanzania
+    XAF: "FCFA", // Central Africa
+    XOF: "CFA", // West Africa
+    EGP: "£E", // Egypt
+    MAD: "د.م.", // Morocco
+    DZD: "دج", // Algeria
+    TND: "د.ت", // Tunisia
+    SDG: "£", // Sudan
+    ETB: "Br", // Ethiopia
+    RWF: "FRw", // Rwanda
+    BWP: "P", // Botswana
+    MWK: "MK", // Malawi
+    ZMW: "ZK", // Zambia
+    MZN: "MT", // Mozambique
+    AO: "Kz", // Angola
+    MRU: "UM", // Mauritania
+    MUR: "₨", // Mauritius
+    SCR: "₨", // Seychelles
+    LRD: "$", // Liberia
+    SLL: "Le", // Sierra Leone
+    GMD: "D", // Gambia
+    CVE: "$", // Cabo Verde
+
+    // Americas
+    CAD: "C$", // Canada
+    MXN: "$", // Mexico
+    BRL: "R$", // Brazil
+    ARS: "$", // Argentina
+    CLP: "$", // Chile
+    COP: "$", // Colombia
+    PEN: "S/.", // Peru
+    VES: "Bs", // Venezuela
+    UYU: "$U", // Uruguay
+    PYG: "₲", // Paraguay
+    BOB: "Bs", // Bolivia
+    DOP: "RD$", // Dominican Republic
+    CRC: "₡", // Costa Rica
+    PAB: "B/.", // Panama
+    HTG: "G", // Haiti
+    BBD: "$", // Barbados
+    BSD: "$", // Bahamas
+    TTD: "TT$", // Trinidad & Tobago
+    JMD: "J$", // Jamaica
+    GYD: "$", // Guyana
+    SRD: "$", // Suriname
+
+    // Europe
+    CHF: "CHF", // Switzerland
+    SEK: "kr", // Sweden
+    NOK: "kr", // Norway
+    DKK: "kr", // Denmark
+    PLN: "zł", // Poland
+    CZK: "Kč", // Czech Republic
+    HUF: "Ft", // Hungary
+    RON: "lei", // Romania
+    BGN: "лв", // Bulgaria
+    HRK: "kn", // Croatia
+    ISK: "kr", // Iceland
+    RUB: "₽", // Russia
+    BYN: "Br", // Belarus
+    UAH: "₴", // Ukraine
+    GEL: "₾", // Georgia
+    AMD: "֏", // Armenia
+    AZN: "₼", // Azerbaijan
+    RSD: "дин", // Serbia
+    ALL: "L", // Albania
+    MKD: "ден", // North Macedonia
+
+    // Middle East / Asia
+    SAR: "﷼", // Saudi Arabia
+    AED: "د.إ", // UAE
+    QAR: "﷼", // Qatar
+    KWD: "د.ك", // Kuwait
+    BHD: ".د.ب", // Bahrain
+    OMR: "﷼", // Oman
+    ILS: "₪", // Israel
+    PKR: "₨", // Pakistan
+    BDT: "৳", // Bangladesh
+    NPR: "₨", // Nepal
+    LKR: "₨", // Sri Lanka
+    MMK: "K", // Myanmar
+    THB: "฿", // Thailand
+    VND: "₫", // Vietnam
+    IDR: "Rp", // Indonesia
+    MYR: "RM", // Malaysia
+    SGD: "$", // Singapore
+    PHP: "₱", // Philippines
+    KRW: "₩", // South Korea
+    KZT: "₸", // Kazakhstan
+    TWD: "NT$", // Taiwan
+    HKD: "HK$", // Hong Kong
+    MNT: "₮", // Mongolia
+    LAK: "₭", // Laos
+    KGS: "сом", // Kyrgyzstan
+    TJS: "SM", // Tajikistan
+    IRR: "﷼", // Iran
+    IQD: "ع.د", // Iraq
+    JOD: "د.ا", // Jordan
+    LBP: "ل.ل", // Lebanon
+    SYP: "£", // Syria
+    TRY: "₺", // Turkey
+    AFN: "؋", // Afghanistan
+
+    // Oceania
+    AUD: "A$", // Australia
+    NZD: "NZ$", // New Zealand
+    FJD: "$", // Fiji
+    PGK: "K", // Papua New Guinea
+    SBD: "$", // Solomon Islands
+    VUV: "VT", // Vanuatu
+    WST: "T", // Samoa
+    TOP: "T$", // Tonga
+    KID: "$", // Kiribati
+    NIO: "C$", // Nicaragua
+    XPF: "₣", // French territories (Polynesia, New Caledonia)
+    TVD: "$", // Tuvalu
+    MOP: "P", // Macau
+
+    // Africa (Extra)
+    GNF: "FG", // Guinea
+    BIF: "FBu", // Burundi
+    KMF: "CF", // Comoros
+    SOS: "Sh", // Somalia
+    DJF: "Fdj", // Djibouti
+    ERN: "Nfk", // Eritrea
+    SZL: "E", // Eswatini
+    NAD: "$", // Namibia
+    ZWL: "$", // Zimbabwe
   };
-  return currencyMap[code.toUpperCase()] || code;
+
+  return currencyMap[code?.toUpperCase()] || code;
 };
 
-export const currencyCodes = [
-  "NGN",
-  "USD",
-  // "EUR","JPY","GBP","CNY","CHF","INR","CAD","AUD","BRL","ZAR","SAR"
-  ];
+
+export const currencyCodes = ['NGN'];
 
 // Add the getBankImage function after getCurrencySymbol
 export const getBankImage = (bankName: string): string => {

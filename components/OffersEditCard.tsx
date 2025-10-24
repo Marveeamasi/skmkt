@@ -1,4 +1,4 @@
-import { Offer, Category, User, currencyCodes } from '@/types/index';
+import { Offer, Category, User } from '@/types/index';
 import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FaPlus } from 'react-icons/fa';
@@ -43,7 +43,6 @@ export default function OffersEditCard({
   loading,
 }: OffersEditCardProps) {
   const [category, setCategory] = useState<Category | null>(null);
-  const [currency, setCurrency] = useState<string | null>(null);
   const [previousSuggestion, setPreviousSuggestion] = useState<{ title: string; description: string } | null>(null);
   const [availableTags, setAvailableTags] = useState<string[]>([]);
   const [tagsInput, setTagsInput] = useState('');
@@ -78,16 +77,13 @@ export default function OffersEditCard({
           logError(error, { context: 'Failed to load category suggestions' });
         }
       }
-      if (currency !== null && isMounted) {
-        setNewOffer((prev) => ({ ...prev, currency }));
-      }
     };
 
     updateOffer();
     return () => {
       isMounted = false;
     };
-  }, [category, currency, setNewOffer, newOffer?.title, newOffer?.description, previousSuggestion]);
+  }, [category, setNewOffer, newOffer?.title, newOffer?.description, previousSuggestion]);
 
   // MODIFIED: Updated fetchTags to use fuzzy matching
   useEffect(() => {
@@ -250,21 +246,6 @@ export default function OffersEditCard({
             value={newOffer?.description ?? ''}
             onChange={(e) => setNewOffer((prev) => (prev ? { ...prev, description: e.target.value } : prev))}
             className="w-full p-3 border border-[#88888830] rounded-lg min-h-[100px] focus:outline-none focus:ring-2 focus:ring-[var(--dark)]"
-          />
-        </div>
-        <div className='flex gap-2 items-center '>
-          <Dropdown
-            label="Currency"
-            options={currencyCodes}
-            onSelect={(val) => setCurrency(val as string)}
-          />
-          <input
-            type="text"
-            value={newOffer?.currency ?? ''}
-            readOnly
-            placeholder="Enter a currency"
-            className="flex-[1] h-full outline-none"
-            onChange={(e) => setNewOffer((prev) => (prev ? { ...prev, currency: e.target.value as string } : prev))}
           />
         </div>
         <div>

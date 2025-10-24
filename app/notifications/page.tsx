@@ -18,11 +18,11 @@ import LogoutBtn from '@/components/LogoutBtn';
 import { FaRegUserCircle } from 'react-icons/fa';
 import { emailToName, truncateText } from '@/utils/charFormatter';
 import ReturnableComponent from '@/components/ReturnableComponent';
-import { useUserPresence } from '@/hooks/useUserPresence';
 import { formattedText } from '@/utils/formattedText';
 import { logError } from '@/utils/logError';
 import Image from 'next/image';
 import ActionButton from '@/components/ActionButton';
+import { getOnlineUsers } from '@/utils/getOnlineUsers';
 
 export default function NotificationPage() {
   const router = useRouter();
@@ -43,7 +43,24 @@ export default function NotificationPage() {
     navigator.onLine ? 'online' : 'offline'
   );
   const chatContainerRef = useRef<HTMLDivElement>(null);
-  const isRecipientOnline = useUserPresence(selectedNotification?.senderid || null);
+  const [isRecipientOnline, setIsRecipientOnline] = useState<boolean>(false);
+
+    useEffect(() => {
+    const checkRecipientOnline = async () => {
+      if (selectedNotification?.senderid) {
+        try {
+          const onlineUsers = await getOnlineUsers();
+          setIsRecipientOnline(onlineUsers.has(selectedNotification.senderid));
+        } catch (error) {
+          logError(error, { context: 'Error checking recipient online status' });
+          setIsRecipientOnline(false);
+        }
+      } else {
+        setIsRecipientOnline(false);
+      }
+    };
+    checkRecipientOnline();
+  }, [selectedNotification?.senderid]);
 
   // Fetch all notifications for the user
   const { data: notificationsData, error: notificationsError, mutate: mutateNotifications } = useSupabaseQuery<Notification[]>(

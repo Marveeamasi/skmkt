@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { getCurrencySymbol, Need, Message, Category, Notification, Toast, NetworkInformation, NavigatorNetwork, currencyCodes } from '@/types/index';
+import { Need, Message, Category, Notification, Toast, NetworkInformation, NavigatorNetwork } from '@/types/index';
 import { GoDotFill } from 'react-icons/go';
 import { IoReturnUpBack } from 'react-icons/io5';
 import { BiMessageSquareEdit } from 'react-icons/bi';
@@ -18,10 +18,11 @@ import Confirm from '@/components/Confirm';
 import { NotificationIcon } from '@/components/NotificationIcon';
 import ReturnableComponent from '@/components/ReturnableComponent';
 import Dropdown from '@/components/DropDown';
-import { useUserPresence } from '@/hooks/useUserPresence';
 import { rateLimitThis } from '@/utils/rateLimitThis';
 import { logError } from '@/utils/logError';
 import { checkAndUpdateCategory } from '@/utils/catCheck';
+import { getOnlineUsers } from '@/utils/getOnlineUsers';
+  import { convertPrice } from '@/utils/currencyConverter';
 
 export default function NeedsPage() {
   const { id } = useParams();
@@ -47,19 +48,29 @@ export default function NeedsPage() {
   );
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const [category, setCategory] = useState<Category | null>(null);
-  const [currency, setCurrency] = useState<string | null>(null);
-  const isRecipientOnline = useUserPresence(need?.customerid);
   const [showTypePopup, setShowTypePopup] = useState<boolean>(false);
   const inputRef = useRef<HTMLInputElement>(null);
+    const [displayPrice, setDisplayPrice] = useState<string>('');
 
-  useEffect(() => {
-    if (category !== null) {
-      setEditedNeed((prev) => ({ ...prev, category }));
+      useEffect(() => {
+    const updatePrices = async () => {
+      const price = await convertPrice(need?.price ?? 0, user?.country);
+      setDisplayPrice(price);
+    };
+    if (need) {
+      updatePrices();
     }
-    if (currency !== null) {
-      setEditedNeed((prev) => ({ ...prev, currency }));
+  }, [need?.price, need, user?.country]);
+
+useEffect(() => {
+    if (category !== null || tagsText !== editedNeed?.tags?.join(", ")) {
+      setEditedNeed((prev) => ({
+        ...prev,
+        ...(category !== null && { category, is_service: category === editedNeed?.category ? editedNeed?.is_service : null }),
+        tags: tagsText.split(',').map((tag) => tag.trim()).filter((tag) => tag !== '') || ['default'],
+      }));
     }
-  }, [category, currency]);
+  }, [category, tagsText, editedNeed?.category, editedNeed?.is_service, editedNeed?.tags]);
 
   // MODIFIED: Update category handling to include is_service
   const handleCategorySelect = (category: string, is_service?: boolean) => {
@@ -100,12 +111,6 @@ export default function NeedsPage() {
       subscription: { table: 'needs', event: 'UPDATE', filter: `id=eq.${id}` },
     }
   );
-
-  useEffect(() => {
-    if (editedNeed?.tags) {
-      setTagsText(editedNeed.tags.join(", "));
-    }
-  }, [editedNeed?.tags]);
 
   // Fetch messages from Supabase
   const { data: messagesData, error: messagesError, mutate: mutateMessages } = useSupabaseQuery<Message[]>(
@@ -262,7 +267,7 @@ export default function NeedsPage() {
     ? [
       `Hi, I'm interested in helping with your "${need.title}". Can we discuss the details?`,
       `Hello! I have experience in ${need.category}. What's your timeline for this need in ${need.location}?`,
-      `Greetings, I'd like to offer my services for "${need.title}" at around ${getCurrencySymbol(need.currency ?? 'USD')}${need.price} ${need.priceunit}. Let's chat!`,
+      `Greetings, I'd like to offer my services for "${need.title}" at around ${displayPrice} ${need.priceunit}. Let's chat!`,
     ]
     : [];
 
@@ -328,56 +333,64 @@ export default function NeedsPage() {
         .insert([notification]);
       if (notificationError) throw notificationError;
 
-      if (isRecipientOnline === false) {
-        const { data: recipientData, error: recipientError } = await supabase
-          .from('users')
-          .select('email')
-          .eq('id', newMessage.receiverid)
-          .single();
-        if (recipientError) {
-          logError(recipientError, { context: 'fetch recipient email in addMessage', recipientId: newMessage.receiverid });
-          throw recipientError;
-        }
+      let onlineUsers: Set<string>;
+    try {
+      onlineUsers = await getOnlineUsers();
+    } catch (error) {
+      logError(error, { context: 'Error fetching online users in addMessage' });
+      onlineUsers = new Set(); // Fallback to empty set
+    }
 
-        const emailText = `You have a new message from ${emailToName(user?.email || 'Someone')} regarding the need "${need.title}": "${contentToSend}". View it at ${process.env.NEXT_PUBLIC_APP_URL}/notifications.`;
-        const emailHtml = `
-    <div style="font-family: Arial, sans-serif; padding: 20px;">
-      <h1>New Message Notification</h1>
-      <p>You have a new message from <strong>${emailToName(user?.email || 'Someone')}</strong> regarding the need "<strong>${need.title}</strong>":</p>
-      <p>"${contentToSend}"</p>
-      <p>
-        <a href="${process.env.NEXT_PUBLIC_APP_URL}/notifications" style="display: inline-block; padding: 10px 20px; background-color: #4F7942; color: #ffffff; text-decoration: none; border-radius: 5px;">
-          View Message
-        </a>
-      </p>
-      <p>Best regards,<br>SkwerMkt Team</p>
-    </div>
-  `;
-
-        try {
-          await fetch('/api/send-email', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              to: recipientData.email,
-              subject: `New Message Regarding Need: ${need.title}`,
-              text: emailText,
-              html: emailHtml,
-            }),
-          });
-        } catch (emailError) {
-          logError(emailError);
-          setToast({ message: 'Message sent, but user is offline.', type: 'info' });
-        }
+    if (!onlineUsers.has(newMessage.receiverid)) {
+      const { data: recipientData, error: recipientError } = await supabase
+        .from('users')
+        .select('email')
+        .eq('id', newMessage.receiverid)
+        .single();
+      if (recipientError) {
+        logError(recipientError, { context: 'fetch recipient email in addMessage', recipientId: newMessage.receiverid });
+        throw recipientError;
       }
 
-      mutateMessages();
-    } catch (error) {
-      logError(error, { context: 'Error sending message or creating notification' });
-      setMessagesList((prev) => prev.filter((m) => m.id !== tempMessageId));
-      setToast({ message: 'Error sending message.', type: 'error' });
+      const emailText = `You have a new message from ${emailToName(user?.email || 'Someone')} regarding the need "${need.title}": "${contentToSend}". View it at ${process.env.NEXT_PUBLIC_APP_URL}/notifications.`;
+      const emailHtml = `
+        <div style="font-family: Arial, sans-serif; padding: 20px;">
+          <h1>New Message Notification</h1>
+          <p>You have a new message from <strong>${emailToName(user?.email || 'Someone')}</strong> regarding the need "<strong>${need.title}</strong>":</p>
+          <p>"${contentToSend}"</p>
+          <p>
+            <a href="${process.env.NEXT_PUBLIC_APP_URL}/notifications" style="display: inline-block; padding: 10px 20px; background-color: #4F7942; color: #ffffff; text-decoration: none; border-radius: 5px;">
+              View Message
+            </a>
+          </p>
+          <p>Best regards,<br>SkwerMkt Team</p>
+        </div>
+      `;
+
+      try {
+        await fetch('/api/send-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            to: recipientData.email,
+            subject: `New Message Regarding Need: ${need.title}`,
+            text: emailText,
+            html: emailHtml,
+          }),
+        });
+      } catch (emailError) {
+        logError(emailError, { context: 'Failed to send email in addMessage' });
+        setToast({ message: 'Message sent, but user is offline.', type: 'info' });
+      }
     }
-  };
+
+    mutateMessages();
+  } catch (error) {
+    logError(error, { context: 'Error sending message or creating notification' });
+    setMessagesList((prev) => prev.filter((m) => m.id !== tempMessageId));
+    setToast({ message: 'Error sending message.', type: 'error' });
+  }
+};
 
   // Delete message
   const deleteMessage = async (messageId: string) => {
@@ -415,22 +428,74 @@ export default function NeedsPage() {
     }
   };
 
-  // Create notifications for users who have the current user in their loyalists (MODIFIED: Now also sends emails to loyalists unconditionally, as batch offline check via useUserPresence hook is not feasible in async functions without per-user channels; this approximates "if offline" by always sending for alert importance, similar to chat but without realtime check)
-  const createNotificationsForLoyalists = async (itemId: string, itemTitle: string, itemType: 'offer' | 'need', action: 'created' | 'updated') => {
+const createNotifications = async (itemId: string, itemTitle: string, itemType: 'offer' | 'need', action: 'created' | 'updated', needCategory: string, needTags: string[], needLocation: string) => {
     try {
-      // Fetch users who have the current user in their loyalists array, now including email for batch email sending
-      const { data: usersWithLoyalists, error: userError } = await supabase
+      const { data: userData, error: userError } = await supabase
         .from('users')
-        .select('id, email')
-        .contains('loyalists', [user?.id]);
+        .select('loyalists, ispremium')
+        .eq('id', user?.id)
+        .single();
       if (userError) throw userError;
 
-      const loyalistUserIds = usersWithLoyalists?.map((u) => u.id) || [];
-      if (loyalistUserIds.length === 0) return; // No users to notify
+      const loyalists = userData?.loyalists || [];
+      let targetUsers: string[] = [...loyalists];
 
-      // Create notification for each loyalist user
-      const notifications = loyalistUserIds.map((loyalistId: string) => ({
-        userid: loyalistId,
+      const { data: matchedUsersByCategory, error: categoryError } = await supabase
+        .from('user_insights')
+        .select('user_id')
+        .eq('recent_category', needCategory)
+        .neq('user_id', user?.id);
+      if (categoryError) {
+        logError(categoryError, { context: 'Error fetching users by category' });
+        setToast({ message: 'Error fetching matched users.', type: 'error' });
+      }
+
+      const { data: matchedUsersByTags, error: tagsError } = await supabase
+        .from('user_insights')
+        .select('user_id')
+        .contains('recent_tags', needTags)
+        .neq('user_id', user?.id);
+      if (tagsError) {
+        logError(tagsError, { context: 'Error fetching users by tags' });
+        setToast({ message: 'Error fetching matched users.', type: 'error' });
+      }
+
+      const { data: matchedUsersByLocation, error: locationError } = await supabase
+        .from('user_insights')
+        .select('user_id')
+        .ilike('recent_location', `%${needLocation.toLowerCase()}%`)
+        .neq('user_id', user?.id);
+      if (locationError) {
+        logError(locationError, { context: 'Error fetching users by location' });
+        setToast({ message: 'Error fetching matched users.', type: 'error' });
+      }
+
+      const matchedUserIds = [
+        ...(matchedUsersByCategory?.map((u) => u.user_id) || []),
+        ...(matchedUsersByTags?.map((u) => u.user_id) || []),
+        ...(matchedUsersByLocation?.map((u) => u.user_id) || []),
+      ];
+      targetUsers = [...new Set([...targetUsers, ...matchedUserIds])].filter(id => id !== user?.id);
+
+      if (userData?.ispremium && itemType === 'need') {
+        const { data: matchedOffers, error: offersError } = await supabase
+          .from('offers')
+          .select('vendorid')
+          .eq('category', needCategory)
+          .eq('is_premium', true)
+          .contains('premium_features', ['alert on relevant needs']);
+        if (offersError) {
+          logError(offersError, { context: 'Error fetching matched offers' });
+        } else {
+          const matchedOfferVendors = matchedOffers?.map((offer) => offer.vendorid) || [];
+          targetUsers = [...new Set([...targetUsers, ...matchedOfferVendors])].filter(id => id !== user?.id);
+        }
+      }
+
+      if (targetUsers.length === 0) return;
+
+      const notifications = targetUsers.map((userId: string) => ({
+        userid: userId,
         type: 'others',
         itemid: itemId,
         senderid: user?.id,
@@ -445,128 +510,66 @@ export default function NeedsPage() {
         .insert(notifications);
       if (notificationError) throw notificationError;
 
-      // ADDED: Send emails to all loyalists (always, as offline check not implemented for batch; see comment above)
-      for (const loyalist of usersWithLoyalists) {
-        const emailText = `${action.charAt(0).toUpperCase() + action.slice(1)} ${itemType} from ${emailToName(user?.email || 'Someone')}: "${itemTitle}". View it at ${process.env.NEXT_PUBLIC_APP_URL}/need/${itemId}.`;
-        const emailHtml = `
-          <div style="font-family: Arial, sans-serif; padding: 20px;">
-            <h1>${action.charAt(0).toUpperCase() + action.slice(1)} ${itemType} Notification</h1>
-            <p>You have a ${action} ${itemType} from <strong>${emailToName(user?.email || 'Someone')}</strong>:</p>
-            <p>"<strong>${itemTitle}</strong>"</p>
-            <p>
-              <a href="${process.env.NEXT_PUBLIC_APP_URL}/need/${itemId}" style="display: inline-block; padding: 10px 20px; background-color: #4F7942; color: #ffffff; text-decoration: none; border-radius: 5px;">
-                View ${itemType}
-              </a>
-            </p>
-            <p>Best regards,<br>SkwerMkt Team</p>
-          </div>
-        `;
-
-        try {
-          await fetch('/api/send-email', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              to: loyalist.email,
-              subject: `${action.charAt(0).toUpperCase() + action.slice(1)} ${itemType}: ${itemTitle}`,
-              text: emailText,
-              html: emailHtml,
-            }),
-          });
-        } catch (emailError) {
-          logError(emailError, { context: 'Failed to send email to loyalist' });
-        }
+      let onlineUsers: Set<string>;
+      try {
+        onlineUsers = await getOnlineUsers();
+      } catch (error) {
+        logError(error, { context: 'Error fetching online users in createNotifications' });
+        onlineUsers = new Set();
       }
 
-      logError('Notifications and emails sent for users with current user in their loyalists');
+      const emailPromises = targetUsers
+        .filter(userId => !onlineUsers.has(userId))
+        .map(async (userId) => {
+          try {
+            const { data: recipientData, error: recipientError } = await supabase
+              .from('users')
+              .select('email')
+              .eq('id', userId)
+              .single();
+            if (recipientError) {
+              logError(recipientError, { context: `Error fetching email for user ${userId}` });
+              return;
+            }
+
+            const emailText = `A need you might be interested in, "${itemTitle}", has been ${action} by ${emailToName(user?.email || 'Someone')}. View it at ${process.env.NEXT_PUBLIC_APP_URL}/need/${itemId}.`;
+            const emailHtml = `
+              <div style="font-family: Arial, sans-serif; padding: 20px;">
+                <h1>Need ${action.charAt(0).toUpperCase() + action.slice(1)} Notification</h1>
+                <p>A need you might be interested in, "<strong>${itemTitle}</strong>", has been ${action} by <strong>${emailToName(user?.email || 'Someone')}</strong>.</p>
+                <p>
+                  <a href="${process.env.NEXT_PUBLIC_APP_URL}/need/${itemId}" style="display: inline-block; padding: 10px 20px; background-color: #4F7942; color: #ffffff; text-decoration: none; border-radius: 5px;">
+                    View Need
+                  </a>
+                </p>
+                <p>Best regards,<br>SkwerMkt Team</p>
+              </div>
+            `;
+
+            const response = await fetch('/api/send-email', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                to: recipientData.email,
+                subject: `Need ${action.charAt(0).toUpperCase() + action.slice(1)}: ${itemTitle}`,
+                text: emailText,
+                html: emailHtml,
+              }),
+            });
+
+            if (!response.ok) {
+              const errorData = await response.json();
+              logError(errorData, { context: `Email send failed for ${recipientData.email}` });
+            }
+          } catch (error) {
+            logError(error, { context: `Error in email process for user ${userId}` });
+          }
+        });
+
+      await Promise.all(emailPromises);
     } catch (error) {
-      logError(error, { context: 'Error creating notifications for loyalists' });
-      setToast({ message: 'Error occured.', type: 'error' });
-    }
-  };
-
-  // ADDED: New function to create notifications (and emails) for premium offer owners with "alert on relevant needs" feature
-  const createNotificationsForPremiumOffers = async (need: Need, action: 'created' | 'updated') => {
-    try {
-      // Query premium offers with the feature, matching category exactly and location via ilike for partial matches (e.g., city/suburb)
-      const { data: premiumOffers, error: offerError } = await supabase
-        .from('offers')
-        .select('id, vendorid, title')
-        .eq('is_premium', true)
-        .contains('premium_features', ['alert on relevant needs'])
-        .eq('category', need.category)
-        .ilike('location', `%${need.location}%`);
-      if (offerError) throw offerError;
-
-      const vendorIds = [...new Set(premiumOffers.map((o) => o.vendorid))];
-      if (vendorIds.length === 0) return;
-
-      // Fetch vendor emails
-      const { data: vendors, error: vendorError } = await supabase
-        .from('users')
-        .select('id, email')
-        .in('id', vendorIds);
-      if (vendorError) throw vendorError;
-
-      const vendorMap = new Map(vendors?.map((v) => [v.id, v]) || []);
-
-      // Create notifications for each unique vendor
-      const notifications = vendorIds.map((vendorId: string) => ({
-        userid: vendorId,
-        type: 'relevant need alert',
-        itemid: need.id,
-        senderid: need.customerid, // Sender is the need creator
-        message: `${action} relevant need: ${need.title} (matches your offer)`,
-        isread: false,
-        createdat: new Date().toISOString(),
-        itemtype: 'need',
-      }));
-
-      const { error: notificationError } = await supabase
-        .from('notifications')
-        .insert(notifications);
-      if (notificationError) throw notificationError;
-
-      // Send emails to all matching vendors (always, as batch offline check not implemented; see comment in createNotificationsForLoyalists)
-      for (const offer of premiumOffers) {
-        const vendor = vendorMap.get(offer.vendorid);
-        if (!vendor) continue;
-
-        const emailText = `${action.charAt(0).toUpperCase() + action.slice(1)} relevant need "${need.title}" matching your offer "${offer.title}". View it at ${process.env.NEXT_PUBLIC_APP_URL}/need/${need.id}.`;
-        const emailHtml = `
-          <div style="font-family: Arial, sans-serif; padding: 20px;">
-            <h1>Relevant ${action} Need Alert</h1>
-            <p>A new ${action} need <strong>"${need.title}"</strong> matches your premium offer <strong>"${offer.title}"</strong>:</p>
-            <p>Category: ${need.category} | Location: ${need.location}</p>
-            <p>
-              <a href="${process.env.NEXT_PUBLIC_APP_URL}/need/${need.id}" style="display: inline-block; padding: 10px 20px; background-color: #4F7942; color: #ffffff; text-decoration: none; border-radius: 5px;">
-                View Need
-              </a>
-            </p>
-            <p>Best regards,<br>SkwerMkt Team</p>
-          </div>
-        `;
-
-        try {
-          await fetch('/api/send-email', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              to: vendor.email,
-              subject: `Relevant ${action} Need Alert: ${need.title}`,
-              text: emailText,
-              html: emailHtml,
-            }),
-          });
-        } catch (emailError) {
-          logError(emailError, { context: 'Failed to send email to premium vendor' });
-        }
-      }
-
-      logError('Notifications and emails created for premium offer owners with relevant need alerts');
-    } catch (error) {
-      logError(error, { context: 'Error creating notifications for premium offers' });
-      setToast({ message: 'Error creating premium notifications.', type: 'error' });
+      logError(error, { context: 'Error creating notifications' });
+      setToast({ message: 'Error creating notifications.', type: 'error' });
     }
   };
 
@@ -611,40 +614,39 @@ export default function NeedsPage() {
       updatedat: new Date().toISOString(),
     };
 
+      setIsLoading(true);
+
     const categoryUpdated = await checkAndUpdateCategory(editedNeed.category, editedNeed?.is_service ?? false);
     if (!categoryUpdated) {
       logError('category not updated', { context: 'handlesubmitneeds' });
     }
 
     setNeed(updatedNeed);
-    setIsEditing(false);
 
     try {
-      setIsLoading(true);
       const { error } = await supabase
         .from('needs')
         .update(updatedNeed)
         .eq('id', need.id);
       if (error) throw error;
 
-      // Send notifications if online
       if (navigator.onLine) {
-        await createNotificationsForLoyalists(
+        await createNotifications(
           need.id,
           updatedNeed.title,
           'need',
-          'updated'
+          'updated',
+          updatedNeed.category || '',
+          updatedNeed.tags || [],
+          updatedNeed.location || ''
         );
-        // ADDED: Notify premium offer owners with relevant need alerts
-        await createNotificationsForPremiumOffers(updatedNeed, 'updated');
       } else {
-        setToast({ message: 'You are offline. Notifications for loyalists will not be sent.', type: 'info' });
+        setToast({ message: 'You are offline. Notifications will not be sent.', type: 'info' });
       }
 
       try {
         await getUserInteraction({
           recentPrice: updatedNeed.price,
-          recentCurrency: updatedNeed.currency,
           recentCategory: updatedNeed.category,
           recentLocation: updatedNeed.location,
           recentTags: updatedNeed.tags || [],
@@ -785,21 +787,6 @@ export default function NeedsPage() {
               <span className="font-medium text-[var(--primary)]">Price: </span>
               {isEditing ? (
                 <>
-                  <div className='flex gap-2 items-center my-2'>
-                    <Dropdown
-                      label="Currency"
-                      options={currencyCodes}
-                      onSelect={(val) => setCurrency(val as string)}
-                    />
-                    <input
-                      type="text"
-                      value={editedNeed?.currency ?? ''}
-                      readOnly
-                      placeholder="Enter a currency"
-                      className="flex-[1] h-full outline-none"
-                      onChange={(e) => setEditedNeed((prev) => (prev ? { ...prev, currency: e.target.value as string } : prev))}
-                    />
-                  </div>
                   <div className="flex gap-2">
                     <input
                       type="number"
@@ -821,7 +808,7 @@ export default function NeedsPage() {
                   </div>
                 </>
               ) : (
-                `${getCurrencySymbol(need.currency ?? 'USD')}${need.price} ${need.priceunit}`
+                `${displayPrice} ${need.priceunit}`
               )}
             </div>
             <div className="text-sm mt-2">
@@ -873,7 +860,7 @@ export default function NeedsPage() {
                 <>
                   <button
                     onClick={saveEdit}
-                    className="bg-[var(--primary)] cursor-pointer text-[var(--white)] px-6 py-2 rounded-full hover:opacity-[.75] transition-all"
+                    className="bg-[var(--primary)] flex items-center gap-2 cursor-pointer text-[var(--white)] px-6 py-2 rounded-full hover:opacity-[.75] transition-all"
                     aria-label="Save update"
                   >
                     Save Update {isLoading && <Image src={'/loader.svg'} width={30} height={30} alt='loading..' />}

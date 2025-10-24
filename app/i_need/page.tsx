@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { Need, Category, Toast, NetworkInformation, NavigatorNetwork, currencyCodes } from '@/types';
+import { Need, Category, Toast, NetworkInformation, NavigatorNetwork } from '@/types';
 import { IoReturnUpBack } from 'react-icons/io5';
 import { BiMessageSquareEdit } from 'react-icons/bi';
 import moment from 'moment';
@@ -24,6 +24,7 @@ import { useDebounce } from '@/utils/useDebounce';
 import { rateLimitThis } from '@/utils/rateLimitThis';
 import { logError } from '@/utils/logError';
 import { checkAndUpdateCategory } from '@/utils/catCheck';
+import { getOnlineUsers } from '@/utils/getOnlineUsers';
 
 export default function CustomerNeedsPage() {
   const router = useRouter();
@@ -36,7 +37,6 @@ export default function CustomerNeedsPage() {
   const [allNeeds, setAllNeeds] = useState<Need[]>([]);
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [category, setCategory] = useState<Category | null>(null);
-  const [currency, setCurrency] = useState<string | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const [isConfirm, setIsConfirm] = useState<boolean>(false);
   const [needToDelete, setNeedToDelete] = useState<string | null>(null);
@@ -229,67 +229,109 @@ export default function CustomerNeedsPage() {
       if (notificationError) throw notificationError;
 
       // ADDED: Send emails to all loyalists (always, as offline check not implemented for batch; see comment above)
-      for (const loyalist of usersWithLoyalists) {
-        const emailText = `${action.charAt(0).toUpperCase() + action.slice(1)} ${itemType} from ${emailToName(user?.email || 'Someone')}: "${itemTitle}". View it at ${process.env.NEXT_PUBLIC_APP_URL}/need/${itemId}.`;
-        const emailHtml = `
-          <div style="font-family: Arial, sans-serif; padding: 20px;">
-            <h1>${action.charAt(0).toUpperCase() + action.slice(1)} ${itemType} Notification</h1>
-            <p>You have a ${action} ${itemType} from <strong>${emailToName(user?.email || 'Someone')}</strong>:</p>
-            <p>"<strong>${itemTitle}</strong>"</p>
-            <p>
-              <a href="${process.env.NEXT_PUBLIC_APP_URL}/need/${itemId}" style="display: inline-block; padding: 10px 20px; background-color: #4F7942; color: #ffffff; text-decoration: none; border-radius: 5px;">
-                View ${itemType}
-              </a>
-            </p>
-            <p>Best regards,<br>SkwerMkt Team</p>
-          </div>
-        `;
-
-        try {
-          await fetch('/api/send-email', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              to: loyalist.email,
-              subject: `${action.charAt(0).toUpperCase() + action.slice(1)} ${itemType}: ${itemTitle}`,
-              text: emailText,
-              html: emailHtml,
-            }),
-          });
-        } catch (emailError) {
-          logError(emailError, { context: 'Failed to send email to loyalist' });
-        }
-      }
-
-      logError('Notifications and emails sent for users with current user in their loyalists');
+     let onlineUsers: Set<string>;
+    try {
+      onlineUsers = await getOnlineUsers();
     } catch (error) {
-      logError(error, { context: 'Error creating notifications for loyalists' });
-      setToast({ message: 'Error creating notifications for loyalists.', type: 'error' });
+      logError(error, { context: 'Error fetching online users in createNotificationsForLoyalists' });
+      onlineUsers = new Set(); // Fallback to empty set, assume all offline
     }
-  };
+
+    // Send emails only to offline loyalists
+    for (const loyalist of usersWithLoyalists) {
+      if (onlineUsers.has(loyalist.id)) continue; // Skip online users
+
+      const emailText = `${action.charAt(0).toUpperCase() + action.slice(1)} ${itemType} from ${emailToName(user?.email || 'Someone')}: "${itemTitle}". View it at ${process.env.NEXT_PUBLIC_APP_URL}/need/${itemId}.`;
+      const emailHtml = `
+        <div style="font-family: Arial, sans-serif; padding: 20px;">
+          <h1>${action.charAt(0).toUpperCase() + action.slice(1)} ${itemType} Notification</h1>
+          <p>You have a ${action} ${itemType} from <strong>${emailToName(user?.email || 'Someone')}</strong>:</p>
+          <p>"<strong>${itemTitle}</strong>"</p>
+          <p>
+            <a href="${process.env.NEXT_PUBLIC_APP_URL}/need/${itemId}" style="display: inline-block; padding: 10px 20px; background-color: #4F7942; color: #ffffff; text-decoration: none; border-radius: 5px;">
+              View ${itemType}
+            </a>
+          </p>
+          <p>Best regards,<br>SkwerMkt Team</p>
+        </div>
+      `;
+
+      try {
+        await fetch('/api/send-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            to: loyalist.email,
+            subject: `${action.charAt(0).toUpperCase() + action.slice(1)} ${itemType}: ${itemTitle}`,
+            text: emailText,
+            html: emailHtml,
+          }),
+        });
+      } catch (emailError) {
+        logError(emailError, { context: 'Failed to send email to loyalist' });
+      }
+    }
+  } catch (error) {
+    logError(error, { context: 'Error creating notifications for loyalists' });
+    setToast({ message: 'Error creating notifications for loyalists.', type: 'error' });
+  }
+};
 
   // ADDED: New function to create notifications (and emails) for premium offer owners with "alert on relevant needs" feature
   const createNotificationsForPremiumOffers = async (need: Need, action: 'created' | 'updated') => {
     try {
-      // Helper to check tag overlap
-      const hasTagOverlap = (offerTags: string[] | null, needTags: string[] | null): boolean => {
-        if (!offerTags || !needTags) return false;
-        return offerTags.some(tag => needTags.includes(tag));
-      };
+      // Query user_insights for vendors with matching recentCategory
+      const { data: matchedVendorsByCategory, error: categoryError } = await supabase
+        .from("user_insights")
+        .select("user_id")
+        .eq("recent_category", need.category)
+        .neq("user_id", need.customerid);
+      if (categoryError) {
+        console.error("Error fetching vendors by category:", categoryError);
+      }
 
-      // Query premium offers with the feature, matching category exactly and location via ilike for partial matches (e.g., city/suburb)
+      // Query user_insights for vendors with matching recentTags (using array containment)
+      const { data: matchedVendorsByTags, error: tagsError } = await supabase
+        .from("user_insights")
+        .select("user_id")
+        .contains("recent_tags", need.tags || [])
+        .neq("user_id", need.customerid);
+      if (tagsError) {
+        console.error("Error fetching vendors by tags:", tagsError);
+      }
+
+      // Query user_insights for vendors with matching recentLocation (using ILIKE for partial matches)
+      const { data: matchedVendorsByLocation, error: locationError } = await supabase
+        .from("user_insights")
+        .select("user_id")
+        .ilike("recent_location", `%${need.location && need.location.toLowerCase()}%`)
+        .neq("user_id", need.customerid);
+      if (locationError) {
+        console.error("Error fetching vendors by location:", locationError);
+      }
+
+      // Combine unique vendor IDs from category, tags, and location
+      const matchedVendorIds = [
+        ...(matchedVendorsByCategory?.map((u) => u.user_id) || []),
+        ...(matchedVendorsByTags?.map((u) => u.user_id) || []),
+        ...(matchedVendorsByLocation?.map((u) => u.user_id) || []),
+      ];
+
+      const uniqueVendorIds = [...new Set(matchedVendorIds)];
+
+      if (uniqueVendorIds.length === 0) return;
+
+      // Query premium offers for these vendors with 'alert on relevant needs' feature
       const { data: premiumOffers, error: offerError } = await supabase
         .from('offers')
-        .select('id, vendorid, title, tags')
+        .select('id, vendorid, title')
         .eq('is_premium', true)
         .contains('premium_features', ['alert on relevant needs'])
         .eq('category', need.category)
-        .ilike('location', `%${need.location}%`);
+        .in('vendorid', uniqueVendorIds);
       if (offerError) throw offerError;
 
-      // ADDED: Filter for tag overlap (at least one common tag)
-      const filteredOffers = premiumOffers?.filter(offer => hasTagOverlap(offer.tags, need.tags)) || [];
-      const vendorIds = [...new Set(filteredOffers.map((o) => o.vendorid))];
+      const vendorIds = [...new Set(premiumOffers?.map((o) => o.vendorid) || [])];
       if (vendorIds.length === 0) return;
 
       // Fetch vendor emails
@@ -306,7 +348,7 @@ export default function CustomerNeedsPage() {
         userid: vendorId,
         type: 'relevant need alert',
         itemid: need.id,
-        senderid: need.customerid, // Sender is the need creator
+        senderid: need.customerid,
         message: `${action} relevant need: ${need.title} (matches your offer)`,
         isread: false,
         createdat: new Date().toISOString(),
@@ -318,15 +360,23 @@ export default function CustomerNeedsPage() {
         .insert(notifications);
       if (notificationError) throw notificationError;
 
-      // Send emails to all matching vendors (always, as batch offline check not implemented; see comment in createNotificationsForLoyalists)
-      for (const offer of filteredOffers) {
+      // Send emails to offline vendors
+      let onlineUsers: Set<string>;
+      try {
+        onlineUsers = await getOnlineUsers();
+      } catch (error) {
+        logError(error, { context: 'Error fetching online users in createNotificationsForPremiumOffers' });
+        onlineUsers = new Set();
+      }
+
+      for (const offer of premiumOffers) {
         const vendor = vendorMap.get(offer.vendorid);
-        if (!vendor) continue;
+        if (!vendor || onlineUsers.has(vendor.id)) continue;
 
         const emailText = `${action.charAt(0).toUpperCase() + action.slice(1)} relevant need "${need.title}" matching your offer "${offer.title}". View it at ${process.env.NEXT_PUBLIC_APP_URL}/need/${need.id}.`;
         const emailHtml = `
           <div style="font-family: Arial, sans-serif; padding: 20px;">
-            <h1>Relevant ${action} Need Alert</h1>
+            <h1>Relevant ${action.charAt(0).toUpperCase() + action.slice(1)} Need Alert</h1>
             <p>A new ${action} need <strong>"${need.title}"</strong> matches your premium offer <strong>"${offer.title}"</strong>:</p>
             <p>Category: ${need.category} | Location: ${need.location}</p>
             <p>
@@ -344,7 +394,7 @@ export default function CustomerNeedsPage() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               to: vendor.email,
-              subject: `Relevant ${action} Need Alert: ${need.title}`,
+              subject: `Relevant ${action.charAt(0).toUpperCase() + action.slice(1)} Need Alert: ${need.title}`,
               text: emailText,
               html: emailHtml,
             }),
@@ -353,13 +403,12 @@ export default function CustomerNeedsPage() {
           logError(emailError, { context: 'Failed to send email to premium vendor' });
         }
       }
-
-      logError('Notifications and emails created for premium offer owners with relevant need alerts');
     } catch (error) {
       logError(error, { context: 'Error creating notifications for premium offers' });
       setToast({ message: 'Error creating premium notifications.', type: 'error' });
     }
   };
+
 
   const handleSubmitNeed = async (): Promise<void> => {
     rateLimitThis(1, 5000, `Submitting new need`);
@@ -381,9 +430,7 @@ export default function CustomerNeedsPage() {
 
     const categoryUpdated = await checkAndUpdateCategory(newNeed.category, newNeed?.is_service ?? false);
     if (!categoryUpdated) {
-      setToast({ message: 'An issue occured, try again.', type: 'error' });
       logError('category not updated', { context: 'handlesubmitneeds' });
-      return;
     }
 
     const newNeedObj: Omit<Need, 'id'> = {
@@ -393,7 +440,6 @@ export default function CustomerNeedsPage() {
       category: newNeed.category,
       price: Number(newNeed.price),
       priceunit: newNeed.priceunit || 'per unit',
-      currency: newNeed.currency || 'NGN',
       location: newNeed.location,
       createdat: new Date().toISOString(),
       updatedat: new Date().toISOString(),
@@ -429,7 +475,7 @@ export default function CustomerNeedsPage() {
 
     setToast({ message: 'Need created successfully.', type: 'success' });
     try {
-      await getUserInteraction({ recentPrice: newNeed.price, recentCurrency: newNeed.currency ?? 'NGN', recentCategory: newNeed.category, recentLocation: newNeed.location, recentTags: newNeed.tags || [] });
+      await getUserInteraction({ recentPrice: newNeed.price, recentCategory: newNeed.category, recentLocation: newNeed.location, recentTags: newNeed.tags || [] });
     } catch (error) {
       setToast({ message: 'A slight error occured.', type: 'error' });
       logError(error, { context: 'Failed to update user interactions.' });
@@ -504,16 +550,13 @@ export default function CustomerNeedsPage() {
           logError(error, { context: 'Failed to load category suggestions' });
         }
       }
-      if (currency !== null && isMounted) {
-        setNewNeed((prev) => ({ ...prev, currency }));
-      }
     };
 
     updateNeed();
     return () => {
       isMounted = false;
     };
-  }, [category, currency, newNeed?.title, newNeed?.description, previousSuggestion]);
+  }, [category, newNeed?.title, newNeed?.description, previousSuggestion]);
 
   useEffect(() => {
     const fetchTags = async () => {
@@ -724,15 +767,15 @@ export default function CustomerNeedsPage() {
                 value={newNeed.title || ''}
                 onChange={(e) => setNewNeed((prev) => ({ ...prev, title: e.target.value }))}
                 placeholder="Title"
-                className="w-full p-2 mb-2 border-b border-[var(--secondary)] outline-none"
+                className="w-full p-2 mb-2 border-b border-[var(--light)] outline-none"
               />
               <textarea
                 value={newNeed.description || ''}
                 onChange={(e) => setNewNeed((prev) => ({ ...prev, description: e.target.value }))}
                 placeholder="Description"
-                className="w-full p-2 mb-2 border-b py-0 border-[var(--secondary)] outline-none min-h-[30px]"
+                className="w-full p-2 mb-2 border-b py-0 border-[var(--light)] outline-none min-h-[30px]"
               />
-              <div className="flex items-center p-2 mb-2 border-b border-[var(--secondary)] gap-2 relative">
+              <div className="flex items-center p-2 mb-2 border-b border-[var(--light)] gap-2 relative">
                 <Dropdown
                   label="Category"
                   onSelect={handleCategorySelect} // MODIFIED: Use new handler
@@ -774,29 +817,15 @@ export default function CustomerNeedsPage() {
                 value={newNeed.price || ''}
                 onChange={(e) => setNewNeed((prev) => ({ ...prev, price: Number(e.target.value) }))}
                 placeholder="Price"
-                className="w-full p-2 mb-2 border-b border-[var(--secondary)] outline-none"
+                className="w-full p-2 mb-2 border-b border-[var(--light)] outline-none"
               />
               <input
                 type="text"
                 value={newNeed.priceunit || ''}
                 onChange={(e) => setNewNeed((prev) => ({ ...prev, priceunit: e.target.value }))}
                 placeholder="Price Unit (e.g., per unit)"
-                className="w-full p-2 mb-2 border-b border-[var(--secondary)] outline-none"
+                className="w-full p-2 mb-2 border-b border-[var(--light)] outline-none"
               />
-              <div className="flex items-center p-2 mb-2 border-b border-[var(--secondary)] gap-2">
-                <Dropdown
-                  label="Currency"
-                  options={currencyCodes}
-                  onSelect={(val) => setCurrency(val as string)}
-                />
-                <input
-                  type="text"
-                  value={newNeed.currency || ''}
-                  readOnly
-                  placeholder="Enter a currency"
-                  className="flex-[1] h-full outline-none"
-                />
-              </div>
               <input
                 type="text"
                 value={tagsInput}
@@ -810,14 +839,14 @@ export default function CustomerNeedsPage() {
                     ? `Try tags like: ${availableTags.slice(0, 3).join(', ')}...`
                     : 'Enter tags, comma-separated'
                 }
-                className="w-full p-2 mb-2 border-b border-[var(--secondary)] outline-none"
+                className="w-full p-2 mb-2 border-b border-[var(--light)] outline-none"
               />
               <input
                 type="text"
                 value={newNeed.location || ''}
                 onChange={(e) => setNewNeed((prev) => ({ ...prev, location: e.target.value }))}
                 placeholder="Location"
-                className="w-full p-2 mb-2 border-b border-[var(--secondary)] outline-none"
+                className="w-full p-2 mb-2 border-b border-[var(--light)] outline-none"
               />
               <button
                 onClick={handleSubmitNeed}

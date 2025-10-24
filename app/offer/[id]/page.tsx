@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { Offer, Media, Comment, Category, Message, Notification, Toast, NetworkInformation, NavigatorNetwork, getCurrencySymbol, currencyCodes } from '@/types/index';
+import { Offer, Media, Comment, Category, Message, Notification, Toast, NetworkInformation, NavigatorNetwork } from '@/types/index';
 import { GoDotFill } from 'react-icons/go';
 import { IoPricetagOutline, IoReturnUpBack } from 'react-icons/io5';
 import { IoIosRemoveCircleOutline } from 'react-icons/io';
@@ -20,54 +20,15 @@ import { NotificationIcon } from '@/components/NotificationIcon';
 import ReturnableComponent from '@/components/ReturnableComponent';
 import Dropdown from '@/components/DropDown';
 import { BsHandThumbsDown, BsHandThumbsDownFill } from 'react-icons/bs';
-import { processVideo } from '@/utils/videoUtils';
-import { useUserPresence } from '@/hooks/useUserPresence';
+import { processVideo } from '@/utils/videoUtils'; 
 import Link from 'next/link';
 import PremiumOfferBtn from '@/components/PremiumOfferBtn';
 import { rateLimitThis } from '@/utils/rateLimitThis';
 import { logError } from '@/utils/logError';
 import PatronizeBtn from '@/components/PatronizeBtn';
-
-const getOnlineUsers = async (): Promise<Set<string>> => {
-  return new Promise((resolve, reject) => {
-    let resolved = false;
-    const channel = supabase.channel('presence-channel');
-
-    const timeout = setTimeout(() => {
-      if (!resolved) {
-        resolved = true;
-        channel.unsubscribe();
-        resolve(new Set()); // Return empty set on timeout
-      }
-    }, 5000);
-
-    channel
-      .on('presence', { event: 'sync' }, () => {
-        if (!resolved) {
-          resolved = true;
-          clearTimeout(timeout);
-          try {
-            const state = channel.presenceState();
-            const onlineUsers = new Set(Object.keys(state));
-            resolve(onlineUsers);
-          } catch (error) {
-            reject(error);
-          } finally {
-            channel.unsubscribe();
-          }
-        }
-      })
-      .subscribe((status, err) => {
-        if (status !== 'SUBSCRIBED' && !resolved) {
-          resolved = true;
-          clearTimeout(timeout);
-          reject(err || new Error('Subscription failed'));
-          channel.unsubscribe();
-        }
-      });
-  });
-};
-
+import { getOnlineUsers } from '@/utils/getOnlineUsers';
+import { checkAndUpdateCategory } from '@/utils/catCheck';
+import { convertPrice } from '@/utils/currencyConverter';
 
 export default function OfferPage() {
   const { id } = useParams();
@@ -102,20 +63,26 @@ export default function OfferPage() {
   const audioApproveRef = useRef<HTMLAudioElement>(null);
   const [tagsText, setTagsText] = useState(editedOffer?.tags?.join(", ") || "");
   const [category, setCategory] = useState<Category | null>(null);
-  const [currency, setCurrency] = useState<string | null>(null);
   const [isProcessingVideo, setIsProcessingVideo] = useState<{ index: number, value: boolean }>({ index: -1, value: false });
-  const isRecipientOnline = useUserPresence(offer?.vendorid);
   const [showTypePopup, setShowTypePopup] = useState<boolean>(false);
   const inputRef = useRef<HTMLInputElement>(null);
+   const [displayPrice, setDisplayPrice] = useState<string>('');
+
+     useEffect(() => {
+    const updatePrices = async () => {
+      const price = await convertPrice(offer?.price ?? 0, user?.country);
+      setDisplayPrice(price);
+    };
+    if (offer) {
+      updatePrices();
+    }
+  }, [offer?.price, offer, user?.country]);
 
   useEffect(() => {
     if (category !== null) {
       setEditedOffer((prev) => ({ ...prev, category }));
     }
-    if (currency !== null) {
-      setEditedOffer((prev) => ({ ...prev, currency }));
-    }
-  }, [category, currency]);
+  }, [category]);
 
   // Fetch offer from Supabase
   const { data: offerData, error: offerError } = useSupabaseQuery<Offer>(
@@ -391,7 +358,7 @@ export default function OfferPage() {
     ? [
       `Hi, I'm interested in your "${offer.title}". Can we discuss the details?`,
       `Hello! This ${offer.category} offer looks great. What's the availability in ${offer.location}?`,
-      `Greetings, I'd like to inquire about "${offer.title}" priced at ${getCurrencySymbol(offer.currency ?? 'USD')}${offer.price} ${offer.priceunit}. Let's chat!`,
+      `Greetings, I'd like to inquire about "${offer.title}" priced at ${displayPrice} ${offer.priceunit}. Let's chat!`,
     ]
     : [];
 
@@ -642,55 +609,63 @@ export default function OfferPage() {
         .insert([notification]);
       if (notificationError) throw notificationError;
 
-      if (isRecipientOnline === false) {
-        const { data: recipientData, error: recipientError } = await supabase
-          .from('users')
-          .select('email')
-          .eq('id', newMessage.receiverid)
-          .single();
-        if (recipientError) {
-          throw recipientError;
-        }
+ let onlineUsers: Set<string>;
+    try {
+      onlineUsers = await getOnlineUsers();
+    } catch (error) {
+      logError(error, { context: 'Error fetching online users in addMessage' });
+      onlineUsers = new Set(); // Fallback to empty set
+    }
 
-        const emailText = `You have a new message from ${emailToName(user?.email || 'Someone')} regarding the offer "${offer.title}": "${contentToSend}". View it at ${process.env.NEXT_PUBLIC_APP_URL}/notifications.`;
-        const emailHtml = `
-    <div style="font-family: Arial, sans-serif; padding: 20px;">
-      <h1>New Message Notification</h1>
-      <p>You have a new message from <strong>${emailToName(user?.email || 'Someone')}</strong> regarding the offer "<strong>${offer.title}</strong>":</p>
-      <p>"${contentToSend}"</p>
-      <p>
-        <a href="${process.env.NEXT_PUBLIC_APP_URL}/notifications" style="display: inline-block; padding: 10px 20px; background-color: #4F7942; color: #ffffff; text-decoration: none; border-radius: 5px;">
-          View Message
-        </a>
-      </p>
-      <p>Best regards,<br>SkwerMkt Team</p>
-    </div>
-  `;
-
-        try {
-          await fetch('/api/send-email', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              to: recipientData.email,
-              subject: `New Message Regarding Offer: ${offer.title}`,
-              text: emailText,
-              html: emailHtml,
-            }),
-          });
-        } catch (emailError) {
-          logError(emailError, { context: `add message` });
-          setToast({ message: 'Message sent, but user is offline.', type: 'info' });
-        }
+    if (!onlineUsers.has(newMessage.receiverid)) {
+      const { data: recipientData, error: recipientError } = await supabase
+        .from('users')
+        .select('email')
+        .eq('id', newMessage.receiverid)
+        .single();
+      if (recipientError) {
+        throw recipientError;
       }
 
-      mutateMessages();
-    } catch (error) {
-      logError(error, { context: 'Error sending message or creating notification' });
-      setMessagesList((prev) => prev.filter((m) => m.id !== tempMessageId));
-      setToast({ message: 'Error sending message.', type: 'error' });
+      const emailText = `You have a new message from ${emailToName(user?.email || 'Someone')} regarding the offer "${offer.title}": "${contentToSend}". View it at ${process.env.NEXT_PUBLIC_APP_URL}/notifications.`;
+      const emailHtml = `
+        <div style="font-family: Arial, sans-serif; padding: 20px;">
+          <h1>New Message Notification</h1>
+          <p>You have a new message from <strong>${emailToName(user?.email || 'Someone')}</strong> regarding the offer "<strong>${offer.title}</strong>":</p>
+          <p>"${contentToSend}"</p>
+          <p>
+            <a href="${process.env.NEXT_PUBLIC_APP_URL}/notifications" style="display: inline-block; padding: 10px 20px; background-color: #4F7942; color: #ffffff; text-decoration: none; border-radius: 5px;">
+              View Message
+            </a>
+          </p>
+          <p>Best regards,<br>SkwerMkt Team</p>
+        </div>
+      `;
+
+      try {
+        await fetch('/api/send-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            to: recipientData.email,
+            subject: `New Message Regarding Offer: ${offer.title}`,
+            text: emailText,
+            html: emailHtml,
+          }),
+        });
+      } catch (emailError) {
+        logError(emailError, { context: `add message` });
+        setToast({ message: 'Message sent, but user is offline.', type: 'info' });
+      }
     }
-  };
+
+    mutateMessages();
+  } catch (error) {
+    logError(error, { context: 'Error sending message or creating notification' });
+    setMessagesList((prev) => prev.filter((m) => m.id !== tempMessageId));
+    setToast({ message: 'Error sending message.', type: 'error' });
+  }
+};
 
   // Delete message
   const deleteMessage = async (messageId: string) => {
@@ -729,79 +704,107 @@ export default function OfferPage() {
     }
   };
 
-  // Modified: Renamed createNotificationsForLoyalists to createNotifications and expanded it to handle loyalists, matched users, and matched needs for premium users
-  const createNotifications = async (itemId: string, itemTitle: string, itemType: 'offer' | 'need', action: 'created' | 'updated', offerCategory: string, offerTags: string[], offerLocation: string) => {
+const createNotifications = async (itemId: string, itemTitle: string, itemType: 'offer' | 'need', action: 'created' | 'updated', offerCategory: string, offerTags: string[], offerLocation: string) => {
+  try {
+    // Fetch the current user's loyalists and premium status
+    const { data: userData, error: userError } = await supabase
+      .from('users')
+      .select('loyalists, ispremium')
+      .eq('id', user?.id)
+      .single();
+    if (userError) throw userError;
+
+    const loyalists = userData?.loyalists || [];
+    let targetUsers: string[] = [...loyalists];
+
+    // Query user_insights for matching users by category
+    const { data: matchedUsersByCategory, error: categoryError } = await supabase
+      .from('user_insights')
+      .select('user_id')
+      .eq('recent_category', offerCategory)
+      .neq('user_id', user?.id);
+    if (categoryError) {
+      logError(categoryError, { context: 'Error fetching users by category' });
+      setToast({ message: 'Error fetching matched users.', type: 'error' });
+    }
+
+    // Query user_insights for matching users by tags
+    const { data: matchedUsersByTags, error: tagsError } = await supabase
+      .from('user_insights')
+      .select('user_id')
+      .contains('recent_tags', offerTags)
+      .neq('user_id', user?.id);
+    if (tagsError) {
+      logError(tagsError, { context: 'Error fetching users by tags' });
+      setToast({ message: 'Error fetching matched users.', type: 'error' });
+    }
+
+    // Query user_insights for matching users by location
+    const { data: matchedUsersByLocation, error: locationError } = await supabase
+      .from('user_insights')
+      .select('user_id')
+      .ilike('recent_location', `%${offerLocation.toLowerCase()}%`)
+      .neq('user_id', user?.id);
+    if (locationError) {
+      logError(locationError, { context: 'Error fetching users by location' });
+      setToast({ message: 'Error fetching matched users.', type: 'error' });
+    }
+
+    // Combine unique user IDs from category, tags, location, and loyalists
+    const matchedUserIds = [
+      ...(matchedUsersByCategory?.map((u) => u.user_id) || []),
+      ...(matchedUsersByTags?.map((u) => u.user_id) || []),
+      ...(matchedUsersByLocation?.map((u) => u.user_id) || []),
+    ];
+    targetUsers = [...new Set([...targetUsers, ...matchedUserIds])].filter(id => id !== user?.id);
+
+    // For premium users, include users with matching needs
+    if (userData?.ispremium && itemType === 'offer') {
+      const { data: matchedNeeds, error: needsError } = await supabase
+        .from('needs')
+        .select('userid')
+        .eq('category', offerCategory);
+      if (needsError) {
+        logError(needsError, { context: 'Error fetching matched needs' });
+      } else {
+        const matchedNeedsUsers = matchedNeeds?.map((need) => need.userid) || [];
+        targetUsers = [...new Set([...targetUsers, ...matchedNeedsUsers])].filter(id => id !== user?.id);
+      }
+    }
+
+    if (targetUsers.length === 0) return; // No users to notify
+
+    // Create notifications for all target users
+    const notifications = targetUsers.map((userId: string) => ({
+      userid: userId,
+      type: 'others',
+      itemid: itemId,
+      senderid: user?.id,
+      message: `${itemType === 'offer' ? 'Offer' : 'Need'} ${action}: ${itemTitle}`,
+      isread: false,
+      createdat: new Date().toISOString(),
+      itemtype: itemType,
+    }));
+
+    const { error: notificationError } = await supabase
+      .from('notifications')
+      .insert(notifications);
+    if (notificationError) throw notificationError;
+
+    // Fetch online users for email notifications
+    let onlineUsers: Set<string>;
     try {
-      // Fetch the current user's data to check ispremium and subbed status
-      const { data: userData, error: userError } = await supabase
-        .from('users')
-        .select('loyalists, ispremium')
-        .eq('id', user?.id)
-        .single();
-      if (userError) throw userError;
+      onlineUsers = await getOnlineUsers();
+    } catch (error) {
+      logError(error, { context: 'Error fetching online users in createNotifications' });
+      onlineUsers = new Set();
+    }
 
-      const loyalists = userData?.loyalists || [];
-      let targetUsers: string[] = [...loyalists];
-
-      // Added: If user is premium and subbed, fetch additional users based on interactions and needs
-      if (userData?.ispremium) {
-        // Fetch users with matching interactions.recentCategory or overlapping recentTags
-        const { data: matchedUsers, error: interactionError } = await supabase
-          .from('users')
-          .select('id')
-          .or(`recentCategory.eq.${offerCategory},recentTags.ov.{${offerTags.join(',')}}`, { referencedTable: 'interactions' });
-
-        if (interactionError) throw interactionError;
-
-        // Fetch needs with matching category, overlapping tags, and partial location match
-        const { data: matchedNeeds, error: needsError } = await supabase
-          .from('needs')
-          .select('customerid')
-          .eq('category', offerCategory)
-          .containedBy('tags', offerTags) // Checks for overlap
-          .ilike('location', `%${offerLocation}%`); // Partial match for location
-
-        if (needsError) throw needsError;
-
-        // Combine unique user IDs from interactions and needs, excluding the current user
-        const matchedUserIds = matchedUsers?.map((u) => u.id) || [];
-        const matchedNeedCustomerIds = matchedNeeds?.map((n) => n.customerid) || [];
-        targetUsers = [...new Set([...targetUsers, ...matchedUserIds, ...matchedNeedCustomerIds])].filter(
-          (id) => id !== user?.id
-        );
-      }
-
-      if (targetUsers.length === 0) return; // No users to notify
-
-      let onlineUsers: Set<string>;
-      try {
-        onlineUsers = await getOnlineUsers();
-      } catch (error) {
-        logError(error, { context: 'Error fetching presence' });
-        onlineUsers = new Set(); // Fallback: assume all offline (or skip emails if preferred)
-      }
-
-      // Create notifications for all target users
-      const notifications = targetUsers.map((userId: string) => ({
-        userid: userId,
-        type: 'others',
-        itemid: itemId,
-        senderid: user?.id,
-        message: `${itemType === 'offer' ? 'Offer' : 'Need'} ${action}: ${itemTitle}`,
-        isread: false,
-        createdat: new Date().toISOString(),
-        itemtype: itemType,
-      }));
-
-      const { error: notificationError } = await supabase
-        .from('notifications')
-        .insert(notifications);
-      if (notificationError) throw notificationError;
-
-      // Added: Send email notifications to offline users
-      for (const userId of targetUsers) {
-        const isUserOnline = onlineUsers.has(userId);  // Use the fetched Set instead of hook
-        if (isUserOnline === false) {
+    // Send emails to offline users
+    const emailPromises = targetUsers
+      .filter(userId => !onlineUsers.has(userId))
+      .map(async (userId) => {
+        try {
           const { data: recipientData, error: recipientError } = await supabase
             .from('users')
             .select('email')
@@ -809,46 +812,49 @@ export default function OfferPage() {
             .single();
           if (recipientError) {
             logError(recipientError, { context: `Error fetching email for user ${userId}` });
-            continue;
+            return;
           }
 
           const emailText = `An offer you might be interested in, "${itemTitle}", has been ${action} by ${emailToName(user?.email || 'Someone')}. View it at ${process.env.NEXT_PUBLIC_APP_URL}/offer/${itemId}.`;
           const emailHtml = `
-      <div style="font-family: Arial, sans-serif; padding: 20px;">
-        <h1>Offer ${action.charAt(0).toUpperCase() + action.slice(1)} Notification</h1>
-        <p>An offer you might be interested in, "<strong>${itemTitle}</strong>", has been ${action} by <strong>${emailToName(user?.email || 'Someone')}</strong>.</p>
-        <p>
-          <a href="${process.env.NEXT_PUBLIC_APP_URL}/offer/${itemId}" style="display: inline-block; padding: 10px 20px; background-color: #4F7942; color: #ffffff; text-decoration: none; border-radius: 5px;">
-            View Offer
-          </a>
-        </p>
-        <p>Best regards,<br>SkwerMkt Team</p>
-      </div>
-    `;
+            <div style="font-family: Arial, sans-serif; padding: 20px;">
+              <h1>Offer ${action.charAt(0).toUpperCase() + action.slice(1)} Notification</h1>
+              <p>An offer you might be interested in, "<strong>${itemTitle}</strong>", has been ${action} by <strong>${emailToName(user?.email || 'Someone')}</strong>.</p>
+              <p>
+                <a href="${process.env.NEXT_PUBLIC_APP_URL}/offer/${itemId}" style="display: inline-block; padding: 10px 20px; background-color: #4F7942; color: #ffffff; text-decoration: none; border-radius: 5px;">
+                  View Offer
+                </a>
+              </p>
+              <p>Best regards,<br>SkwerMkt Team</p>
+            </div>
+          `;
 
-          try {
-            await fetch('/api/send-email', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                to: recipientData.email,
-                subject: `Offer ${action.charAt(0).toUpperCase() + action.slice(1)}: ${itemTitle}`,
-                text: emailText,
-                html: emailHtml,
-              }),
-            });
-          } catch (emailError) {
-            logError(emailError, { context: `Error sending email to ${recipientData.email}` });
-            setToast({ message: `Notification sent, but email to ${emailToName(recipientData.email)} failed.`, type: 'info' });
+          const response = await fetch('/api/send-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              to: recipientData.email,
+              subject: `Offer ${action.charAt(0).toUpperCase() + action.slice(1)}: ${itemTitle}`,
+              text: emailText,
+              html: emailHtml,
+            }),
+          });
+
+          if (!response.ok) {
+            const errorData = await response.json();
+            logError(errorData, { context: `Email send failed for ${recipientData.email}` });
           }
+        } catch (error) {
+          logError(error, { context: `Error in email process for user ${userId}` });
         }
-      }
+      });
 
-    } catch (error) {
-      logError(error, { context: 'Error creating notifications' });
-      setToast({ message: 'Error creating notifications.', type: 'error' });
-    }
-  };
+    await Promise.all(emailPromises);
+  } catch (error) {
+    logError(error, { context: 'Error creating notifications' });
+    setToast({ message: 'Error creating notifications.', type: 'error' });
+  }
+};
 
   // Modified saveEdit function
   const saveEdit = async () => {
@@ -890,6 +896,12 @@ export default function OfferPage() {
 
     // Upload new media files and delete old ones if replaced
     setIsLoading(true);
+
+      const categoryUpdated = await checkAndUpdateCategory(editedOffer.category, editedOffer?.is_service ?? false);
+        if (!categoryUpdated) {
+          logError('category not updated', { context: 'handlesubmitOffers' });
+        }
+
     const uploadedMedia = await Promise.all(
       (editedOffer.media || []).map(async (media, index) => {
         if (media.url.startsWith('blob:') && mediaFiles[index]?.file) {
@@ -935,7 +947,6 @@ export default function OfferPage() {
 
     const hasPriceChanged =
       editedOffer.price !== offer.price ||
-      editedOffer.currency !== offer.currency ||
       editedOffer.priceunit !== offer.priceunit;
 
     const updatedOffer = {
@@ -945,7 +956,7 @@ export default function OfferPage() {
       tags: tagsArray,
       updatedat: new Date().toISOString(),
       old_price: hasPriceChanged
-        ? `${getCurrencySymbol(offer.currency ?? 'USD')}${formatNumber(offer.price ?? 0)} ${offer.priceunit}`
+        ? `${displayPrice} ${offer.priceunit}`
         : offer.old_price,
     };
     setOffer(updatedOffer);
@@ -1413,21 +1424,6 @@ export default function OfferPage() {
                 <span className="font-medium text-[var(--primary)]">Price: </span>
                 {isEditing ? (
                   <>
-                    <div className='flex gap-2 items-center my-2'>
-                      <Dropdown
-                        label="Currency"
-                        options={currencyCodes}
-                        onSelect={(val) => setCurrency(val as string)}
-                      />
-                      <input
-                        type="text"
-                        value={editedOffer?.currency ?? ''}
-                        readOnly
-                        placeholder="Enter a currency"
-                        className="flex-[1] h-full outline-none"
-                        onChange={(e) => setEditedOffer((prev) => (prev ? { ...prev, currency: e.target.value as string } : prev))}
-                      />
-                    </div>
                     <div className="flex gap-2">
                       <input
                         type="number"
@@ -1454,12 +1450,12 @@ export default function OfferPage() {
                   </>
                 ) : (
                   <>
-                    {offer.old_price && offer.old_price === `${getCurrencySymbol(offer.currency ?? 'USD')}${offer.price} ${offer.priceunit}` ? (
+                    {offer.old_price && offer.old_price === `${displayPrice} ${offer.priceunit}` ? (
                       <></>
                     ) : (offer.old_price) ? (
-                      <span className="text-[var(--dark)] text-xs flex items-center gap-2">Was <i className='line-through'>{formatNumber(parseFloat(offer.old_price))}</i></span>
+                      <span className="text-[var(--dark)] text-xs flex items-center gap-2">Was <i className='line-through'>{offer.old_price}</i></span>
                     ) : null}
-                    Now {getCurrencySymbol(offer.currency ?? 'USD')}{formatNumber(offer.price?? 0)} {offer.priceunit}
+                    Now {displayPrice} {offer.priceunit}
                   </>
                 )}
               </div>
@@ -1552,7 +1548,7 @@ export default function OfferPage() {
                   <>
                     <button
                       onClick={saveEdit}
-                      className="bg-[var(--primary)] cursor-pointer text-[var(--white)] px-6 py-2 rounded-full hover:opacity-[.75] transition-all"
+                      className="bg-[var(--primary)] flex items-center gap-2 cursor-pointer text-[var(--white)] px-6 py-2 rounded-full hover:opacity-[.75] transition-all"
                       aria-label="Save update"
                     >
                       Save {isLoading && <Image src={'/loader.svg'} width={30} height={30} alt='loading..' />}
