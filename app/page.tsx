@@ -13,9 +13,6 @@ import {
 } from "@/types";
 import Showcase from "@/components/Showcase";
 import OfferList from "@/components/Offers";
-import NeedList from "@/components/Needs";
-import Events from "@/components/Events";
-import Stories from "@/components/Stories";
 import { useSupabaseQuery } from "@/hooks/useSupabaseQuery";
 import { useUser } from "@/context/UserContext";
 import { supabase } from "@/lib/supabase";
@@ -33,20 +30,24 @@ import { rateLimitThis } from "@/utils/rateLimitThis";
 import { logError } from "@/utils/logError";
 import { getOtherUserInteraction } from "@/utils/getOtherUserInteraction";
 import Image from "next/image";
+import BalanceDisplay from "@/components/DisplayBalance";
+import SupportFeed from "@/components/SupportFeed";
+import GroupBuys from "@/components/GroupBuys";
+import NeedList from "@/components/Needs";
 
 const Navbar = ({
   activeSection,
   setActiveSection,
 }: {
-  activeSection: "offers" | "needs" | "events" | "stories";
+  activeSection: "offers" | "needs" | "support" | "groups";
   setActiveSection: (
-    section: "offers" | "needs" | "events" | "stories"
+    section: "offers" | "needs" | "support" | "groups"
   ) => void;
 }) => (
-  <nav className="max-w-7xl mx-auto px-5 pt-10 pb-5 sticky top-0 z-10 bg-[var(--white)]">
-    <div className="flex border-b border-[var(--light)]">
+  <nav className="max-w-7xl mx-auto px-5 pt-5 sticky top-0 z-10 bg-[var(--white)]">
+    <div className="flex max-sm:justify-between">
       <button
-        className={`px-4 py-2 text-sm font-medium ${
+        className={`px-4 pb-2 text-sm font-medium ${
           activeSection === "offers"
             ? "border-b-2 border-[var(--primary)] text-[var(--primary)]"
             : "text-[var(--dark)]"
@@ -57,7 +58,7 @@ const Navbar = ({
         Offers
       </button>
       <button
-        className={`px-4 py-2 text-sm font-medium ${
+        className={`px-4 pb-2 text-sm font-medium ${
           activeSection === "needs"
             ? "border-b-2 border-[var(--primary)] text-[var(--primary)]"
             : "text-[var(--dark)]"
@@ -68,26 +69,26 @@ const Navbar = ({
         Needs
       </button>
       <button
-        className={`px-4 py-2 text-sm font-medium ${
-          activeSection === "events"
+        className={`px-4 pb-2 text-sm font-medium ${
+          activeSection === "support"
             ? "border-b-2 border-[var(--primary)] text-[var(--primary)]"
             : "text-[var(--dark)]"
         }`}
-        onClick={() => setActiveSection("events")}
-        aria-label="View events"
+        onClick={() => setActiveSection("support")}
+        aria-label="View supports"
       >
-        Events
+        Supports
       </button>
       <button
-        className={`px-4 py-2 text-sm font-medium ${
-          activeSection === "stories"
+        className={`px-4 pb-2 text-sm font-medium ${
+          activeSection === "groups"
             ? "border-b-2 border-[var(--primary)] text-[var(--primary)]"
             : "text-[var(--dark)]"
         }`}
-        onClick={() => setActiveSection("stories")}
-        aria-label="View stories"
+        onClick={() => setActiveSection("groups")}
+        aria-label="View groups"
       >
-        Stories
+        Groups
       </button>
     </div>
   </nav>
@@ -158,7 +159,7 @@ export default function Home() {
   const { user, getUserInteraction } = useUser();
   const [toast, setToast] = useState<Toast | null>(null);
   const [activeSection, setActiveSection] = useState<
-    "offers" | "needs" | "events" | "stories"
+    "offers" | "needs" | "support" | "groups"
   >("offers");
   const [searchQuery, setSearchQuery] = useState("");
   const [category, setCategory] = useState<string | null>(null);
@@ -724,55 +725,60 @@ export default function Home() {
           </span>
         </div>
       </div>
+      <div className="flex max-sm:justify-center">{user && <BalanceDisplay setToast={setToast} />}</div>
       <Navbar
         activeSection={activeSection}
         setActiveSection={setActiveSection}
       />
       {user && <NotificationIcon userId={user?.id ?? null} />}
       <div className="flex flex-col w-full bg-[var(--secondary)] max-w-7xl mx-auto">
-        <div className="p-5">
+       {(activeSection === "offers" || activeSection === "needs") && ( 
+        <div className="px-5">
           <Showcase isOnline={isOnline} setToast={setToast} />
         </div>
-   {(activeSection === 'offers' || activeSection === 'needs')  &&   (<div className="flex flex-col items-center p-5">
-          <input
-            ref={searchBarRef}
-            type="text"
-            id="search-bar"
-            aria-label="Search for offers or needs by keywords"
-            placeholder="Search keywords: cheap, peppery, insurance, free, rich, furniture, etc"
-            onChange={(e) => debouncedSearch(e.target.value)}
-            className="w-[95%] max-w-lg rounded-3xl mx-auto px-4 h-[40px] placeholder:text-[var(--black)] placeholder:font-light text-xs bg-[transparent] focus:outline-none ring-1 ring-[var(--light)] focus:ring-[var(--primary)]"
-          />
-          <div className="mt-4 flex flex-wrap justify-center gap-5">
-            <button
-              onClick={showAll}
-              className="rounded-3xl bg-[var(--primary)] px-4 py-2 cursor-pointer text-[var(--white)] hover:bg-[var(--accent)] transition-colors"
-              aria-label="Clear all filters"
-            >
-              All
-            </button>
-            <Dropdown
-              label="Category"
-              placeholder="Enter category"
-              isSearchable
-              onSelect={setCategorySafe}
+       )}
+        {(activeSection === "offers" || activeSection === "needs") && (
+          <div className="flex flex-col items-center p-5">
+            <input
+              ref={searchBarRef}
+              type="text"
+              id="search-bar"
+              aria-label="Search for offers or needs by keywords"
+              placeholder="Search keywords: cheap, peppery, insurance, free, rich, furniture, etc"
+              onChange={(e) => debouncedSearch(e.target.value)}
+              className="w-[95%] max-w-lg rounded-3xl mx-auto px-4 h-[40px] placeholder:text-[var(--black)] placeholder:font-light text-xs bg-[transparent] focus:outline-none ring-1 ring-[var(--light)] focus:ring-[var(--primary)]"
             />
-            <Dropdown
-              label="Price"
-              options={priceOptions}
-              onSelect={setPriceSafe}
-              isSearchable
-              placeholder="Enter price (e.g., 50, 3k, 2.5M)"
-            />
-            <Dropdown
-              label="Location"
-              options={locationOptions}
-              onSelect={setLocationSafe}
-              isSearchable
-              placeholder="Enter location"
-            />
+            <div className="mt-4 flex flex-wrap justify-center gap-5">
+              <button
+                onClick={showAll}
+                className="rounded-3xl bg-[var(--primary)] px-4 py-2 cursor-pointer text-[var(--white)] hover:bg-[var(--accent)] transition-colors"
+                aria-label="Clear all filters"
+              >
+                All
+              </button>
+              <Dropdown
+                label="Category"
+                placeholder="Enter category"
+                isSearchable
+                onSelect={setCategorySafe}
+              />
+              <Dropdown
+                label="Price"
+                options={priceOptions}
+                onSelect={setPriceSafe}
+                isSearchable
+                placeholder="Enter price (e.g., 50, 3k, 2.5M)"
+              />
+              <Dropdown
+                label="Location"
+                options={locationOptions}
+                onSelect={setLocationSafe}
+                isSearchable
+                placeholder="Enter location"
+              />
+            </div>
           </div>
-        </div>)}
+        )}
       </div>
       <div className="mt-10 px-5 max-w-7xl mx-auto">
         <h2 className="font-semibold text-center text-sm">
@@ -780,9 +786,9 @@ export default function Home() {
             ? "Offer Updates"
             : activeSection === "needs"
             ? "Need Updates"
-            : activeSection === "events"
-            ? "Event Updates"
-            : "Stories"}
+            : activeSection === "support"
+            ? "Support Updates"
+            : "Group buys"}
         </h2>
         <hr className="w-15 mt-2 mb-10 mx-auto border-2 text-[var(--accent)] rounded-full" />
         {activeSection === "offers" ? (
@@ -802,10 +808,10 @@ export default function Home() {
             loadMore={loadMoreNeeds}
             hasMore={hasMoreNeeds}
           />
-        ) : activeSection === "events" ? (
-          <Events setToast={setToast} />
+        ) : activeSection === "support" ? (
+          <SupportFeed />
         ) : (
-          <Stories setToast={setToast} />
+          <GroupBuys setToast={setToast} />
         )}
       </div>
       <>

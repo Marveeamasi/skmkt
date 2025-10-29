@@ -1,5 +1,5 @@
 import { countries, getCurrencySymbol } from '@/types';
-import { formatNumber } from '@/utils/charFormatter';
+import { formatNumber, readableNumber } from '@/utils/charFormatter';
 
 // Map countries to their respective currencies
 export const countryToCurrencyMap: { [key: string]: string } = {
@@ -60,4 +60,15 @@ export const convertPrice = async (price: number, country: string | null | undef
   const exchangeRate = await fetchExchangeRate(targetCurrency);
   const convertedPrice = price * exchangeRate;
   return `${getCurrencySymbol(targetCurrency)}${formatNumber(convertedPrice)}`;
+};
+
+// Convert price from NGN to target currency and format with symbol
+export const convertPriceII = async (price: number, country: string | null | undefined): Promise<string> => {
+  if (country === 'Nigeria') {
+    return `${getCurrencySymbol('NGN')}${readableNumber(price)}`;
+  }
+  const targetCurrency = getCurrencyForCountry(country);
+  const exchangeRate = await fetchExchangeRate(targetCurrency);
+  const convertedPrice = price * exchangeRate;
+  return `${getCurrencySymbol(targetCurrency)}${readableNumber(convertedPrice)}`;
 };

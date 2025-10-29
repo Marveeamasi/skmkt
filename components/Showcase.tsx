@@ -193,7 +193,7 @@ const Showcase = ({ isOnline, setToast }: ShowcaseProps) => {
       ref={showcaseRef}
       initial={{ x: 100, opacity: 0 }}
       animate={controls}
-      className="relative pt-5 max-sm:py-2 rounded-[20px] mt-5 overflow-hidden group"
+      className="relative rounded-[20px] mt-5 overflow-hidden group"
       role="region"
       aria-label="Premium Brands Showcase"
     >

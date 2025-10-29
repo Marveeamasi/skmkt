@@ -14,8 +14,8 @@ import { rateLimitThis } from "@/utils/rateLimitThis";
 import { logError } from "@/utils/logError";
 import { convertPrice } from "@/utils/currencyConverter";
 import { formatNumber } from "@/utils/charFormatter";
-import PatronizeBtn from "@/components/PatronizeBtn";
 import { FeedbackMessage } from "@/components/FeedbackMessage";
+import SupportButton from "./SupportButton";
 
 const OfferSkeleton = () => (
   <div className="bg-[var(--secondary)] text-[var(--black)] shadow-md rounded-xl w-full animate-pulse">
@@ -155,7 +155,7 @@ const OfferCard = ({
           </div>
         </div>
       </Link>
-      {userId !== offer.vendorid && <PatronizeBtn offer={offer} />}
+      {userId !== offer.vendorid && <SupportButton offer={offer} setToast={setToast}/>}
       <div className="flex items-center justify-between gap-2 px-3 pb-3">
         <span
           onClick={handleApproval}

@@ -8,7 +8,6 @@ import { logError } from '@/utils/logError';
 // Define TypeScript interface for props
 interface ErrorProps {
   error: Error & { digest?: string }; // Next.js adds a digest property
-  reset: () => void; // Function to retry rendering
 }
 
 // Array of 20 high-value tips for creating irresistible offers on Sqwermkt
@@ -36,7 +35,7 @@ const offerTips = [
   "Offer a small freebie, like a discount code for first time buyers, to entice customer inquiries.",
 ];
 
-export default function Error({ error, reset }: ErrorProps) {
+export default function Error({ error }: ErrorProps) {
   const router = useRouter();
 
   // Select a random tip
@@ -62,7 +61,7 @@ export default function Error({ error, reset }: ErrorProps) {
         {/* Action Buttons */}
         <div className="flex justify-center gap-3 mb-6">
           <button
-            onClick={reset}
+            onClick={()=> router.refresh()}
             className="bg-[var(--primary)] text-[var(--white)] px-5 py-2 rounded-full hover:bg-[var(--black)] transition-colors text-sm font-medium"
             aria-label="Try again"
           >

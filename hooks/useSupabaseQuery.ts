@@ -3,7 +3,6 @@ import useSWR, { SWRConfiguration } from 'swr';
 import { supabase } from '../lib/supabase';
 import { withRetry } from '../utils/retry';
 import { RateLimiter } from '../utils/rateLimiter';
-import { RealtimePostgresChangesPayload } from '@supabase/supabase-js';
 import { logError } from '@/utils/logError';
 
 const rateLimiter = new RateLimiter(100, 60 * 1000);
@@ -56,7 +55,7 @@ export function useSupabaseQuery<T>(
         .on(
           'postgres_changes' as any, // TypeScript workaround for strict typing
           { event, schema: 'public', table, filter },
-          (_payload: RealtimePostgresChangesPayload<any>) => mutate()
+          () => mutate()
         )
         .subscribe();
 

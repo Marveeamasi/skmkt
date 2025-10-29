@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { Notification, Message, Offer, Need, Toast, NetworkInformation, NavigatorNetwork } from '@/types/index';
 import { IoReturnUpBack } from 'react-icons/io5';
 import { GoDotFill } from "react-icons/go";
-import { MdNotifications, MdOutlineEventNote } from 'react-icons/md';
 import moment from 'moment';
 import { supabase } from '@/lib/supabase';
 import { useSupabaseQuery } from '@/hooks/useSupabaseQuery';
@@ -21,8 +20,10 @@ import ReturnableComponent from '@/components/ReturnableComponent';
 import { formattedText } from '@/utils/formattedText';
 import { logError } from '@/utils/logError';
 import Image from 'next/image';
-import ActionButton from '@/components/ActionButton';
 import { getOnlineUsers } from '@/utils/getOnlineUsers';
+import ContractProgress from '@/components/ContractProgress';
+import SignedContractBtn from '@/components/SignedContract';
+import { MdNotifications } from 'react-icons/md';
 
 export default function NotificationPage() {
   const router = useRouter();
@@ -515,6 +516,48 @@ export default function NotificationPage() {
     )
   }
 
+  const ChatActions = () => {
+  if (
+    !selectedNotification?.itemid ||
+    !selectedNotification?.senderid ||
+    !itemDetails ||
+    typeof itemDetails.price !== 'number'
+  ) {
+    return null; // Only hide buttons, not the whole page
+  }
+
+  const parsedType = selectedNotification.message
+    .split(':')[0]
+    .trim()
+    .toLowerCase() as 'offer' | 'need';
+
+  const itemType = 'offer' in itemDetails ? 'offer' : 'need';
+
+  const buyerId = itemType === 'offer' ? currentUserId : selectedNotification.senderid;
+  const sellerId = itemType === 'offer' ? selectedNotification.senderid : currentUserId;
+
+  return (
+    <div className='flex items-center justify-between gap-5'>
+      <ContractProgress
+        itemId={selectedNotification.itemid}
+        buyerId={buyerId}
+        sellerId={sellerId}
+      />
+
+      <SignedContractBtn
+        itemId={selectedNotification.itemid}
+        itemType={parsedType}
+        itemTitle={itemDetails.title}
+        price={itemDetails.price}
+        currency={'NGN'}
+        otherUserId={selectedNotification.senderid}
+        setToast={setToast}
+        onStepUpdate={() => mutateMessages?.()}
+      />
+    </div>
+  );
+};
+
   return (
     <div className="min-h-screen bg-[var(--white)]">
       <ToastNote toast={toast} setToast={setToast} />
@@ -656,7 +699,8 @@ export default function NotificationPage() {
                     </div>
                   )}
                 </div>
-                <div className="sticky bottom-0 bg-[var(--white)] pt-4">
+                <div className="sticky bottom-0 bg-[var(--white)] pt-4 flex flex-col gap-5">
+                 <ChatActions />
                   <div className="flex items-center gap-2">
                     <input
                       type="text"
@@ -732,9 +776,6 @@ export default function NotificationPage() {
           }
         }}
       />
-      <div className='fixed z-10 flex bottom-5 w-full px-5 items-center gap-5 justify-between sm:justify-end'>
-      <ActionButton label='See LIVE community EVENT' Icon={MdOutlineEventNote} name='community' id='community'/>
-      </div>
     </div>
   );
 }

@@ -25,10 +25,12 @@ import Link from 'next/link';
 import PremiumOfferBtn from '@/components/PremiumOfferBtn';
 import { rateLimitThis } from '@/utils/rateLimitThis';
 import { logError } from '@/utils/logError';
-import PatronizeBtn from '@/components/PatronizeBtn';
 import { getOnlineUsers } from '@/utils/getOnlineUsers';
 import { checkAndUpdateCategory } from '@/utils/catCheck';
 import { convertPrice } from '@/utils/currencyConverter';
+import SupportButton from '@/components/SupportButton';
+import ContractProgress from '@/components/ContractProgress';
+import SignedContractBtn from '@/components/SignedContract';
 
 export default function OfferPage() {
   const { id } = useParams();
@@ -1140,6 +1142,38 @@ const createNotifications = async (itemId: string, itemTitle: string, itemType: 
   }
 
   const isVendor = currentUserId === offer.vendorid;
+
+  const ChatActions = () => {
+    // buyer = current user (interested), seller = offer vendor
+      const buyerId = currentUserId;
+      const sellerId = offer.vendorid;
+
+      // Guard – all required values exist
+      if (!offer.id || !buyerId || !sellerId || typeof offer.price !== 'number' || !offer.priceunit) {
+        return null;
+      }
+  
+    return (
+      <div className='flex items-center justify-between gap-5'>
+                                  <ContractProgress
+            itemId={offer.id}
+            buyerId={buyerId}
+            sellerId={sellerId}
+          />
+            <SignedContractBtn
+              itemId={offer.id}
+              itemType="offer"
+              itemTitle={offer.title}
+              price={offer.price}
+              currency={offer.priceunit}
+              otherUserId={sellerId}
+              setToast={setToast}
+              onStepUpdate={() => mutateMessages?.()}
+            />
+                                </div>
+    );
+  };
+
   return (
     <div className="min-h-screen bg-[var(--white)] font-roboto">
       <ToastNote toast={toast} setToast={setToast} />
@@ -1346,7 +1380,7 @@ const createNotifications = async (itemId: string, itemTitle: string, itemType: 
                 }}
               />
             </div>}
-            {!isVendor && <div className='my-5'><PatronizeBtn offer={offer} marginLeft={false}/></div>}
+            {!isVendor && <div className='my-5'><SupportButton offer={offer} setToast={setToast}/></div>}
             <h1 className="text-2xl max-sm:text-center font-bold font-poppins mb-4 text-[var(--primary)]">
               {isEditing ? (
                 <input
@@ -1707,7 +1741,8 @@ const createNotifications = async (itemId: string, itemTitle: string, itemType: 
                 )}
               </div>
               {/* Sticky Message Input */}
-              <div className="sticky bottom-5 pt-4">
+              <div className="sticky bottom-5 pt-4flex flex-col gap-5">
+                             <ChatActions/>
                 <div className="flex items-center gap-2 text-sm">
                   <input
                     type="text"

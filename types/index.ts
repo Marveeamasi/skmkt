@@ -212,6 +212,11 @@ export interface Footer {
   bankAccounts: BankAccount[];
 }
 
+export interface Wallet {
+  user_id: string;
+  balance: number;
+}
+
 export interface Comment {
   id: string;
   offerid: string;
@@ -219,6 +224,32 @@ export interface Comment {
   comment: string;
   createdat: string;
 }
+
+// types.ts (or inside GroupBuys.tsx)
+export type GroupBuyWithOffer = {
+  id: string;
+  offer_id: string;
+  creator_id: string;
+  num_members: number;
+  price_per_member: number;
+  currency: string;
+  status: 'open' | 'complete' | 'cancelled';
+  members_count: number;
+  created_at: string;
+  updated_at: string;
+  offer: {
+    id: string;
+    title: string;
+    media: string[];
+    vendorid: string;
+    price: number;
+    priceunit: string;
+  };
+  signed_contracts: Array<{
+    buyer_id: string;
+    step: string;
+  }>;
+};
 
 export type ChatType = 'need' | 'offer';
 

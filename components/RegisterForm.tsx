@@ -155,6 +155,24 @@ export default function RegisterForm() {
         throw { type: 'error', message: 'Failed to save user data' } as KnownError;
       }
 
+      const currency =
+      country === 'Ghana' ? 'GHS' : country === 'South Africa' ? 'ZAR' : 'NGN';
+
+      // Create wallet for the user
+    const { error: walletError } = await supabase
+      .from('wallets')
+      .insert({
+        user_id: authData.user.id,
+        balance: 0,
+        currency,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      });
+
+    if (walletError) {
+      throw { type: 'error', message: 'Failed to create user wallet' } as KnownError;
+    }
+
       // Insert welcome notification
       setCurrentStep('A moment...');
       const { error: notificationError } = await supabase.from('notifications').insert({
@@ -200,7 +218,7 @@ Welcome aboard — people are already looking. Let’s get your first listing li
 
       // Send welcome email via API route
       setCurrentStep('Sending email...');
-      const emailResponse = await fetch('/api/send-email', {
+      const emailResponse = await fetch('/api/send-email', { 
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

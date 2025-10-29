@@ -9,6 +9,19 @@ export function formatNumber(num: number): string {
   return (num / 1_000_000_000).toFixed(num % 1_000_000_000 === 0 ? 0 : 1) + "B";
 }
 
+export function readableNumber(num: number): string {
+  // Check if the number has a decimal part
+  const hasDecimal = num % 1 !== 0;
+
+  // If decimal, keep 2 decimal places, else show integer with commas
+  const formatted = hasDecimal
+    ? num.toFixed(2) // keep 2 decimal places
+    : num.toString(); // integer form
+
+  // Add commas for thousands
+  return formatted.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
 export function truncateText(text: string, limit: number): string {
   if (text.length <= limit) return text;
   return text.substring(0, limit) + "..";

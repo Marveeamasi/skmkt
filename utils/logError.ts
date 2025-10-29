@@ -25,6 +25,7 @@ function isAppError(error: unknown): error is AppError {
 // Define user-caused errors to skip
 const userCausedErrors = [
   'your nework is poor right now',
+  'Rate limit exceeded',
   'rate_limit',
   'NetworkError',
   'Failed to fetch',
@@ -59,7 +60,7 @@ function isRelevantError(error: unknown): boolean {
   }
 
   return !userCausedErrors.some(
-    (err) => type === err || message.includes(err.toLowerCase())
+    (err) => type === err || message.toLowerCase().includes(err.toLowerCase())
   );
 }
 
