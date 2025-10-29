@@ -1479,7 +1479,7 @@ const createNotifications = async (itemId: string, itemTitle: string, itemType: 
                         }
                         className="p-2 border-b-2 border-[var(--light)] w-1/2 focus:outline-none focus:border-[var(--light)]"
                         aria-label="Edit price unit"
-                      />
+                      /> 
                     </div>
                   </>
                 ) : (
