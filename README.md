@@ -1,437 +1,283 @@
-# SkwerMkt (skmkt) - Complete Project Documentation
-
-**SkwerMkt** is a sophisticated Next.js 15 marketplace application connecting buyers' needs with vendors' offers, featuring real-time updates, community-driven patronage system, premium subscriptions, and customizable brand pages. Currently **live in production on Vercel**.
-
----
-
-## 🚀 Production Status
-
-**LIVE APPLICATION**: Currently deployed and running on Vercel with:
-- ✅ Automated CRON jobs (daily at 10 AM UTC via vercel.json)
-- ✅ Paystack payment integration
-- ✅ Supabase database with real-time subscriptions
-- ✅ Cloudinary media management
-- ✅ Multiple email transport fallbacks
-- ✅ Community earning algorithm
+# Skwermkt README  
+**A Free, Wallet-Powered Marketplace with Escrow, Group-Buy, Support-Dash & VIP Features**  
+*Port Harcourt, Rivers State, Nigeria – November 10, 2025*
 
 ---
 
-## 🛠 Tech Stack
-
-### Core Framework & Libraries
-- **Next.js 15** (App Router) + **React 19**
-- **TypeScript** with strict typing
-- **Tailwind CSS v4** for styling
-- **Framer Motion** for animations
-- **Sharp** for image optimization
-
-### Backend & Data
-- **Supabase** (PostgreSQL + Auth + Realtime + Storage)
-- **SWR** for data fetching with client-side caching
-- **Zod** for schema validation
-- **UUID** for unique identifiers
-
-### External Services
-- **Paystack** for payment processing
-- **Cloudinary** for media storage (with Supabase fallback)
-- **NodeMailer** with multiple SMTP transports
-- **Vercel CRON** for scheduled tasks
-
-### Utilities & Performance
-- **P-Queue** for rate limiting and queuing
-- **Fuse.js** for fuzzy search
-- **Moment.js** for date formatting
-- **Axios** for HTTP requests
+## Table of Contents
+1. [Overview](#overview)
+2. [Core Features](#core-features)
+3. [Database Schema (Supabase)](#database-schema-supabase)
+4. [Key Tables & Relationships](#key-tables--relationships)
+5. [Security & Policies](#security--policies)
+6. [Functions & RPCs](#functions--rpcs)
+7. [Wallet & Transactions](#wallet--transactions)
+8. [Escrow & Signed Contracts](#escrow--signed-contracts)
+9. [Group Buy Flow](#group-buy-flow)
+10. [Support (Dash) System](#support-dash-system)
+11. [Premium / VIP System](#premium--vip-system)
+12. [Indexes & Performance](#indexes--performance)
+13. [Migration Notes](#migration-notes)
+14. [Development & Deployment](#development--deployment)
+15. [Contact & Support](#contact--support)
 
 ---
 
-## 🏗 Complete Architecture Overview
+## Overview
 
-### Database Schema (11 Tables)
-1. **users** - User profiles, subscriptions, interactions
-2. **offers** - Marketplace offers with premium features
-3. **needs** - User needs/requests
-4. **contributors** - Community patronage system
-5. **events** - Time-bound community rounds
-6. **testimonials** - User success stories
-7. **categories** - Dynamic category management
-8. **comments** - Offer discussions
-9. **notifications** - Real-time user notifications
-10. **messages** - User-to-user messaging
-11. **logs** - Application error tracking
+**Skwermkt** is a **free-to-use, community-driven marketplace** built on **Supabase** (PostgreSQL) that empowers vendors and customers with:
 
-### Core Features & Functionality
+- **Zero-cost brand pages**
+- **Instant offer/need posting**
+- **Wallet-based payments**
+- **Escrow-protected transactions**
+- **Group buying with bulk discounts**
+- **"Support" tipping (4–29%)**
+- **VIP perks & lifetime access via loyalty**
 
-#### 🎯 Marketplace System
-- **Offers & Needs**: Full CRUD with media, categories, pricing
-- **Smart Filtering**: Keywords, categories, price ranges, locations
-- **Personalized Feed**: ML-like algorithm based on user interactions
-- **Real-time Updates**: Supabase subscriptions for live content
-- **Approval System**: Users can approve/disapprove offers with audio feedback
-
-#### 💰 Community Patronage System (Unique Feature)
-- **Contribution Model**: Users can contribute 8-29% of offer price
-- **Automated Events**: 2-day community rounds
-- **Winner Selection Algorithm**: Complex scoring based on:
-  - Offer price (lower = better)
-  - Support ratio (higher = better)
-  - Premium status (premium = better)
-  - Weighted random selection (95% merit + 5% luck)
-- **Payment Distribution**: 72% to winner, 28% to vendor
-- **Email Notifications**: Automated winner announcements
-
-#### 🌟 Premium Features
-- **User VIP Subscriptions**: 24h, 3-day, week-long premium status
-- **Premium Offers**: Enhanced visibility with special features
-- **Premium Showcase**: Horizontal scrolling premium brands display
-- **Alert System**: Premium offers get alerts for relevant needs
-
-#### 🎨 Customizable Brand Pages
-- **Dynamic Routes**: `/[title]` for user brand pages
-- **30+ Font Options**: Extensive typography choices
-- **Theme Customization**: Colors, layouts, hero sections
-- **Media Integration**: Banner videos, images with advanced processing
-- **Social & Banking**: Contact info, payment details
-
-#### 🔐 Authentication & Security
-- **Email Verification**: OTP-based verification system
-- **Password Reset**: Secure token-based password recovery
-- **Session Management**: Supabase auth with localStorage persistence
-- **Rate Limiting**: Request throttling on sensitive operations
-
-#### 📱 User Experience
-- **Responsive Design**: Mobile-first with adaptive layouts
-- **Offline Support**: localStorage caching for resilience
-- **Real-time Notifications**: Live updates for user interactions
-- **Network Detection**: Automatic offline/online status handling
-- **Smooth Animations**: Framer Motion for enhanced UX
+All payments are in **Naira (NGN)** with optional local currency display.  
+Everything is **free**, except:
+- VIP subscriptions (24h, 3d, week)
+- One-time premium offer alerts
+- Paystack withdrawal fees
 
 ---
 
-## 🗂 Project Structure Deep Dive
+## Core Features
 
-### App Router Structure
-```
-app/
-├── (auth routes)
-│   ├── login/, register/, verify-email/
-│   ├── verify-otp/, forgot-password/, reset-password/
-├── (main features)
-│   ├── page.tsx                 # Main marketplace
-│   ├── community/               # Community events & testimonials
-│   ├── notifications/           # User notifications center
-│   ├── i_need/                  # Need creation form
-│   ├── info/                    # App information
-├── (dynamic routes)
-│   ├── [title]/                 # User brand pages
-│   ├── offer/[id]/              # Offer details
-│   ├── need/[id]/               # Need details
-├── (api routes)
-│   ├── api/upload/              # Media upload/delete
-│   ├── api/send-email/          # Email proxy
-│   ├── api/schedule/            # CRON job handler
-│   ├── api/verify-payment/      # VIP subscription verification
-│   ├── api/verify-offer-payment/ # Premium offer verification
-│   └── api/verify-patronage-payment/ # Community contribution verification
-└── (assets)
-    ├── globals.css              # Global styles + 30 font classes
-    └── fonts/                   # 30+ custom font files
-```
-
-### Advanced Utilities
-- **callAlgorithm.ts**: Complex winner selection algorithm
-- **catCheck.ts**: Dynamic category validation with bad word filtering
-- **fileUpload.ts**: Dual cloud storage (Cloudinary + Supabase)
-- **formattedText.tsx**: Rich text rendering with markdown support
-- **getSuggestions.ts**: Intelligent content suggestions
-- **videoUtils.ts**: Client-side video processing (15s limit + WebM conversion)
-- **rateLimitThis.ts**: In-memory rate limiting
-- **logError.ts**: Intelligent error filtering and queue-based logging
-
-### Component Architecture
-- **27 Components**: From simple buttons to complex forms
-- **Custom Hooks**: useSupabaseQuery, useUserPresence, useDebounce
-- **Context Management**: User context with localStorage persistence
-- **Type Safety**: Comprehensive TypeScript definitions
+| Feature | Description |
+|-------|-----------|
+| **1. Brand Page** | Free customizable page (`users` table) with banner, fonts, colors, hero, footer. Share URL → loyalists follow → get notified on new offers. |
+| **2. Offers & Needs** | Post unlimited offers (`offers`) or needs (`needs`). Appear on **Market Update** page. Searchable by category, location, price. |
+| **3. "I NEED"** | Customers post needs with budget & location → vendors get **instant alert** (if premium). |
+| **4. Support (Dash)** | Anyone can **support** a vendor by sending 4–29% of offer price. Top 10 supporters ranked. No reward expected — pure goodwill. |
+| **5. Group Buy** | Bulk discount deals. Creator sets group size & price. Escrow holds funds until all sign "bought". |
+| **6. Escrow Payments** | Safe buying. Pay → escrow → vendor delivers → both sign → funds released. |
+| **7. Wallet System** | Top-up via Paystack → instant credit. All payments from wallet. Withdrawals reviewed in 24h. |
+| **8. VIP / Lifetime** | Pay for 24h/3d/week VIP. Or get **100 loyalists → lifetime VIP**. |
+| **9. Premium Offer Alerts** | Pay once per offer → get notified when someone posts a matching "need". |
 
 ---
 
-## 🔧 Environment Configuration
+## Database Schema (Supabase)
 
-### Required Environment Variables
-```bash
-# Supabase
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+### Key Tables
 
-# Paystack
-PAYSTACK_SECRET_KEY=your_paystack_secret
-NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY=your_paystack_public_key
+| Table | Purpose |
+|------|-------|
+| `users` | Vendor/customer profiles, brand page, loyalists, VIP status |
+| `offers` | Vendor products/services |
+| `needs` | Customer requests |
+| `wallets` | Per-user, per-currency balance |
+| `wallet_transactions` | All credits/debits |
+| `supports` | Support (dash) contributions |
+| `group_buys` | One active group buy per offer |
+| `signed_contracts` | Escrow steps: `buy`, `offered`, `bought`, `report` |
+| `notifications` | Real-time alerts |
+| `comments` | Offer comments |
+| `categories` | Product/service taxonomy |
+| `visits_analytics` | Page visit tracking |
+| `loyalists_info` | Cached loyalist metadata |
+| `user_insights` | Behavioral tracking |
 
-# Cloudinary (Optional)
-USE_CLOUDINARY=true
-NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
-NEXT_PUBLIC_CLOUDINARY_PRESET_NAME=your_preset
+---
 
-# Email Services
-GMAIL_USER=your_gmail_user
-GMAIL_PASSWORD=your_gmail_password
-ETH_USER=your_eth_user
-ETH_PASSWORD=your_eth_password
-SMTP_FROM=your_from_email
+## Key Tables & Relationships
 
-# CRON Security
-CRON_SECRET=your_cron_secret
-
-# App URL
-NEXT_PUBLIC_APP_URL=your_app_url
+```mermaid
+graph TD
+    U[users] -->|1:1| W[wallets]
+    U -->|1:N| O[offers]
+    U -->|1:N| N[needs]
+    U -->|N:N| L[loyalists_info]
+    O -->|1:N| C[comments]
+    O -->|1:1| GB[group_buys]
+    O -->|1:N| S[supports]
+    GB -->|1:N| SC[signed_contracts]
+    O -->|N:N| SC
+    W -->|1:N| WT[wallet_transactions]
 ```
 
 ---
 
-## 💾 Database Schema Details
+## Security & Policies
 
-### Key Tables & Relationships
+All tables are **publicly readable** (`using (true)`), but **writes are controlled via RPCs** with `SECURITY DEFINER`.
+
 ```sql
--- Core user table with premium features
-CREATE TABLE users (
-  id uuid PRIMARY KEY,
-  email text UNIQUE,
-  title text,                    -- Brand name
-  banner jsonb,                  -- Media object
-  fonts/colors jsonb,            -- Customization
-  ispremium boolean DEFAULT false,
-  sub_type text,                 -- 24h, 3d, week
-  sub_expiry timestamp,
-  interactions jsonb,            -- ML-like personalization
-  loyalists uuid[],              -- Follower system
-  offers uuid[]                  -- User's offers
-);
+alter policy "allow access to offers" on "public"."offers" to public using (true) with check (true);
+```
 
--- Enhanced offers with premium features
-CREATE TABLE offers (
-  id uuid PRIMARY KEY,
-  vendorid uuid REFERENCES users(id),
-  title text,
-  description text,
-  category text,
-  price double precision,
-  currency text,
-  location text,
-  media jsonb[],                 -- Multiple media objects
-  approvals uuid[],              -- User approvals
-  tags text[],                   -- Searchable tags
-  is_premium boolean,            -- Premium offer status
-  premium_features text[]        -- Array of premium features
-);
+**Critical operations** (payments, escrow, support) use **RPC functions** with:
+- Balance checks
+- Row locks (`FOR UPDATE`)
+- Unique payment references
+- Fraud detection via `signed_contracts`
 
--- Community system tables
-CREATE TABLE events (
-  id uuid PRIMARY KEY,
-  open_date timestamp,
-  close_date timestamp,          -- 2-day duration
-  status text DEFAULT 'open'
-);
+---
 
-CREATE TABLE contributors (
-  id uuid PRIMARY KEY,
-  event_id uuid REFERENCES events(id),
-  offer_id uuid REFERENCES offers(id),
-  user_id uuid REFERENCES auth.users(id),
-  contribution_amount numeric,
-  contribution_percentage numeric,
-  is_earner boolean DEFAULT false,
-  payment_reference text UNIQUE
-);
+## Functions & RPCs
+
+| Function | Purpose |
+|--------|--------|
+| `support_offer_transaction()` | Deduct from supporter → credit vendor → log support |
+| `escrow_transaction()` | Move funds to escrow + log `buy` step |
+| `create_group_buy()` | Validate one active → deduct creator if not vendor |
+| `join_group_buy()` | Deduct → log `buy` → increment count |
+| `make_offer_premium()` | Pay to unlock offer features |
+| `make_user_vip()` | Activate VIP subscription |
+| `refund_wallet()` | Credit user + log refund |
+| `update_wallet_and_transaction()` | Top-up wallet via Paystack |
+
+---
+
+## Wallet & Transactions
+
+- **One wallet per user per currency** (`wallets.user_id`, `currency`)
+- All payments **from wallet only**
+- Top-up via Paystack → `update_wallet_and_transaction()`
+- **Withdrawal**: Manual review within 24h to check for:
+  - Open `report` in `signed_contracts`
+  - Fraud flags
+
+```sql
+UPDATE wallets SET balance = balance - amount WHERE balance >= amount;
 ```
 
 ---
 
-## 🎨 Advanced Features Deep Dive
+## Escrow & Signed Contracts
 
-### Community Earning Algorithm
-The app features a sophisticated algorithm for selecting winners in community rounds:
+### Flow:
+1. **Buyer**: Pays → `escrow_transaction(step='buy')`
+2. **Seller**: Delivers → signs `offered`
+3. **Buyer**: Receives → signs `bought`
+4. **Admin**: On all `bought` → release to seller
+5. **Dispute**: Either signs `report` → funds returned
 
-```typescript
-// Algorithm scoring factors:
-1. Premium Offers: 1.5x multiplier
-2. Support Ratio: contribution_amount / offer_price
-3. Low Price Factor: 1 / offer_price (cheaper offers favored)
-4. Selection Strategy:
-   - 95% merit-based selection
-   - 5% random selection for fairness
-   - Multi-stage filtering by price, support ratio, premium status
+```sql
+contract_id = group_buy.id  -- links all members
 ```
 
-### Intelligent Media Processing
-- **Image Compression**: Auto-conversion to WebP with quality optimization
-- **Video Processing**: 15-second limit with WebM conversion
-- **Dual Storage**: Primary Cloudinary, fallback Supabase
-- **Smart Sizing**: Automatic resize based on content and quality
+---
 
-### Personalization Engine
-User interactions are tracked and used for content personalization:
-```typescript
-interactions: {
-  recentCategory: string,
-  recentPrice: number,
-  recentLocation: string,
-  recentCurrency: string,
-  recentTags: string[]
-}
-// Used for sorting offers/needs with weighted scoring
+## Group Buy Flow
+
+```mermaid
+sequenceDiagram
+    participant Creator
+    participant Buyer
+    participant Vendor
+    participant Escrow
+
+    Creator->>create_group_buy(): Sets 20 members @ ₦10,000
+    Creator->>Escrow: Pays ₦10,000 (if not vendor)
+    loop 19 more
+        Buyer->>join_group_buy(): Pays ₦10,000
+        Escrow->>Escrow: Holds
+    end
+    Vendor->>Vendor: Delivers to all
+    Vendor->>Escrow: Signs "offered"
+    loop All 20
+        Buyer->>Escrow: Signs "bought"
+    end
+    Escrow->>Vendor: Releases ₦200,000
 ```
 
-### Rich Text Formatting
-Custom markdown-like formatting with:
-- Headers (1-5 levels)
-- Bold, italic, underline, strikethrough
-- Lists (ordered/unordered)
-- Links with auto-detection
-- Alignment controls
-- Indentation support
+- Only **one active group buy per offer**
+- Creator pays first (unless vendor)
+- Auto-complete when full
 
 ---
 
-## 📈 Performance & Scalability Analysis
+## Support (Dash) System
 
-### Current Strengths
-✅ **Caching Strategy**: SWR + localStorage for offline resilience
-✅ **Rate Limiting**: In-memory rate limiting prevents abuse
-✅ **Queue Management**: P-Queue for controlled email/logging
-✅ **Image Optimization**: Sharp + WebP conversion
-✅ **Database Indexing**: Proper indexes on frequently queried columns
-✅ **Real-time Updates**: Efficient Supabase subscriptions
+- **4% – 29%** of offer price
+- Instant transfer: supporter → vendor
+- Recorded in `supports`
+- Top 10 ranked per vendor (or globally?)
+- Feeds show recent supports
 
-### Performance Optimizations
-- **Bundle Splitting**: Component lazy loading
-- **Font Optimization**: Local font files with CSS variables
-- **Media CDN**: Cloudinary for global media delivery
-- **Query Limits**: 100-item limits on data fetching
-- **Debounced Search**: 300ms debounce for search inputs
-
-### Scalability Considerations
-⚠️ **Current Limitations**:
-- No pagination (100-item limit)
-- Client-side only data fetching
-- In-memory rate limiting (resets on restart)
-- No horizontal scaling preparation
-
-🚀 **Recommended Improvements**:
-- Implement infinite scroll/pagination
-- Add server-side rendering for key pages
-- Redis-based rate limiting
-- Database connection pooling
-- CDN caching for API routes
-
----
-
-## 🔒 Security Assessment
-
-### Implemented Security Measures
-✅ **Payment Security**: Paystack webhook signature verification
-✅ **Rate Limiting**: Prevents abuse of sensitive operations
-✅ **Input Validation**: Zod schemas for all API inputs
-✅ **Email Verification**: OTP-based account verification
-✅ **Idempotency**: Prevents duplicate payment processing
-✅ **Error Filtering**: Intelligent error logging to prevent spam
-
-### Security Vulnerabilities & Recommendations
-⚠️ **Missing Security Headers**: No CSP, HSTS, or frame protection
-⚠️ **Client-side Storage**: Sensitive data in localStorage
-⚠️ **File Upload Validation**: Limited MIME type validation
-⚠️ **Rate Limiting Storage**: In-memory only (not persistent)
-
-🔧 **Recommended Security Enhancements**:
-1. Implement security headers via middleware
-2. Add server-side file validation and virus scanning
-3. Implement persistent rate limiting with Redis
-4. Add request size limits on API routes
-5. Implement RLS policies on Supabase tables
-6. Add CSRF protection for sensitive operations
-
----
-
-## 📊 Feature Completeness Matrix
-
-| Feature Category | Implementation | Status |
-|-----------------|---------------|--------|
-| Authentication | ✅ Complete | Production Ready |
-| Marketplace | ✅ Complete | Production Ready |
-| Payment Processing | ✅ Complete | Production Ready |
-| Community System | ✅ Complete | Production Ready |
-| Premium Features | ✅ Complete | Production Ready |
-| Brand Customization | ✅ Complete | Production Ready |
-| Media Management | ✅ Complete | Production Ready |
-| Email System | ✅ Complete | Production Ready |
-| Real-time Updates | ✅ Complete | Production Ready |
-| Error Handling | ⚠️ Partial | Needs Monitoring |
-| Testing | ❌ Missing | Critical Gap |
-| Documentation | ✅ Complete | This Document |
-
----
-
-## 🛠 Installation & Development
-
-### Quick Start
-```bash
-# Clone and install
-git clone [repository-url]
-cd skmkt
-npm install
-
-# Environment setup
-cp .env.example .env.local
-# Fill in all environment variables
-
-# Development
-npm run dev      # Start development server (with Turbopack)
-npm run build    # Production build
-npm run start    # Production server
-npm run lint     # Code linting
+```sql
+INSERT INTO supports (percentage, amount, offer_title, supporter_email, ...)
 ```
 
-### Database Setup
-1. Create Supabase project
-2. Run `supabaseDbCommands.sql` for schema
-3. Configure RLS policies
-4. Set up storage buckets
-5. Configure realtime subscriptions
+---
+
+## Premium / VIP System
+
+| Type | Duration | Cost | Benefit |
+|------|---------|------|--------|
+| `24h` | 24 hours | Pay wallet | VIP badge, priority |
+| `3d` | 3 days | Pay wallet | + alert matching |
+| `week` | 7 days | Pay wallet | + premium features |
+| **Lifetime** | Forever | 100 loyalists | All VIP forever |
+
+```sql
+UPDATE users SET sub_expiry = now() + interval '7 days'
+```
 
 ---
 
-## 🎯 Roadmap & Future Enhancements
+## Indexes & Performance
 
-### Short-term (Critical for Scale)
-1. **Testing Framework**: Jest + Playwright setup
-2. **Security Headers**: Implement via middleware
-3. **Performance Monitoring**: Add analytics and performance tracking
-4. **Error Monitoring**: Integrate external monitoring service
+```sql
+CREATE INDEX idx_offers_category ON offers(category);
+CREATE INDEX idx_offers_location ON offers(location);
+CREATE INDEX idx_offers_price ON offers(price);
+CREATE INDEX idx_offers_tags ON offers USING gin(tags);
 
-### Medium-term (Feature Enhancements)
-1. **Mobile App**: React Native implementation
-2. **Advanced Search**: Elasticsearch integration
-3. **Social Features**: Enhanced community features
-4. **Analytics Dashboard**: Admin insights and metrics
-
-### Long-term (Platform Evolution)
-1. **Multi-tenant Architecture**: Support for multiple marketplaces
-2. **AI-powered Matching**: Enhanced recommendation engine
-3. **International Payments**: Multi-currency support
-4. **Marketplace API**: Third-party integrations
+CREATE INDEX idx_supports_created_at ON supports(created_at DESC);
+CREATE INDEX idx_signed_contracts_contract_id ON signed_contracts(contract_id);
+```
 
 ---
 
-## 📄 License & Credits
+## Migration Notes
 
-**Proprietary Software** - All rights reserved
+```sql
+-- DROPPED OLD TABLES
+DROP TABLE IF EXISTS contributors, events CASCADE;
 
-**Key Technologies**: Next.js, Supabase, Paystack, Cloudinary, Tailwind CSS
+-- NEW SUPPORT SYSTEM
+CREATE TABLE supports (...);
+CREATE OR REPLACE FUNCTION support_offer_transaction(...);
+
+-- GROUP BUY + ESCROW
+CREATE TABLE group_buys (...);
+CREATE TABLE signed_contracts (...);
+```
+
+Run in **Supabase SQL Editor** once.
 
 ---
 
-*Last Updated: October 2024*  
-*Production Status: ✅ Live on Vercel*  
-*Documentation Version: 2.0*
+## Development & Deployment
+
+### Stack
+- **Backend**: Supabase (PostgreSQL + Auth + Storage)
+- **Payments**: Paystack (NGN)
+- **Frontend**: React / Next.js (assumed)
+- **Hosting**: Vercel / Supabase Edge Functions
+
+### Setup
+1. Clone repo
+2. Run schema SQL in Supabase
+3. Enable `uuid-ossp`, `pgcrypto`
+4. Set up Paystack webhook → `update_wallet_and_transaction()`
+5. Deploy frontend
+
+---
+
+## Contact & Support
+
+- **Location**: Port Harcourt, Rivers State, Nigeria
+- **Time**: November 10, 2025, 11:07 PM WAT
+- **Founder**: [Your Name]
+- **Email**: [your@email.com]
+- **App**: [skwermkt.com](https://skwermkt.com)
+
+---
+
+**Skwermkt — Where Trust Meets Community**  
+*Free. Fast. Fair. Built for Nigeria.*

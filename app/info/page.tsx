@@ -5,38 +5,24 @@ import { AnimatePresence, motion, useAnimation } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
 import { CurrentUser, useUser } from '@/context/UserContext';
-import { BiMessageSquareEdit } from 'react-icons/bi';
 import { User } from '@/types';
-import { CiGlobe } from 'react-icons/ci';
-import { FaCrown } from 'react-icons/fa';
+import { FaCrown, FaHandHoldingHeart } from 'react-icons/fa';
 import { NotificationIcon } from '@/components/NotificationIcon';
-import { MdOutlineLoyalty } from 'react-icons/md';
+import { MdGroup, MdOutlineLoyalty } from 'react-icons/md';
 import { LiaHandshakeSolid } from 'react-icons/lia';
 
-// [UNCHANGED]: Utility to get greeting based on user's timezone
-const getTimeBasedGreeting = () => {
-  const hour = new Date().getHours();
-  if (hour < 12) return 'Good Morning';
-  if (hour < 18) return 'Good Afternoon';
-  return 'Good Evening';
-};
-
-// [REPLACED]: Added new text for community events feature
-const heroTexts = [
-  'You can BUILD your own business webpage in seconds, free, no tech skills, no stress at all!',
-  'You can WRITE whatever you need, set your price as you want it, and connect with sellers instantly.',
-  'You can SHARE your products or services (no limits) and reach loyal customers with one tap.',
-  'Support quality offers in our Community Events and earn rewards while helping businesses grow!',
+  const heroTexts = [
+  'Build your own FREE business webpage in seconds, no tech skills needed!',
+  'Post UNLIMITED offers, reach loyal customers instantly, and grow your brand for FREE.',
+  'Write exactly what you NEED, set your price, and get vendors chasing YOU, not the other way around.',
+  'Join Group Buys to get 20-70% off bulk deals. Support others with a tap and be recognized as a top contributor!',
 ];
 
 const HeroSection = ({ user }: { user: User | CurrentUser | null }) => {
   const controls = useAnimation();
-  const [greeting, setGreeting] = useState('Good Morning');
   const [currentTextIndex, setCurrentTextIndex] = useState(0);
 
-  // [UNCHANGED]: Initialize greeting and cycle hero texts
   useEffect(() => {
-    setGreeting(getTimeBasedGreeting());
     controls.start({ opacity: 1, y: 0, transition: { duration: 1, ease: 'easeOut' } });
 
     let timeout: NodeJS.Timeout;
@@ -44,8 +30,8 @@ const HeroSection = ({ user }: { user: User | CurrentUser | null }) => {
     const cycleText = () => {
       timeout = setTimeout(() => {
         setCurrentTextIndex((prev) => (prev + 1) % heroTexts.length);
-        cycleText(); // re-run for the next one
-      }, 10000); // 10s including enter + exit time
+        cycleText();
+      }, 8000);
     };
 
     cycleText();
@@ -59,52 +45,52 @@ const HeroSection = ({ user }: { user: User | CurrentUser | null }) => {
         <motion.h1
           initial={{ opacity: 0, y: 50 }}
           animate={controls}
-          className="text-6xl max-sm:text-4xl font-bold mb-6 gap-2 max-w-3xl text-[var(--primary)] flex flex-wrap justify-center items-center"
+          className="text-7xl max-lg:text-5xl max-sm:text-4xl font-extrabold mb-6 leading-tight text-[var(--primary)]"
         >
-          {greeting}, <span className='text-[var(--black)]'>Do you know?</span>
+          Your Business. Your Voice. <br />
+          <span className="text-[var(--black)]">Your Community.</span>
         </motion.h1>
         <AnimatePresence mode="wait">
-          <motion.p
+         <motion.p
             key={currentTextIndex}
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{
+            initial={{ opacity: 0, scale: 0.7, y: 20 }}
+            animate={{ 
               opacity: 1,
               scale: 1,
-              transition: {
-                type: "spring",
-                stiffness: 400,
-                damping: 15,
-                duration: 1,
-              },
+              y: 0,
+              transition: { type: "spring", stiffness: 300, damping: 20 }
             }}
-            exit={{
-              opacity: 0,
-              scale: 0.5,
-              transition: { duration: 0.3 },
-            }}
-            className="text-lg max-sm:text-sm font-light max-w-xl mb-8 text-[var(--black)]"
+            exit={{ opacity: 0, scale: 0.7, y: -20, transition: { duration: 0.3 } }}
+            className="text-xl max-lg:text-lg max-sm:text-base font-medium max-w-4xl mb-10 text-[var(--black)] leading-relaxed"
           >
             {heroTexts[currentTextIndex]}
           </motion.p>
         </AnimatePresence>
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
+<motion.div
+          initial={{ opacity: 0, y: 30 }}
           animate={controls}
-          className="flex gap-4 mt-10"
+          className="flex gap-5 max-sm:flex-col max-sm:w-full"
         >
           <Link
-            href={user?.title ?? 'new'}
-            className="px-6 py-3 max-sm:flex-[1] max-sm:flex max-sm:items-center max-sm:gap-2 rounded-3xl bg-[var(--primary)] text-[var(--white)] hover:bg-[var(--black)] font-semibold transition-colors text-sm"
+            href={user?.title ?? '/new'}
+            className="px-8 py-4 max-sm:w-full rounded-full bg-[var(--primary)] text-[var(--white)] hover:bg-[var(--black)] font-bold transition-all text-base shadow-lg hover:shadow-xl transform hover:scale-105"
           >
-            Create Webpage Now!
+            Start FREE Webpage Now
           </Link>
           <Link
-            href="/#search-bar"
-            className="px-6 py-3 max-sm:flex-[1] max-sm:flex max-sm:items-center max-sm:gap-2 rounded-3xl border border-[var(--primary)] text-[var(--black)] hover:bg-[var(--primary)] hover:text-[var(--white)] transition-colors text-sm font-semibold"
+            href="/#market"
+            className="px-8 py-4 max-sm:w-full rounded-full border-2 border-[var(--primary)] text-[var(--black)] hover:bg-[var(--primary)] hover:text-[var(--white)] font-bold transition-all text-base"
           >
-            Explore The Market
+            Explore Market
           </Link>
         </motion.div>
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1, transition: { delay: 1 } }}
+          className="mt-8 text-sm font-light text-[var(--dark)]"
+        >
+          Trusted by <b>5,000+</b> vendors, mamas, mechanics, and dreamers in Nigeria
+        </motion.p>
       </div>
     </section>
   );
@@ -113,12 +99,11 @@ const HeroSection = ({ user }: { user: User | CurrentUser | null }) => {
 const WhatYouCanDoSection = () => {
   const controls = useAnimation();
 
-  // [UNCHANGED]: Intersection observer for animations
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          controls.start({ opacity: 1, x: 0, transition: { duration: 1, ease: 'easeOut' } });
+          controls.start({ opacity: 1, x: 0, transition: { duration: 0.8, ease: 'easeOut' } });
         }
       },
       { threshold: 0.2 }
@@ -132,53 +117,45 @@ const WhatYouCanDoSection = () => {
     };
   }, [controls]);
 
-  // [REPLACED]: Added new feature for community events
   const features = [
     {
-      title: 'Your Free Webpage',
+      title: 'Your FREE Webpage (Brandpage)',
       description:
-        `Create your own website in just few seconds at ${process.env.NEXT_PUBLIC_APP_URL}/your-name, no tech skills, no cost! Pick a theme (Minimal, Vibrant, Modern, or Elegant), add a hero banner, about section, social links, and bank details for easy payments. Customize fonts, colors, and hover effects like Lift, Pulse, or Tilt. Upload your details, hit save, and go live instantly. Check your dashboard to see visitor counts and grow your loyalists (followers)!`,
-      video: {dark:'/landscape-brandpage.mp4', light:'/landscape-brandpage.mp4'},
-      thumbnail: {dark: '/thumbnails/ls-bp.webp', light: '/thumbnails/ls-bp.webp'}
+        'No website? No problem. Get your own page at skwermkt.com/your-brand-name in 30 seconds. Add your photo, about, bank details, socials. Pick a design: Minimal, Vibrant, Modern, Elegant. Change colors, fonts, hover effects (Lift, Pulse, Tilt). Share your link, customers follow you and get notified when you post new offers. Track visits. Grow loyalists. All FREE.',
+      video: { dark: '/landscape-brandpage.mp4', light: '/landscape-brandpage.mp4' },
+      thumbnail: { dark: '/thumbnails/ls-bp.webp', light: '/thumbnails/ls-bp.webp' }
     },
     {
-      title: 'Sell with Offers',
+      title: 'Post UNLIMITED Offers',
       description:
-        'List your products or services in 3 easy steps: add 3+ media you want from your device, set your price, location, and category (like Catering or Phone Repairs), then publish to notify your loyalists (followers) instantly. Want more reach? Upgrade to VIP for featured listings and alerts to non-loyalists whose needs match your offer! Chat privately with buyers, track offer engagements, and visit your notification page for instant messages and need alerts.',
-      video: {dark:'/landscape-offer-dark.mp4', light:'/landscape-offer-lite.mp4'},
-      thumbnail: {dark: '/thumbnails/ls-o.webp', light: '/thumbnails/ls-o.webp'}
+        'Sell anything: food, repairs, fashion, cars, services. Upload 3+ photos or videos. Set price, location, category. Post, your loyalists get instant alerts. Want more reach? Pay once per offer to alert non-followers whose "I Need" matches yours. Chat privately. Use escrow for safe payment. Bypass escrow if you trust. Every sale signed for reliability.',
+      video: { dark: '/landscape-offer-dark.mp4', light: '/landscape-offer-lite.mp4' },
+      thumbnail: { dark: '/thumbnails/ls-o.webp', light: '/thumbnails/ls-o.webp' }
     },
     {
-      title: 'Write Your Needs',
+      title: 'Write "I NEED" — Get Offers Fast',
       description:
-        'Looking for something? Post your need in few seconds: describe what you want, set your price, choose a category (like Hair Styling or Furniture), and add your location. Sellers matching your need get notified instantly, and you can chat privately to finalize deals. Your loyalists’ (followers) needs always trigger instant alerts for you, so check your notification page regularly for updates and messages. Rate offers to build trust and comment to connect with the Skwermkt community!',
-      video: {dark:'/landscape-need-dark.mp4', light:'/landscape-need-lite.mp4'},
-      thumbnail: {dark: '/thumbnails/ls-n-d.webp', light: '/thumbnails/ls-n-l.webp'}
-    },
-    // [ADDED]: New feature for community events
-    {
-      title: 'Patronize to Earn',
-      description:
-        'Join our Community Events to support quality offers and earn rewards! Contribute a small amount (8%–29% of the offer price) to back products or services you love. Each round, top supporters are rewarded with the full offer value, think of it as a thank you for fueling community growth! Patronizing VIP offers (from verified sellers) boosts your chances, encouraging high quality listings. Every contribution helps sellers thrive, and you could earn big in any round. Visit the Community tab to start supporting and earning today!',
-      video: {dark:'/landscape-patronize-dark.mp4', light:'/landscape-patronize-lite.mp4'},
-      thumbnail: {dark: '/thumbnails/ls-p-d.webp', light: '/thumbnails/ls-p-l.webp'}
+        'Tired of searching? Write exactly what you want: "I need a phone under ₦50k in Port Harcourt". Set your budget, location, category. Vendors see it, if they match, they get notified. You get messages instantly. Chat. Agree. Pay via escrow (safe) or direct. Sign contract. Report fraud. Get refunds. All in one place.',
+      video: { dark: '/landscape-need-dark.mp4', light: '/landscape-need-lite.mp4' },
+      thumbnail: { dark: '/thumbnails/ls-n-d.webp', light: '/thumbnails/ls-n-l.webp' }
     },
   ];
 
   return (
     <section id="what-you-can-do" className="max-sm:py-10">
-      <div className="max-w-7xl mx-auto px-5 py-20 dark:bg-[#030301] bg-[#16140b0a] rounded-t-[60px] max-sm:rounded-[60px]">
-        <h2 className="text-3xl max-sm:text-xl font-semibold text-center mb-5 text-[var(--black)]">
-          How Skwermkt Works for You
+      <div className="max-w-7xl mx-auto px-5 py-20 bg-gradient-to-b from-[var(--secondary)] to-[var(--white)] rounded-t-[60px] max-sm:rounded-[60px]">
+        <h2 className="text-4xl max-sm:text-2xl font-bold text-center mb-6 text-[var(--black)]">
+          3 Simple Steps to Success
         </h2>
-        <hr className="w-15 mb-20 mx-auto border-2 text-[var(--accent)] rounded-full" />
+        <p className="text-center max-w-3xl mx-auto mb-16 font-light text-[var(--dark)]">
+          Whether you’re a mama with a local shop, a mechanic, a car seller, or just someone with a need, Skwermkt works for <b>YOU</b>.
+        </p>
         {features.map((feature, index) => (
           <motion.div
             key={index}
             initial={{ opacity: 0, x: index % 2 === 0 ? -100 : 100 }}
             animate={controls}
-            className={`flex max-sm:flex-col gap-10 max-sm:gap-5 mb-16 max-sm:mb-10 ${index % 2 === 0 ? 'flex-row' : 'flex-row-reverse'
-              }`}
+            className={`flex max-sm:flex-col gap-12 mb-20 ${index % 2 === 0 ? 'flex-row' : 'flex-row-reverse'}`}
           >
            <div className="w-1/2 max-sm:w-full">
               {/* Light video */}
@@ -189,6 +166,7 @@ const WhatYouCanDoSection = () => {
                 autoPlay
                 loop
                 muted
+                playsInline
                 className="w-full h-auto max-sm:h-48 object-cover rounded-xl shadow-lg dark:hidden"
               />
               </Link>
@@ -200,13 +178,18 @@ const WhatYouCanDoSection = () => {
                 autoPlay
                 loop
                 muted
+                playsInline
                 className="w-full h-auto max-sm:h-48 object-cover rounded-xl shadow-lg hidden dark:block"
               />
               </Link>
             </div>
             <div className="w-1/2 max-sm:w-full">
-              <h3 className="text-xl max-sm:text-lg font-semibold mb-4 text-[var(--black)] max-sm:text-center">{feature.title}</h3>
-              <p className="font-extralight text-[var(--black)] max-sm:text-center">{feature.description}</p>
+             <h3 className="text-2xl max-sm:text-xl font-bold mb-4 text-[var(--black)]">
+                {index + 1}. {feature.title}
+              </h3>
+             <p className="font-light text-[var(--dark)] leading-relaxed">
+                {feature.description}
+              </p>
             </div>
           </motion.div>
         ))}
@@ -215,15 +198,14 @@ const WhatYouCanDoSection = () => {
   );
 };
 
-const FeaturesSection = () => {
+const IrresistibleFeaturesSection = () => {
   const controls = useAnimation();
 
-  // [UNCHANGED]: Intersection observer for animations
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          controls.start({ opacity: 1, scale: 1, transition: { duration: 1, ease: 'easeOut' } });
+         controls.start({ opacity: 1, scale: 1, transition: { duration: 0.8 } });
         }
       },
       { threshold: 0.2 }
@@ -237,36 +219,34 @@ const FeaturesSection = () => {
     };
   }, [controls]);
 
-  // [REPLACED]: Added new feature for community rounds
   const features = [
     {
-      icon: <CiGlobe className="text-3xl text-[var(--black)]" />,
-      title: 'Instant Webpage (Brandpage)',
-      description: `Get ${process.env.NEXT_PUBLIC_APP_URL}/your-name with a hero image, about section, and footer. Customize fonts, colors, and layouts for free—no coding, no fees.`,
+      icon: <MdGroup className="text-4xl text-[var(--primary)]" />,
+      title: 'Group Buy = BIG Savings',
+      description: 'Need 20 phones? Create a group buy: ₦14,000 → ₦10,000 each. Vendor sells 20 at once. You save 30%. Anyone can start. Escrow holds money until ALL receive. Safe. Fair. Win-win.',
     },
     {
-      icon: <MdOutlineLoyalty className="text-3xl text-[var(--accent)]" />,
-      title: 'Grow Loyalists (followers)',
-      description: 'Your followers get instant alerts for new offers. Hit 100 loyalists (followers) to unlock free VIP status forever, more reach, zero cost!',
+      icon: <FaHandHoldingHeart className="text-4xl text-[var(--accent)]" />,
+      title: 'Support & Be Seen',
+      description: 'Love an offer? Tap "Support" — send 4% to 29% of price. Vendor gets cash instantly. You appear in their Top 10 Supporters list. No reward expected — just goodwill. But top supporters get recognition. Maybe even real gifts during events!',
     },
     {
-      icon: <BiMessageSquareEdit className="text-3xl text-[var(--danger)]" />,
-      title: 'Buy or Sell Smart',
-      description: 'Post offers or needs, chat privately, and use ratings to ensure trust. Choose your currency (NGN or USD) for seamless transactions.',
+      icon: <MdOutlineLoyalty className="text-4xl text-[var(--danger)]" />,
+      title: '100 Loyalists = VIP Forever',
+      description: 'Get 100 followers → unlock VIP for life: featured listings, match alerts, priority support. All FREE. Your community is your currency.',
     },
-    // [ADDED]: New feature card for community rounds
     {
-      icon: <LiaHandshakeSolid className="text-4xl text-[var(--primary)]" />,
-      title: 'Earn by Supporting',
-      description: 'Contribute to Community Events and earn the full offer value! Support VIP offers for better chances, helping verified sellers grow.',
+      icon: <LiaHandshakeSolid className="text-4xl text-[var(--black)]" />,
+      title: 'Escrow = Zero Risk',
+      description: 'Pay → money held → vendor delivers → you sign "bought" → vendor gets paid. Fraud? Report → money back. Every deal signed. Trust built in.',
     },
   ];
 
   return (
-    <section id="features" className="py-20 max-sm:py-10 bg-[var(--secondary)]">
+    <section id="irresistible" className="py-20 max-sm:py-10 bg-gradient-to-b from-[var(--secondary)] to-[var(--white)]">
       <div className="max-w-7xl mx-auto px-5">
-        <h2 className="text-5xl max-sm:text-3xl font-semibold text-center mb-12 text-[var(--black)] bubbles">
-          Skwermkt Rocks
+       <h2 className="text-5xl max-sm:text-3xl font-bold text-center mb-16 text-[var(--black)]">
+          Why You’ll Never Leave Skwermkt
         </h2>
         <div className="grid lg:grid-cols-4 sm:grid-cols-2 grid-cols-1 gap-8">
           {features.map((feature, index) => (
@@ -274,11 +254,11 @@ const FeaturesSection = () => {
               key={index}
               initial={{ opacity: 0, scale: 0.8 }}
               animate={controls}
-              className="p-6 bg-[var(--white)] swing rounded-xl shadow-md text-center"
+              className="p-6 bg-[var(--white)] rounded-2xl shadow-lg text-center hover:shadow-2xl transition-shadow"
             >
-              <div className="mb-4">{feature.icon}</div>
-              <h3 className="text-lg font-semibold mb-2 text-[var(--black)]">{feature.title}</h3>
-              <p className="font-light text-[var(--dark)]">{feature.description}</p>
+              <div className="mb-4 flex justify-center">{feature.icon}</div>
+              <h3 className="text-lg font-bold mb-2 text-[var(--black)]">{feature.title}</h3>
+              <p className="text-sm font-light text-[var(--dark)]">{feature.description}</p>
             </motion.div>
           ))}
         </div>
@@ -290,7 +270,6 @@ const FeaturesSection = () => {
 const CommunitySection = () => {
   const controls = useAnimation();
 
-  // [UNCHANGED]: Intersection observer for animations
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -310,32 +289,31 @@ const CommunitySection = () => {
   }, [controls]);
 
   return (
-    <section id="community" className="py-20 max-sm:py-10 bg-[url('/community.webp')] bg-[#ffffffe1] lg:bg-[#ffffff69] bg-blend-lighten dark:lg:bg-[#00000096] dark:bg-[#000000e1] dark:bg-blend-darken bg-contain bg-no-repeat max-sm:bg-center">
-      <div className="max-w-7xl mx-auto px-5 flex flex-col items-center sm:items-end">
+    <section id="community" className="py-20 bg-[url('/community.webp')] bg-cover bg-center relative">
+      <div className="absolute inset-0 bg-[var(--white)]/80"></div>
+      <div className="relative max-w-7xl mx-auto px-5 text-center">
         <motion.h2
           initial={{ opacity: 0, y: 50 }}
           animate={controls}
-          className="text-3xl max-sm:text-xl font-semibold mb-6 text-[var(--primary)]"
+          className="text-4xl max-sm:text-2xl font-bold mb-6 text-[var(--primary)]"
         >
-          Join a Thriving Community
+          A Marketplace That Feels Like Home
         </motion.h2>
         <motion.p
           initial={{ opacity: 0, y: 50 }}
           animate={controls}
-          // [REPLACED]: Updated description to include community rounds
-          className="font-light max-w-2xl sm:text-right max-sm:mx-auto mb-8 text-[var(--black)]"
+          className="font-light max-w-3xl mx-auto mb-8 text-[var(--black)] text-lg"
         >
-          Skwermkt connects buyers, sellers, and supporters in a vibrant marketplace. Join Community Events to back quality offers with small contributions and earn rewards while helping businesses grow. Your loyalists get notified of new offers, and you get alerts for matching needs. Chat, rate, and build trust effortlessly!
+          Skwermkt is for <b>everyone</b>: the mama selling akara, the mechanic fixing cars, the student needing a laptop, the car dealer closing big deals. 
+          Post offers. Write needs. Join group buys. Support others. Build trust. Grow together. 
+          <b> No hidden fees. No gambling. Just real people helping real people.</b>
         </motion.p>
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          animate={controls}
-        >
+        <motion.div initial={{ opacity: 0, y: 50 }} animate={controls}>
           <Link
-            href="/#search-bar"
-            className="px-6 py-3 rounded-3xl bg-[var(--primary)] text-[var(--white)] hover:bg-[var(--black)] transition-colors text-sm font-semibold"
+            href="/"
+            className="px-8 py-4 rounded-full bg-[var(--primary)] text-[var(--white)] hover:bg-[var(--black)] font-bold text-base"
           >
-            Join Now
+            Join the Community
           </Link>
         </motion.div>
       </div>
@@ -348,7 +326,6 @@ const SuccessStoriesSection = () => {
   const [currentPage, setCurrentPage] = useState(0);
   const [cardsPerPage, setCardsPerPage] = useState(3);
 
-  // [UNCHANGED]: Stories data
   const stories = [
     {
       name: 'Mama Ayo’s Kitchen',
@@ -404,7 +381,6 @@ const SuccessStoriesSection = () => {
     },
   ];
 
-  // [UNCHANGED]: Responsive cards per page
   const updateCardsPerPage = useCallback(() => {
     if (window.matchMedia('(max-width: 640px)').matches) {
       setCardsPerPage(1);
@@ -415,7 +391,6 @@ const SuccessStoriesSection = () => {
     }
   }, []);
 
-  // [UNCHANGED]: Resize and interval effects
   useEffect(() => {
     updateCardsPerPage();
     window.addEventListener('resize', updateCardsPerPage);
@@ -433,7 +408,6 @@ const SuccessStoriesSection = () => {
     return () => clearInterval(interval);
   }, [cardsPerPage, stories.length]);
 
-  // [UNCHANGED]: Intersection observer for animations
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -490,7 +464,7 @@ const SuccessStoriesSection = () => {
               >
                 <Link
                   href={story.visit ? `${process.env.NEXT_PUBLIC_APP_URL}/${story.name}` : '#'}
-                  className="border group h-full w-full border-[var(--secondary)] hover:bg-[var(--secondary)] lift rounded-xl shadow-md text-center p-6"
+                  className="hover:border group h-full w-full hover:border-[var(--secondary)] bg-[var(--secondary)] lift rounded-xl shadow-md text-center p-6"
                 >
                   <h3 className="text-lg font-semibold mb-2 text-[var(--black)]">{story.name}</h3>
                   <p className="font-light text-[var(--dark)] group-hover:text-[var(--black)] mb-2">
@@ -510,7 +484,6 @@ const SuccessStoriesSection = () => {
 const PremiumSection = () => {
   const controls = useAnimation();
 
-  // [UNCHANGED]: Intersection observer for animations
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -529,60 +502,52 @@ const PremiumSection = () => {
     };
   }, [controls]);
 
-  // [UNCHANGED]: Pricing plans
-  const plans = [
-    { duration: '24 Hours', priceNGN: '₦500', priceUSD: '$0.35', perks: 'Try VIP for a day!' },
-    { duration: '3 Days', priceNGN: '₦1000', priceUSD: '$0.70', perks: 'Perfect for a quick boost!' },
-    { duration: '7 Days', priceNGN: '₦3000', priceUSD: '$2.10', perks: 'Max exposure for a week!' },
+const plans = [
+    { duration: '24 Hours', priceNGN: '₦500', perks: 'Test VIP, see the difference!' },
+    { duration: '3 Days', priceNGN: '₦1,200', perks: 'Perfect for events or launches' },
+    { duration: '1 Week', priceNGN: '₦3,000', perks: 'Max exposure. Grow fast.' },
   ];
 
   return (
-    <section id="premium" className="py-20 max-sm:py-10 bg-[var(--secondary)]">
+   <section id="premium" className="py-20 bg-gradient-to-b from-[var(--white)] via-[var(--light)] to-[var(--white)]">
       <div className="max-w-7xl mx-auto px-5 text-center">
         <motion.h2
           initial={{ opacity: 0, scale: 0.8 }}
           animate={controls}
-          className="text-5xl max-sm:text-2xl font-semibold mb-6 text-[var(--dark)]"
+          className="text-5xl max-sm:text-3xl font-bold mb-6 text-[var(--black)]"
         >
-          What users can pay for
+          Only Pay for VIP (Optional)
         </motion.h2>
         <motion.p
           initial={{ opacity: 0, scale: 0.8 }}
           animate={controls}
-          // [REPLACED]: Updated description to highlight community rounds benefit for VIP
-          className="font-light max-w-2xl mx-auto mb-8 text-[var(--black)]"
+          className="font-light max-w-3xl mx-auto mb-12 text-[var(--dark)] text-lg"
         >
-          Only pay for VIP to reach more buyers and boost your Community Round rewards! Post more images (video included), get featured at the top of market updates, and send alerts to non-loyalists whose needs match your offers. VIP offers get priority in Community Events, attracting more supporters and helping you grow faster. Or hit 100 loyalists (followers) for <b>free VIP forever</b>. Everything else is totally free, so BUILD, SHARE, and SUPPORT!
+          Everything is <b>free forever</b>. Pay only if you want <b>VIP</b>: featured listings, match alerts, more media files, priority in group buys. 
+          Or grow to <b>100 loyalists → VIP for life, no payment ever</b>.
         </motion.p>
+
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
           animate={controls}
-          className="grid grid-cols-3 max-lg:grid-cols-2 max-sm:grid-cols-1 gap-6 mb-8"
+          className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto"
         >
-          {plans.map((plan, index) => (
-            <div
-              key={index}
-              className="p-6 bg-[var(--white)] rounded-xl shadow-md text-center"
-            >
-              <FaCrown className="text-3xl text-[var(--accent)] mx-auto mb-4" />
-              <h3 className="text-lg font-semibold mb-2 text-[var(--black)]">{plan.duration}</h3>
-              <p className="text-xl font-bold text-[var(--primary)]">{plan.priceNGN} <span className="text-sm font-normal">or {plan.priceUSD}</span></p>
-              <p className="font-light text-[var(--dark)] mb-4">{plan.perks}</p>
-              <Link
-                href="/subscribe"
-                className="px-4 py-2 rounded-3xl bg-[var(--primary)] text-[var(--white)] hover:bg-[var(--black)] transition-colors text-sm font-semibold"
-              >
-                Get VIP
-              </Link>
+          {plans.map((plan, i) => (
+            <div key={i} className="p-8 bg-[var(--light)] rounded-2xl shadow-xl">
+              <FaCrown className="text-4xl text-[var(--accent)] mx-auto mb-4" />
+              <h3 className="text-xl font-bold mb-2">{plan.duration}</h3>
+              <p className="text-3xl font-bold text-[var(--primary)] mb-4">{plan.priceNGN}</p>
+              <p className="font-light mb-6">{plan.perks}</p>
             </div>
           ))}
         </motion.div>
+
         <motion.p
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={controls}
-          className="font-light max-w-2xl mx-auto text-[var(--black)]"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1, transition: { delay: 0.5 } }}
+          className="mt-10 font-bold text-[var(--black)]"
         >
-          <b>Pro Tip:</b> Grow your loyalists to 100 and enjoy all VIP perks for free, no payments, ever! Your followers are your superpower.
+          Pro Tip: Your loyalists are your superpower. Grow to 100 → FREE VIP forever.
         </motion.p>
       </div>
     </section>
@@ -591,15 +556,19 @@ const PremiumSection = () => {
 
 const Footer = () => {
   return (
-    <footer className="py-10 bg-[var(--black)] text-[var(--white)]">
+   <footer className="py-12 bg-[var(--black)] text-[var(--white)]">
       <div className="max-w-7xl mx-auto px-5 text-center">
-        <Image src="/logo.svg" width={40} height={40} alt="Skwermkt Logo" className="mx-auto mb-4" />
-        <p className="text-sm mb-4 font-semibold">Skwermkt: Empowering everyone to build, sell, buy, and support with ease.</p>
-        <div className="flex justify-center gap-4">
-          <Link href="#" className="text-xs hover:text-[var(--accent)]">Terms</Link>
-          <Link href="#" className="text-xs hover:text-[var(--accent)]">Privacy</Link>
-          <Link href="mailto:skwermkt@gmail.com" className="text-xs hover:text-[var(--accent)]">Contact</Link>
+        <Image src="/logo.svg" width={50} height={50} alt="Skwermkt" className="mx-auto mb-4" />
+        <p className="text-lg font-bold mb-2">Skwermkt</p>
+        <p className="text-sm font-light max-w-2xl mx-auto mb-6">
+          The only marketplace that gives you a <b>free webpage</b>, <b>escrow safety</b>, <b>group savings</b>, and <b>real community support</b> , Empowers everyone to Build, Buy and Sell with ease.
+        </p>
+        <div className="flex justify-center gap-6 text-xs">
+          <Link href="/terms" className="hover:text-[var(--accent)]">Terms</Link>
+          <Link href="/privacy" className="hover:text-[var(--accent)]">Privacy</Link>
+          <Link href="mailto:support@skwermkt.com" className="hover:text-[var(--accent)]">Support</Link>
         </div>
+        <p className="mt-6 text-xs">Made with ❤️ in Port Harcourt, Nigeria</p>
       </div>
     </footer>
   );
@@ -625,7 +594,7 @@ export default function InfoPage() {
       </nav>
       <HeroSection user={user} />
       <WhatYouCanDoSection />
-      <FeaturesSection />
+      <IrresistibleFeaturesSection />
       <SuccessStoriesSection />
       <PremiumSection />
       <CommunitySection />
