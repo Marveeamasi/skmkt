@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import VIPPayment from './VIPPayment';
-import { User } from '@/types/index';
+import { Toast, User } from '@/types/index';
 import { IoIosPricetag } from 'react-icons/io';
 
 interface PremiumUserBtnProps {
@@ -13,9 +13,10 @@ interface PremiumUserBtnProps {
     action: string;
     buttonStyle?: string;
   };
+  setToast: (toast: Toast | null) => void;
 }
 
-const PremiumUserBtn = ({ user, brandStyles }: PremiumUserBtnProps) => {
+const PremiumUserBtn = ({ user, brandStyles, setToast }: PremiumUserBtnProps) => {
   const [showVIPPayment, setShowVIPPayment] = useState(false);
 
   // Don't show button if user is already premium
@@ -39,7 +40,7 @@ const PremiumUserBtn = ({ user, brandStyles }: PremiumUserBtnProps) => {
       </button>
       {showVIPPayment && (
         <div className="absolute bottom-full mb-2 w-full max-w-md z-10">
-          <VIPPayment />
+          <VIPPayment setToast={setToast}/>
         </div>
       )}
     </div>

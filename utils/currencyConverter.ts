@@ -53,7 +53,7 @@ export const fetchExchangeRate = async (targetCurrency: string): Promise<number>
 
 // Convert price from NGN to target currency and format with symbol
 export const convertPrice = async (price: number, country: string | null | undefined): Promise<string> => {
-  if (country === 'Nigeria') {
+  if (country === 'Nigeria' || !country) {
     return `${getCurrencySymbol('NGN')}${formatNumber(price)}`;
   }
   const targetCurrency = getCurrencyForCountry(country);
@@ -64,7 +64,7 @@ export const convertPrice = async (price: number, country: string | null | undef
 
 // Convert price from NGN to target currency and format with symbol
 export const convertPriceII = async (price: number, country: string | null | undefined): Promise<string> => {
-  if (country === 'Nigeria') {
+  if (country === 'Nigeria' || !country) {
     return `${getCurrencySymbol('NGN')}${readableNumber(price)}`;
   }
   const targetCurrency = getCurrencyForCountry(country);

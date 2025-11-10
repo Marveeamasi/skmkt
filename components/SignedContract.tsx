@@ -171,22 +171,22 @@ export default function SignedContractBtn({
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="flex items-center gap-2 bg-[var(--primary)] text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-[var(--accent)] transition"
+        className="flex items-center gap-2 bg-[var(--black)] text-[var(--white)] px-4 py-2 rounded-full text-sm font-medium  transition"
       >
         <MdAssignmentTurnedIn size={18} />
         Sign Contract
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl p-6 max-w-md w-full max-h-[80vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-[#88888823] backdrop-blur-[1px] z-50 flex items-center justify-center p-4">
+          <div className="bg-[var(--white)] shadow-sm rounded-xl p-6 max-w-md w-full max-h-[80vh] overflow-y-auto">
             <h3 className="text-lg font-semibold text-[var(--primary)] mb-3">Escrow Contract</h3>
             <p className="text-sm text-[var(--dark)] mb-4">
               <strong>{itemTitle}</strong> — {price} {currency}
             </p>
 
             {selectedStep === 'buy' && !contractId && (
-              <div className="bg-green-50 p-3 rounded-lg mb-4 text-sm text-green-800">
+              <div className="bg-green-50 p-3 rounded-lg mb-4 text-sm text-[var(--primary)]">
                 Payment held in escrow. Released only when you confirm receipt.
               </div>
             )}

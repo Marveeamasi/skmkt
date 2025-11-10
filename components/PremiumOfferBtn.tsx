@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import OfferPremium from './OfferPremium';
-import { Offer } from '@/types/index';
+import { Offer, Toast } from '@/types/index';
 
 interface PremiumOfferBtnProps {
   offer: Partial<Offer> | null;
@@ -11,9 +11,10 @@ interface PremiumOfferBtnProps {
     button_text?: string;
     buttonStyle?: string;
   };
+    setToast: (toast: Toast | null) => void;
 }
 
-const PremiumOfferBtn = ({ offer, brandStyles }: PremiumOfferBtnProps) => {
+const PremiumOfferBtn = ({ offer, brandStyles, setToast }: PremiumOfferBtnProps) => {
   const [showOfferPremium, setShowOfferPremium] = useState(false);
 
   // Don't show button if offer is already premium
@@ -36,7 +37,7 @@ const PremiumOfferBtn = ({ offer, brandStyles }: PremiumOfferBtnProps) => {
       </button>
       {showOfferPremium && (
         <div className="absolute bottom-full mb-2  w-full max-w-md">
-          <OfferPremium offer={offer || {}} />
+          <OfferPremium offer={offer || {}} setToast={setToast} />
         </div>
       )}
     </div>

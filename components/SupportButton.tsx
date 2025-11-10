@@ -35,23 +35,25 @@ const SupportButton = ({ offer, setToast }: { offer: Offer, setToast: (toast: To
   if (user?.id === offer.vendorid) return null;
 
   return (
-    <div className="p-3 pt-0 flex items-center gap-2">
-      <input
-        type="range"
-        min="4"
-        max="29"
-        value={percentage}
-        onChange={(e) => setPercentage(+e.target.value)}
-        className="flex-1 h-1"
-        disabled={loading}
-      />
-      <span className="text-xs font-bold w-10 text-right">{percentage}%</span>
+    <div className="px-3 flex items-center gap-2 bg-gradient-to-r from-[var(--primary)] py-2 to-[var(--accent)]">
+    <input
+  type="range"
+  min="4"
+  max="29"
+  value={percentage}
+  onChange={(e) => setPercentage(+e.target.value)}
+  className="flex-1 max-w-[50px] h-2 range-primary"
+  disabled={loading}
+  style={{
+    '--value': `${((percentage - 4) / (29 - 4)) * 100}%`,
+  } as React.CSSProperties}
+/>
       <button
         onClick={handleSupport}
         disabled={loading}
-        className="bg-[var(--accent)] text-white px-3 py-1 rounded-full text-xs font-bold hover:bg-[var(--primary)] transition disabled:opacity-50"
+        className=" text-[var(--black)] px-3 py-1 rounded-full text-xs font-bold bg-[var(--white)] transition disabled:opacity-50"
       >
-        {loading ? "..." : "Support"}
+        {loading ? "...supporting" : `Support this offer with ${percentage}% now : ₦${offer.price && (percentage*offer.price)/100}`}
       </button>
     </div>
   );

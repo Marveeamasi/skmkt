@@ -1,7 +1,8 @@
-import { ChangeEvent, SetStateAction, Dispatch } from 'react';
+import { ChangeEvent, SetStateAction, Dispatch, useState } from 'react';
 import { User, SocialMedia, HeroSection, Footer, Media, BankAccount, themes, defaultTheme } from '@/types';
 import { IoIosRemoveCircleOutline } from 'react-icons/io';
 import Dropdown from './DropDown';
+import { useMotionValue, motion } from 'framer-motion';
 
 interface CustomizeCardProps {
   vendor: User;
@@ -76,6 +77,16 @@ export default function CustomizeCard({
   oldVendor,
 }: CustomizeCardProps) {
 
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const handleDragStart = () => setIsDragging(true);
+
+const handleDragEnd = () => {
+  setIsDragging(false);
+};
+
   // Wrap handleThemeChange to track changes
   const handleThemeChange = (value: string) => {
     setIsChangesMade(true);
@@ -97,13 +108,44 @@ export default function CustomizeCard({
   };
 
   return (
+   <motion.section
+      drag
+      dragMomentum={false}
+      dragElastic={0}
+      // NEW: no hard-coded constraints → we clamp manually in onDragEnd
+      style={{ x, y, position: 'fixed', top: 0, left: 0, zIndex: 9999 }}
+      onDragStart={handleDragStart}
+      onDragEnd={handleDragEnd}
+      className="w-full max-w-[90vw] md:max-w-[70%] cursor-move select-none"
+      animate={{ scale: isDragging ? 1.02 : 1, opacity: isDragging ? 0.98 : 1 }}
+      transition={{ type: 'spring', stiffness: 300 }}
+    >
+      <div
+        className="absolute top-0 left-0 right-0 h-10 bg-gradient-to-b from-[var(--white)] to-transparent cursor-grab active:cursor-grabbing flex items-center justify-center"
+        onPointerDown={e => e.stopPropagation()}   // NEW
+      >
+        <div className="w-16 h-1 bg-[#88888840] rounded-full" />
+      </div>
+
+      <div className="pt-10">
+        <div
+          className="h-[600px] max-sm:h-[400px] border-2 border-[var(--dark)] transition-all w-full duration-300 ease-in-out rounded-2xl overflow-y-auto bg-[var(--white)] shadow-xl"
+          style={{ transform: 'none' }}   // NEW: let motion handle translation
+        >
     <section className="p-8 text-[var(--black)] w-full relative">
-      {isChangesMade && <button className='absolute top-2 text-xs left-2 px-4 py-1 border border-[var(--light)] text-[var(--black)] animate-pulse'
-        onClick={() => {
-          setIsChangesMade(false);
-          setVendor(oldVendor);
-        }}
-        style={{ borderRadius: vendor.hero?.buttonStyle }}>undo all</button>}
+      {isChangesMade && (
+          <button
+            className='absolute top-12 text-xs left-2 px-4 py-1 border border-[var(--light)] text-[var(--black)] animate-pulse'
+            onClick={(e) => {
+              e.stopPropagation();               // NEW
+                  setIsChangesMade(false);
+                  setVendor(oldVendor);
+            }}
+            style={{ borderRadius: vendor.hero?.buttonStyle }}
+          >
+            undo all
+          </button>
+        )}
       <h2 className="text-3xl max-sm:text-lg font-bold mb-8 text-center text-[var(--black)]" style={{ fontFamily: brandStyles.heading }}>
         Customize Your Brand
       </h2>
@@ -432,6 +474,9 @@ export default function CustomizeCard({
           </div>
         </div>
       </div>
-    </section>
+  </section>
+        </div>
+      </div>
+    </motion.section>
   );
 }

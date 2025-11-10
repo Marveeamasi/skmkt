@@ -1,155 +1,87 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useUser } from '@/context/UserContext';
 import { logError } from '@/utils/logError';
 import { rateLimitThis } from '@/utils/rateLimitThis';
+import { supabase } from '@/lib/supabase';
+import { Toast } from '@/types';
 
-// Define PaystackPop type
-interface PaystackPop {
-  setup: (config: {
-    key: string;
-    email: string;
-    amount: number;
-    currency: string;
-    metadata?: Record<string, string | number | boolean>;
-    channels?: string[];
-    onClose: () => void;
-    callback: (response: { reference: string; status: string }) => void;
-  }) => { openIframe: () => void };
-}
-
-declare global {
-  interface Window {
-    PaystackPop: PaystackPop;
-  }
-}
-
-// Define allowed subscription types
 type SubType = '24h' | '3d' | 'week';
 
-const VIPPayment = () => {
+interface VIPPaymentProps {
+  setToast: (toast: Toast | null) => void;
+}
+
+const CURRENCY = 'NGN';
+const PRICES: Record<SubType, number> = { '24h': 300, '3d': 500, 'week': 1000 };
+
+export default function VIPPayment({ setToast }: VIPPaymentProps) {
   const { user } = useUser();
   const [selectedType, setSelectedType] = useState<SubType>('24h');
   const [loading, setLoading] = useState(false);
-  const [scriptLoaded, setScriptLoaded] = useState(false);
 
-  const pricesNGN: Record<SubType, number> = { '24h': 300, '3d': 500, 'week': 1000 }; // In Naira
-  const pricesUSD: Record<SubType, number> = { '24h': 0.3, '3d': 0.5, 'week': 1 }; // In USD
-  const isNigeria = user?.country === 'Nigeria';
-  const currency = isNigeria ? 'NGN' : 'USD';
-  const amount = Math.round((isNigeria ? pricesNGN[selectedType] : pricesUSD[selectedType]) * 100); // Paystack uses kobo/cents
+  const amount = PRICES[selectedType];
 
-  // Load Paystack script
-  useEffect(() => {
-    const script = document.createElement('script');
-    script.src = 'https://js.paystack.co/v1/inline.js';
-    script.async = true;
-    script.onload = () => {
-      setScriptLoaded(true);
-    };
-    script.onerror = () => {
-      alert('Payment not available at the moment, please try again later.');
-    };
-    document.body.appendChild(script);
-    return () => {
-      document.body.removeChild(script);
-    };
-  }, []);
-
-  // Async function to verify payment
-  const verifyPayment = async (reference: string, type: SubType, userId: string) => {
-  try {
-    const response = await fetch('/api/verify-payment', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ref: reference, type, userId }),
-    });
-    const result = await response.json();
-    if (result.status === 'success') {
-      alert('VIP activated! You’ll be featured at the top.');
-    } else if (result.status === 'pending') {
-      alert('Payment initiated successfully! For bank transfers, confirmation may take a few minutes to 24 hours. Check back soon or contact support if delayed.');
-    } else if (result.error) {
-      alert(`Payment verification failed: ${result.error}`);
-      logError(result.error, {context:'Verification error: Payment verification failed'});
-    } else {
-      alert('Payment status unclear. Please check your email or contact support.');
-    }
-  } catch (error) {
-    alert('Error verifying payment. Please contact support.');
-    logError(error, {context:'Verification error: Error verifying payment. Please contact support.'});
-  }
-  setLoading(false);
-};
-
-  const handlePayment = () => {
-    rateLimitThis(1, 3000, `handle paystack payment for premium users`);
-    if (!user) {
-      alert('Please log in to become a VIP.');
-      return;
-    }
-    if (!scriptLoaded) {
-      alert('Payment system is unavailable. Please try again later.');
-      return;
-    }
-    if (!window.PaystackPop) {
-      alert('Payment system is unavailable. Please try again later.');
+  const handlePayment = async () => {
+    rateLimitThis( 1, 3000, 'vip-wallet-payment')
+    if (!user?.id) {
+      setToast({ message: 'Please log in to become a VIP.', type: 'info' });
       return;
     }
 
     setLoading(true);
-    const payment = window.PaystackPop.setup({
-      key: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY!,
-      email: user.email,
-      amount,
-      currency,
-      metadata: { user_id: user.id, sub_type: selectedType },
-      channels: isNigeria ? ['card', 'bank', 'bank_transfer'] : ['card'],
-      callback: (response: { reference: string; status: string }) => {
-  // Always verify, regardless of callback status
-  verifyPayment(response.reference, selectedType, user.id);
-},
-      onClose: () => {
-        alert('Payment cancelled.');
-        setLoading(false);
-      },
-    });
+
     try {
-      payment.openIframe();
-    } catch (error) {
-      logError(error, {context:'Error opening Paystack iframe'});
-      alert('Failed to initiate payment. Please try again.');
+      const { error } = await supabase.rpc('make_user_vip', {
+        p_user_id: user.id,
+        p_sub_type: selectedType,
+        p_amount: amount,
+        p_currency: CURRENCY,
+      });
+
+      if (error) throw error;
+
+      setToast({
+        message: `VIP activated! Enjoy ${selectedType} of premium access.`,
+        type: 'success',
+      });
+
+      // Optional: refresh user context or redirect
+      setTimeout(() => window.location.reload(), 1500);
+    } catch (e) {
+      logError(e, { context: 'VIP wallet payment' });
+      const msg = 'Payment failed';
+      setToast({ message: msg, type: 'error' });
+    } finally {
       setLoading(false);
     }
-  };
+  }
 
   return (
     <div className="p-4 bg-[var(--secondary)] rounded-xl max-w-md mx-auto">
-      <h2 className="text-lg font-semibold text-[var(--primary)] mb-4">Become a VIP</h2>
+      <h2 className="text-lg font-semibold text-[var(--primary)] mb-4">
+        Become a VIP
+      </h2>
+
       <select
         value={selectedType}
         onChange={(e) => setSelectedType(e.target.value as SubType)}
         className="w-full p-2 mb-4 rounded-lg bg-[var(--white)] text-[var(--black)]"
+        disabled={loading}
       >
-        <option value="24h">24 Hours ({isNigeria ? `₦${pricesNGN['24h']}` : `$${pricesUSD['24h']}`})</option>
-        <option value="3d">3 Days ({isNigeria ? `₦${pricesNGN['3d']}` : `$${pricesUSD['3d']}`})</option>
-        <option value="week">1 Week ({isNigeria ? `₦${pricesNGN['week']}` : `$${pricesUSD['week']}`})</option>
+        <option value="24h">24 Hours – ₦{PRICES['24h']}</option>
+        <option value="3d">3 Days – ₦{PRICES['3d']}</option>
+        <option value="week">1 Week – ₦{PRICES['week']}</option>
       </select>
+
       <button
         onClick={handlePayment}
-        disabled={loading || !user || !scriptLoaded}
-        className="w-full bg-[var(--primary)] text-[var(--white)] px-4 py-2 rounded-lg hover:bg-[var(--accent)] transition-colors"
+        disabled={loading || !user}
+        className="w-full bg-[var(--primary)] text-[var(--white)] px-4 py-2 rounded-lg hover:bg-[var(--accent)] transition-colors disabled:opacity-50"
       >
-        {loading ? 'Processing...' : 'Pay Now'}
+        {loading ? 'Activating VIP...' : 'Pay from Wallet'}
       </button>
-      {isNigeria && (
-        <p className="text-xs text-[var(--dark)] mt-2">
-          Pay via card, bank, or bank transfer to a virtual account (details shown in popup).
-        </p>
-      )}
     </div>
   );
-};
-
-export default VIPPayment;
+} 

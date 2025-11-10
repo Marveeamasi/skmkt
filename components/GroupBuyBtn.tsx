@@ -167,15 +167,15 @@ export default function GroupBuyBtn({
       <>
         <button
           onClick={() => setIsOpen(true)}
-          className="mt-2 w-full text-xs bg-[var(--secondary)] text-[var(--black)] px-3 py-1.5 rounded-full flex items-center justify-center gap-1"
+          className="mt-2 w-fit text-xs bg-[var(--light)] text-[var(--black)] px-3 py-1.5 rounded-full flex items-center justify-center gap-1"
         >
-          <MdGroup /> Create Group Buy to {isVendor ? 'Offer in Bulk' : 'Buy in Bulk'}
+          <MdGroup className='text-2xl'/> Create Group Buy to {isVendor ? 'Offer in Bulk' : 'Buy in Bulk'}
         </button>
 
         {/* Create Modal */}
         {isOpen && (
-          <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-xl p-6 max-w-sm w-full space-y-4">
+          <div className="fixed inset-0 bg-[#88888823] backdrop-blur-[1px] z-[1111] flex items-center justify-center p-4">
+            <div className="bg-[var(--white)] shadow-lg rounded-xl p-6 max-w-sm w-full space-y-4">
               <h3 className="text-lg font-bold text-[var(--primary)]">Create Group Buy</h3>
 
               <div className="text-sm space-y-2">
@@ -246,14 +246,14 @@ export default function GroupBuyBtn({
             onClick={handleShare}
             className="w-full text-xs bg-[var(--accent)] text-white px-3 py-1.5 rounded-full flex items-center justify-center gap-1"
           >
-            <MdShare /> Share ({groupBuy.members_count}/{groupBuy.num_members})
+            <MdShare className='text-2xl'/> Share ({groupBuy.members_count}/{groupBuy.num_members})
           </button>
         ) : (
           <button
             onClick={() => setShowJoinConfirm(true)}
             className="w-full text-xs bg-[var(--primary)] text-white px-3 py-1.5 rounded-full flex items-center justify-center gap-1"
           >
-            <MdGroup /> Join & Pay {groupBuy.price_per_member} {groupBuy.currency}
+            <MdGroup className='text-2xl'/> Join & Pay {groupBuy.price_per_member} {groupBuy.currency}
             <span className="ml-1 text-[10px]">
               ({groupBuy.members_count}/{groupBuy.num_members})
             </span>

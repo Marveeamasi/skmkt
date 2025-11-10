@@ -8,6 +8,39 @@ export type Json =
   | { [key: string]: Json }
   | Json[];
 
+export type JsonBanner = { type: string; url: string } | null;
+type JsonMedia  = { type: string; url: string }[];
+
+export interface DbSupportContribute {
+  supporter_title: string | null;
+  supporter_email: string;
+  offer_title: string;
+  users: { banner: JsonBanner }[];
+  offers: { media: JsonMedia }[];
+}
+
+export interface Contributor {
+  supporter_title: string | null;
+  supporter_email: string;
+  supporter_banner: JsonBanner;
+  offer_title: string;
+  offer_media: JsonMedia;
+}
+
+export interface DbSupportAchieve {
+  offer_title: string;
+  offers: {
+    media: JsonMedia;
+    users: { title: string }[];   // vendor title
+  }[];
+}
+
+export interface SupportAchieve {
+  offer_title: string;
+  offer_media: JsonMedia;
+  vendor_title: string;
+}
+
 export type PremiumFeatureType = string[];
 
 export interface Toast {

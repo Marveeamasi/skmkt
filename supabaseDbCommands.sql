@@ -633,3 +633,155 @@ create index idx_signed_contracts_buyer_id on signed_contracts(buyer_id);
 ALTER TABLE public.signed_contracts
 ADD CONSTRAINT signed_contracts_contract_id_fkey
 FOREIGN KEY (contract_id) REFERENCES public.group_buys(id) ON DELETE CASCADE;
+
+-- One-time run in Supabase SQL editor
+CREATE OR REPLACE FUNCTION public.make_offer_premium(
+  p_offer_id uuid,
+  p_user_id  uuid,
+  p_feature  text,
+  p_amount   numeric,
+  p_currency text
+) RETURNS void AS $$
+DECLARE
+  v_wallet_id uuid;
+  v_ref       text;
+  v_features  text[];
+BEGIN
+  -- 1. Get wallet
+  SELECT id INTO v_wallet_id
+  FROM wallets
+  WHERE user_id = p_user_id AND currency = p_currency;
+
+  IF NOT FOUND THEN RAISE EXCEPTION 'Wallet not found'; END IF;
+
+  -- 2. Deduct
+  UPDATE wallets
+  SET balance = balance - p_amount,
+      updated_at = now()
+  WHERE id = v_wallet_id AND balance >= p_amount;
+
+  IF NOT FOUND THEN RAISE EXCEPTION 'Insufficient balance'; END IF;
+
+  -- 3. Build unique payment reference
+  v_ref := 'premium_' || gen_random_uuid();
+
+  -- 4. Update offer
+  SELECT premium_features INTO v_features
+  FROM offers
+  WHERE id = p_offer_id AND vendorid = p_user_id
+  FOR UPDATE;                               -- lock row
+
+  IF NOT FOUND THEN RAISE EXCEPTION 'Offer not found or not owned'; END IF;
+
+  -- avoid duplicates
+  IF NOT (v_features @> ARRAY[p_feature]) THEN
+    v_features := v_features || p_feature;
+  END IF;
+
+  UPDATE offers
+  SET is_premium = true,
+      premium_features = v_features,
+      premium_payment_ref = v_ref
+  WHERE id = p_offer_id;
+
+  -- 5. Log transaction
+  INSERT INTO wallet_transactions (
+    wallet_id, user_id, amount, transaction_type,
+    payment_reference, status, description, created_at
+  ) VALUES (
+    v_wallet_id, p_user_id, p_amount, 'debit',
+    v_ref, 'completed',
+    'Premium feature: '||p_feature,
+    now()
+  );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- Run once in Supabase SQL editor
+CREATE OR REPLACE FUNCTION public.make_user_vip(
+  p_user_id    uuid,
+  p_sub_type   text,        -- '24h' | '3d' | 'week'
+  p_amount     numeric,
+  p_currency   text
+) RETURNS void AS $$
+DECLARE
+  v_wallet_id uuid;
+  v_ref       text;
+  v_expiry    timestamptz;
+BEGIN
+  ----------------------------------------------------------------
+  -- 1. Validate subscription type & calculate expiry
+  ----------------------------------------------------------------
+  IF p_sub_type NOT IN ('24h','3d','week') THEN
+    RAISE EXCEPTION 'Invalid subscription type';
+  END IF;
+
+  v_expiry := CASE p_sub_type
+    WHEN '24h'  THEN now() + interval '24 hours'
+    WHEN '3d'   THEN now() + interval '3 days'
+    WHEN 'week' THEN now() + interval '7 days'
+  END;
+
+  ----------------------------------------------------------------
+  -- 2. Get wallet (must exist & match currency)
+  ----------------------------------------------------------------
+  SELECT id INTO v_wallet_id
+  FROM wallets
+  WHERE user_id = p_user_id AND currency = p_currency;
+
+  IF NOT FOUND THEN RAISE EXCEPTION 'Wallet not found for currency %', p_currency; END IF;
+
+  ----------------------------------------------------------------
+  -- 3. Deduct from wallet (check balance)
+  ----------------------------------------------------------------
+  UPDATE wallets
+  SET balance = balance - p_amount,
+      updated_at = now()
+  WHERE id = v_wallet_id AND balance >= p_amount;
+
+  IF NOT FOUND THEN RAISE EXCEPTION 'Insufficient balance'; END IF;
+
+  ----------------------------------------------------------------
+  -- 4. Generate unique payment reference
+  ----------------------------------------------------------------
+  v_ref := 'vip_' || gen_random_uuid();
+
+  ----------------------------------------------------------------
+  -- 5. Update user (only if not already active with same or better)
+  ----------------------------------------------------------------
+  UPDATE public.users
+  SET
+    ispremium = true,
+    subbed = true,
+    sub_type = p_sub_type,
+    sub_expiry = v_expiry,
+    payment_status = 'paid',
+    payment_ref = v_ref,
+    updatedat = now()
+  WHERE id = p_user_id
+    AND (
+      sub_expiry IS NULL OR
+      sub_expiry < now() OR
+      sub_type != p_sub_type  -- allow upgrade/downgrade
+    );
+
+  IF NOT FOUND THEN
+    -- User already has active VIP → refund
+    PERFORM refund_wallet(p_user_id, p_amount, p_currency, 'VIP already active');
+    RAISE EXCEPTION 'You already have an active VIP subscription';
+  END IF;
+
+  ----------------------------------------------------------------
+  -- 6. Log transaction
+  ----------------------------------------------------------------
+  INSERT INTO wallet_transactions (
+    wallet_id, user_id, amount, transaction_type,
+    payment_reference, status, description, created_at
+  ) VALUES (
+    v_wallet_id, p_user_id, p_amount, 'debit',
+    v_ref, 'completed',
+    'VIP subscription: '||p_sub_type,
+    now()
+  );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;

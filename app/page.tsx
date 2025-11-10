@@ -725,7 +725,7 @@ export default function Home() {
           </span>
         </div>
       </div>
-      <div className="flex max-sm:justify-center">{user && <BalanceDisplay setToast={setToast} />}</div>
+      <div className="flex max-sm:justify-center max-w-7xl mx-auto">{user && <BalanceDisplay setToast={setToast} />}</div>
       <Navbar
         activeSection={activeSection}
         setActiveSection={setActiveSection}

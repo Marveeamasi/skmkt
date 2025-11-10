@@ -54,6 +54,8 @@ import { ShareComponent } from "@/components/ShareComponent";
 import { checkAndUpdateCategory } from "@/utils/catCheck";
 import { logError } from "@/utils/logError";
 import { getOnlineUsers } from "@/utils/getOnlineUsers";
+import Contributors from "@/components/Contributors";
+import Achievements from "@/components/Achievements";
 
 export default function BrandPage() { 
   const { title } = useParams();
@@ -1772,7 +1774,7 @@ Or reach us anytime at _hello@email.com_ ✨
     >
       <ToastNote toast={toast} setToast={setToast} />
       {isVendor && isAnalyticsOpen && (
-        <AnalyticsCard
+        <AnalyticsCard 
           vendor={vendor}
           brandStyles={brandStyles}
           onClose={() => setIsAnalyticsOpen(false)}
@@ -1805,21 +1807,6 @@ Or reach us anytime at _hello@email.com_ ✨
             )}
           </div>
           <div className="hidden sm:flex items-center gap-4">
-            {isVendor && (
-              <button
-                onClick={() => setIsAnalyticsOpen(true)}
-                className="p-2 px-4 text-sm hover:opacity-80 transition font-medium cursor-pointer"
-                style={{
-                  border: `1px solid ${brandStyles.primary}`,
-                  background: `transparent`,
-                  color: brandStyles.primary,
-                  fontFamily: brandStyles.action,
-                  borderRadius: `${vendor.hero?.buttonStyle ?? "0"}px`,
-                }}
-              >
-                Analytics
-              </button>
-            )}
             <div className="flex flex-col items-start">
               {!isVendor ||
                 ((vendor.loyalists ?? []).length > 100 && (
@@ -1875,6 +1862,21 @@ Or reach us anytime at _hello@email.com_ ✨
                 </>
               )}
             </span>
+            {isVendor && (
+              <button
+                onClick={() => setIsAnalyticsOpen(true)}
+                className="p-2 px-4 text-sm hover:opacity-80 transition font-medium cursor-pointer"
+                style={{
+                  border: `1px solid ${brandStyles.primary}`,
+                  background: `transparent`,
+                  color: brandStyles.primary,
+                  fontFamily: brandStyles.action,
+                  borderRadius: `${vendor.hero?.buttonStyle ?? "0"}px`,
+                }}
+              >
+                Analytics
+              </button>
+            )}
             {!isVendor ? (
               <button
                 onClick={handlePatronize}
@@ -1939,21 +1941,6 @@ Or reach us anytime at _hello@email.com_ ✨
         {isMenuOpen && (
           <div className="sm:hidden mt-4 flex flex-col gap-4 p-4 bg-[#88888810] rounded-lg">
             <div className="flex gap-5 flex-wrap items-center">
-              {isVendor && (
-                <button
-                  onClick={() => setIsAnalyticsOpen(true)}
-                  className="p-2 px-4 text-sm hover:opacity-80 transition font-medium cursor-pointer"
-                  style={{
-                    border: `1px solid ${brandStyles.primary}`,
-                    background: `transparent`,
-                    color: brandStyles.primary,
-                    fontFamily: brandStyles.action,
-                    borderRadius: `${vendor.hero?.buttonStyle ?? "0"}px`,
-                  }}
-                >
-                  Analytics
-                </button>
-              )}
               <div className="flex flex-col items-start">
                 {!isVendor ||
                   ((vendor.loyalists ?? []).length > 100 && (
@@ -2009,6 +1996,21 @@ Or reach us anytime at _hello@email.com_ ✨
                   </>
                 )}
               </span>
+              {isVendor && (
+                <button
+                  onClick={() => setIsAnalyticsOpen(true)}
+                  className="p-2 px-4 text-sm hover:opacity-80 transition font-medium cursor-pointer"
+                  style={{
+                    border: `1px solid ${brandStyles.primary}`,
+                    background: `transparent`,
+                    color: brandStyles.primary,
+                    fontFamily: brandStyles.action,
+                    borderRadius: `${vendor.hero?.buttonStyle ?? "0"}px`,
+                  }}
+                >
+                  Analytics
+                </button>
+              )}
             </div>
             {isVendor && isEditing && (
               <button
@@ -2257,11 +2259,9 @@ Or reach us anytime at _hello@email.com_ ✨
           )}
         </section>
 
+<Achievements vendorId={vendor.id} currentUserId={currentUserId} brandStyles={brandStyles} vendorTitle={vendor.title?? ''}/>
+
         {isVendor && isEditing && (
-          <div
-            className="h-[600px] max-sm:h-[400px] top-[50%] max-sm:top-[70%] border-2 border-[var(--dark)] transition-all w-full duration-300 ease-in-out left-[50%] fixed rounded-2xl overflow-y-auto max-w-[70%] z-10 flex justify-center max-sm:max-w-full bg-[var(--white)]"
-            style={{ transform: "translate(-50%, -50%)" }}
-          >
             <CustomizeCard
               isChangesMade={isChangesMade}
               setIsChangesMade={setIsChangesMade}
@@ -2284,7 +2284,6 @@ Or reach us anytime at _hello@email.com_ ✨
               defaultTheme={defaultTheme}
               oldVendor={oldVendor}
             />
-          </div>
         )}
 
         <section id="offers" className="py-12 sm:px-20 lg:px-40">
@@ -2348,6 +2347,8 @@ Or reach us anytime at _hello@email.com_ ✨
           )}
         </section>
       </main>
+
+      <Contributors vendorId={vendor.id} currentUserId={currentUserId} brandStyles={brandStyles}/>
 
       <footer
         className="py-12 pb-20 px-5 sm:px-20 lg:px-40"
@@ -2463,6 +2464,7 @@ Or reach us anytime at _hello@email.com_ ✨
               action: brandStyles.action,
               buttonStyle: vendor.hero?.buttonStyle,
             }}
+            setToast={setToast}
           />
         )}
       </footer>

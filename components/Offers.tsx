@@ -15,7 +15,6 @@ import { logError } from "@/utils/logError";
 import { convertPrice } from "@/utils/currencyConverter";
 import { formatNumber } from "@/utils/charFormatter";
 import { FeedbackMessage } from "@/components/FeedbackMessage";
-import SupportButton from "./SupportButton";
 
 const OfferSkeleton = () => (
   <div className="bg-[var(--secondary)] text-[var(--black)] shadow-md rounded-xl w-full animate-pulse">
@@ -155,23 +154,22 @@ const OfferCard = ({
           </div>
         </div>
       </Link>
-      {userId !== offer.vendorid && <SupportButton offer={offer} setToast={setToast}/>}
       <div className="flex items-center justify-between gap-2 px-3 pb-3">
         <span
           onClick={handleApproval}
-          className="flex items-center text-xs gap-1 cursor-pointer"
+          className="flex items-center text-sm gap-1 cursor-pointer"
           role="button"
           aria-label={isApproved ? "Remove approval" : "Approve offer"}
         >
           {isApproved ? (
-            <PiSealCheckFill className="text-2xl text-[var(--accent)]" />
+            <PiSealCheckFill className="text-3xl text-[var(--accent)]" />
           ) : (
-            <PiSealCheckBold className="text-2xl text-[var(--accent)] animate-pulse" />
+            <PiSealCheckBold className="text-3xl text-[var(--accent)] animate-pulse" />
           )}
           {offer.approvals?.length ?? 0}
         </span>
-        <p className="text-xs flex items-center">
-          <LiaComments className="text-[16px] text-[var(--primary)]" />
+        <p className="text-sm flex items-center">
+          <LiaComments className="text-2xl text-[var(--primary)]" />
           {offer.commentlength ?? 0}
         </p>
         <audio ref={audioRef} src="/sounds/approve.mp3" preload="auto" />

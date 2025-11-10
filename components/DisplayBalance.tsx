@@ -40,7 +40,7 @@ const BalanceDisplay = ({ setToast }: BalanceDisplayProps) => {
         event: "UPDATE",
         filter: `user_id=eq.${user?.id}`,
       },
-      dedupingInterval: 30000,
+      dedupingInterval: 10000,
     }
   );
 
