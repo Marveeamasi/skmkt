@@ -243,7 +243,7 @@ const IrresistibleFeaturesSection = () => {
   ];
 
   return (
-    <section id="irresistible" className="py-20 max-sm:py-10 bg-gradient-to-b from-[var(--secondary)] to-[var(--white)]">
+    <section id="features" className="py-20 max-sm:py-10 bg-gradient-to-b from-[var(--secondary)] to-[var(--white)]">
       <div className="max-w-7xl mx-auto px-5">
        <h2 className="text-5xl max-sm:text-3xl font-bold text-center mb-16 text-[var(--black)]">
           Why You’ll Never Leave Skwermkt
