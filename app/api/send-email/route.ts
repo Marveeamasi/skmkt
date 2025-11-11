@@ -7,15 +7,16 @@ const EmailSchema = z.object({
   subject: z.string().min(1),
   text: z.string().min(1),
   html: z.string().optional(),
+  priority: z.string(),
 });
 
 export async function POST(request: NextRequest) {
   let body: z.infer<typeof EmailSchema> | null = null;
   try {
     body = await request.json();
-    const { to, subject, text, html } = EmailSchema.parse(body);
+    const { to, subject, text, html, priority } = EmailSchema.parse(body);
 
-    await sendEmail({ to, subject, text, html });
+    await sendEmail({ to, subject, text, html }, true, priority);
 
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {

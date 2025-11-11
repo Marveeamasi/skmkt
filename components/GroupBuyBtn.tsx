@@ -244,14 +244,14 @@ export default function GroupBuyBtn({
         {canShare ? (
           <button
             onClick={handleShare}
-            className="w-full text-xs bg-[var(--accent)] text-white px-3 py-1.5 rounded-full flex items-center justify-center gap-1"
+            className="w-fit text-xs bg-[var(--light)] text-[var(--black)] px-3 py-1.5 rounded-full flex items-center justify-center gap-1"
           >
-            <MdShare className='text-2xl'/> Share ({groupBuy.members_count}/{groupBuy.num_members})
+            <MdShare className='text-2xl'/> Share group buy({groupBuy.members_count}/{groupBuy.num_members})
           </button>
         ) : (
           <button
             onClick={() => setShowJoinConfirm(true)}
-            className="w-full text-xs bg-[var(--primary)] text-white px-3 py-1.5 rounded-full flex items-center justify-center gap-1"
+            className="w-fit text-xs bg-[var(--light)] text-[var(--black)] px-3 py-1.5 rounded-full flex items-center justify-center gap-1"
           >
             <MdGroup className='text-2xl'/> Join & Pay {groupBuy.price_per_member} {groupBuy.currency}
             <span className="ml-1 text-[10px]">
@@ -264,7 +264,7 @@ export default function GroupBuyBtn({
       {/* Join Confirmation */}
       {showJoinConfirm && !isJoined && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl p-6 max-w-sm w-full text-center space-y-4">
+          <div className="bg-[var(--white)] rounded-xl p-6 max-w-sm w-full text-center space-y-4">
             <MdCheckCircle className="mx-auto text-5xl text-[var(--accent)]" />
             <h3 className="text-lg font-bold">Join Group Buy?</h3>
             <p className="text-sm text-[var(--dark)]">

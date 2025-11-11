@@ -25,6 +25,7 @@ function isAppError(error: unknown): error is AppError {
 // Define user-caused errors to skip
 const userCausedErrors = [
   'your nework is poor right now',
+  'Invalid',
   'Rate limit exceeded',
   'rate_limit',
   'NetworkError',

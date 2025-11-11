@@ -47,8 +47,8 @@ const HeroSection = ({ user }: { user: User | CurrentUser | null }) => {
           animate={controls}
           className="text-7xl max-lg:text-5xl max-sm:text-4xl font-extrabold mb-6 leading-tight text-[var(--primary)]"
         >
-          Your Business. Your Voice. <br />
-          <span className="text-[var(--black)]">Your Community.</span>
+          Your Business. <span className="text-[var(--black)]">Your Voice.</span> <br />
+          Your Community.
         </motion.h1>
         <AnimatePresence mode="wait">
          <motion.p
@@ -228,7 +228,7 @@ const IrresistibleFeaturesSection = () => {
     {
       icon: <FaHandHoldingHeart className="text-4xl text-[var(--accent)]" />,
       title: 'Support & Be Seen',
-      description: 'Love an offer? Tap "Support" — send 4% to 29% of price. Vendor gets cash instantly. You appear in their Top 10 Supporters list. No reward expected — just goodwill. But top supporters get recognition. Maybe even real gifts during events!',
+      description: 'Love an offer? Tap "Support", send 4% to 29% of price. Vendor gets cash instantly. You appear in Top 10 Supporters list. No reward expected, just goodwill. But top supporters get recognition. Maybe even real gifts during events!',
     },
     {
       icon: <MdOutlineLoyalty className="text-4xl text-[var(--danger)]" />,

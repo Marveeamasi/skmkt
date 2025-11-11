@@ -112,6 +112,7 @@ const handleClick = (option: string) => {
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="rounded-3xl border border-[var(--light)] px-4 py-2 cursor-pointer text-sm"
+        type="button"
       >
         {label}
       </button>

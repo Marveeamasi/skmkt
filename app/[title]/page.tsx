@@ -91,9 +91,9 @@ export default function BrandPage() {
   const [isAnalyticsOpen, setIsAnalyticsOpen] = useState<boolean>(false);
   const [defaultTheme, setDefaultTheme] = useState({
     name: "Default",
-    colors: themes[0].colors, // Fallback to static Default theme colors
-    fonts: themes[0].fonts, // Fallback to static Default theme fonts
-    hero: themes[0].hero, // Fallback to static Default theme hero
+    colors: themes[0].colors,
+    fonts: themes[0].fonts,
+    hero: themes[0].hero,
   });
   const [oldVendor, setOldVendor] = useState<User | null>(null);
   const [isChangesMade, setIsChangesMade] = useState(false);
@@ -332,7 +332,6 @@ export default function BrandPage() {
     currentUser,
   ]);
 
-  // ADDED: New useEffect to detect when currentUser has fully loaded (settled state, whether null or object) to improve UX and prevent premature redirects on slow networks
   useEffect(() => {
     // Assume currentUser starts as undefined during loading; once it changes to null or an object, it's loaded
     if (currentUser !== undefined) {
@@ -489,7 +488,7 @@ Or reach us anytime at _hello@email.com_ ✨
       });
       setIsVendor(currentUserId ? fetchedVendor.id === currentUserId : false); // Check isVendor safely
       setOriginalTitle(fetchedVendor.title);
-    } // ADDED: 404 handling - if no vendor found for existing title (not new brand), trigger Next.js notFound() for proper 404 page
+    }
     else if (!isNewBrand && fetchedVendor === null && userLoaded) {
       notFound();
     } else {
@@ -653,7 +652,6 @@ Or reach us anytime at _hello@email.com_ ✨
     }
   }, [fetchedOffers]);
 
-  // UPDATED: Improved error handling for vendor query - now integrates with 404 logic and reduces toast spam on bad  network by checking userLoaded
   useEffect(() => {
     if (vendorQueryError) {
       setError(vendorQueryError.message);
@@ -663,7 +661,6 @@ Or reach us anytime at _hello@email.com_ ✨
           setVendorOffers(JSON.parse(cachedOffers));
         }
         if (!isOnline && userLoaded) {
-          // UPDATED: Added userLoaded to prevent toast on initial load
           setToast({
             message:
               "You are offline, check internet connection to get real time update.",
@@ -673,7 +670,6 @@ Or reach us anytime at _hello@email.com_ ✨
       } catch (e) {
         console.error("Failed to parse cached data:", e);
         if (userLoaded) {
-          // UPDATED: Added userLoaded to prevent toast on initial load
           setToast({
             message: "Error occurred, please check internet connection.",
             type: "error",

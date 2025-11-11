@@ -42,6 +42,7 @@ import SupportButton from "@/components/SupportButton";
 import ContractProgress from "@/components/ContractProgress";
 import SignedContractBtn from "@/components/SignedContract";
 import GroupBuyBtn from "@/components/GroupBuyBtn";
+import BalanceDisplay from "@/components/DisplayBalance";
 
 export default function OfferPage() {
   const { id } = useParams();
@@ -1463,6 +1464,7 @@ export default function OfferPage() {
           </span>
         </div>
       </div>
+      <div className="flex max-sm:justify-center max-w-7xl mx-auto">{user && <BalanceDisplay setToast={setToast} />}</div>
       <div className="max-w-7xl mx-auto px-5 pt-10 pb-5  sticky top-0 z-10 bg-[var(--white)] text-lg flex items-center justify-between flex-wrap gap-2">
         <div
           onClick={() => router.back()}
@@ -1712,9 +1714,8 @@ export default function OfferPage() {
                 />
               </div>
             )}
-            {!isVendor && (
               <div className="my-5">
-                <SupportButton offer={offer} setToast={setToast} />
+            {!isVendor && <SupportButton offer={offer} setToast={setToast} />}
                 <GroupBuyBtn
                   offerId={offer.id}
                   offerTitle={offer.title}
@@ -1724,7 +1725,6 @@ export default function OfferPage() {
                   setToast={setToast}
                 />
               </div>
-            )}
             <h1 className="text-2xl max-sm:text-center font-bold font-poppins mb-4 text-[var(--primary)]">
               {isEditing ? (
                 <input

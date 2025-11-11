@@ -1,4 +1,3 @@
-// lib/email.ts
 import { logError } from '@/utils/logError';
 import nodemailer, { Transporter } from 'nodemailer';
 import PQueue from 'p-queue';
@@ -86,15 +85,14 @@ async function tryTransports(
   throw lastError;
 }
 
-const emailQueue = new PQueue({
-  concurrency: 3,
-  intervalCap: 30, 
-  interval: 1000 * 60,
-});
+export const criticalQueue = new PQueue({ concurrency: 1, intervalCap: 1, interval: 5000 });
+export const bulkQueue = new PQueue({ concurrency: 2, intervalCap: 5, interval: 60_000 });
+
 
 export async function sendEmail(
   options: z.infer<typeof EmailOptionsSchema>,
-  useQueue = false
+  useQueue = false,
+  priority: string,
 ): Promise<void> {
   EmailOptionsSchema.parse(options);
 
@@ -103,7 +101,8 @@ export async function sendEmail(
   };
 
   if (useQueue) {
-    await emailQueue.add(job);
+    const queue = priority === 'critical' ? criticalQueue : bulkQueue;
+    await queue.add(() => tryTransports(options));
   } else {
     await job();
   }

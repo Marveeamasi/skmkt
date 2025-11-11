@@ -59,7 +59,7 @@ export default function ContractProgress({ itemId, buyerId, sellerId }: Contract
   } as const;
 
   return (
-    <div className="border-t border-[var(--light)] mt-4 pt-4">
+    <div className="border-t border-[var(--light)] bg-[var(--white)] rounded-lg mt-4 pt-4">
       <h4 className="text-sm font-semibold text-[var(--primary)] mb-3">Contract Progress</h4>
       <div className="space-y-2">
         {steps.map((s, i) => (

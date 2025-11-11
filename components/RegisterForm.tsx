@@ -13,6 +13,7 @@ import { RxEyeOpen } from 'react-icons/rx';
 import { LuEyeClosed } from 'react-icons/lu';
 import { rateLimitThis } from '@/utils/rateLimitThis';
 import { logError } from '@/utils/logError';
+import { emailToName } from '@/utils/charFormatter';
 
 interface Message {
   type: 'success' | 'error' | 'warning' | 'info';
@@ -179,25 +180,21 @@ export default function RegisterForm() {
         userid: authData.user.id,
         type: 'welcome',
         message:
-          `Welcome to Skwermkt — finally, a platform built for sellers, creators and everyone who wants to be found.
+          `Hey there! Welcome to Skwermkt — your free online shop is LIVE!
 
-You now have a free website at skmkt.com/your-brandname that makes you look professional in seconds:
+Your brand page: ${process.env.NEXT_PUBLIC_APP_URL}/[yourname]
 
-- Create your Brand Page: pick fonts, colors, hero images, and ready templates — no technical skills needed.
-- Post OFFERS: list products or services (AS MUCH AS YOU WANT) with price, currency and location. Add up to 5+ media files so buyers see exactly what you offer.
-- Post NEEDS: tell the market what you want (price & location) and let brands come to you.
-- Build LOYALISTS: users can “Patronize” (follow) your brand and get instant updates when you post.
-- Engage & build trust with public comments, approvals/disapprovals and private chats.
-- Get discovered: VIP/boosted offers appear in our Showcase which gets to everyones screen 24/7.
+Do this in 2 mins:
+1. Tap your name above → edit your shop (add photo, colors, banner)
+2. Post your first offer — buyers are already browsing!
 
-Quick start:
-1. Create your Brand Page (takes <60s)
-2. Post your first Offer or Need
-3. Patronize brands you love to get instant alerts
+People in Onitsha, Lagos, PH are searching RIGHT NOW.  
+Be the first they see.
 
-You get full customization and visibility up front. Reply to this notification and we’ll walk you through it.
+Need help? Just reply “Hi” here — I’ll guide you step by step.
 
-Welcome aboard — people are already looking. Let’s get your first listing live!
+Let’s get your first sale today!
+— Skwermkt Team
 `,
         createdat: new Date().toISOString(),
       });
@@ -227,29 +224,50 @@ Welcome aboard — people are already looking. Let’s get your first listing li
           text: `Hi ${email.split('@')[0]}! 
 Welcome to SkwerMkt! Your OTP for verifying your email is ${otp}. Please visit ${process.env.NEXT_PUBLIC_APP_URL}/verify-email?to=${email} to enter this OTP and verify your email. If you didn't register, please ignore this email. 
 
-— The Skwermkt Team`,
+— The Skwermkt Hi ${emailToName(email)},
+Your Skwermkt account is almost ready!
+Verification Code: ${otp}
+Tap to verify → ${process.env.NEXT_PUBLIC_APP_URL}/verify-email?to=${email}
+This code expires in 10 minutes.
+Not you? Ignore this email.
+— Skwermkt Team`,
           html: `
-  <div style="font-family: Arial, sans-serif; padding: 24px; background: #f9f9f9; color: #333;">
-    <h1 style="color: #2c3e50;">Welcome, ${email.split('@')[0]} 🎉</h1>
-    <p style="font-size: 16px; line-height: 1.6;">
-      You’ve just unlocked <strong>Skwermkt</strong> — the platform made for you.  
-      Finally, a place where your <strong>offers get seen</strong>, your <strong>needs get met</strong>,  
-      and your brand has its own <strong>free home on the web</strong>.
-    </p>
-    <p style="font-size: 16px; line-height: 1.6;">
-      Here’s what you can do right now:
-      <ul>
-        <li>✨ <strong>Create your free Brand Page:</strong> skmkt.com/your-brandname</li>
-        <li>📢 Post offers & attract loyal customers</li>
-        <li>🛒 Share your needs & let brands come to you</li>
-      </ul>
-    </p>
-    <p>Your OTP for verifying your email is <strong>${otp}</strong>.</p>
-        <p>Please <a href="${process.env.NEXT_PUBLIC_APP_URL}/verify-email?to=${email}">click here</a> to enter this OTP and complete your registration.</p>
-        <p>If you didn't register, please ignore this email.</p>
-    <p style="margin-top: 24px;">— The Skwermkt Team</p>
+  <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; background: #ffffff; color: #1a1a1a;">
+  <div style="text-align: center; margin-bottom: 24px;">
+    <img src="${process.env.NEXT_PUBLIC_APP_URL}/logo.svg" alt="Skwermkt" width="48" height="48" style="width: 48px; height: 48px;" />
   </div>
-  `
+
+  <h1 style="font-size: 20px; font-weight: 600; color: #1a1a1a; margin: 0 0 16px; text-align: center;">
+    Hi ${emailToName(email)}! Welcome to Skwermkt
+  </h1>
+
+  <p style="font-size: 15px; line-height: 1.6; color: #333; margin: 0 0 20px;">
+    Your free online shop is ready — just verify your email to get started.
+  </p>
+
+  <div style="background: #f0f7ff; border: 2px dashed #0066cc; border-radius: 12px; padding: 16px; text-align: center; margin: 24px 0; font-weight: 600; font-size: 24px; letter-spacing: 4px; color: #0066cc;">
+    ${otp}
+  </div>
+
+  <div style="text-align: center; margin: 24px 0;">
+    <a href="${process.env.NEXT_PUBLIC_APP_URL}/verify-email?to=${email}"
+       style="background: #0066cc; color: white; padding: 14px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15px; display: inline-block;">
+      Verify Email Now
+    </a>
+  </div>
+
+  <p style="font-size: 13px; color: #666; text-align: center; margin: 24px 0 0;">
+    Code expires in <strong>10 minutes</strong>.<br>
+    Didn’t sign up? Just ignore this email.
+  </p>
+
+  <p style="font-size: 12px; color: #999; text-align: center; margin-top: 32px; line-height: 1.5;">
+    — Skwermkt Team<br>
+    <a href="${process.env.NEXT_PUBLIC_APP_URL}" style="color: #0066cc; text-decoration: none;">skwermkt.com</a>
+  </p>
+</div>
+  `, 
+  priority:'critical'
         }),
 
       });
@@ -371,7 +389,7 @@ Welcome to SkwerMkt! Your OTP for verifying your email is ${otp}. Please visit $
               disabled={isLoading}
             />
             <button
-              type="button"
+              type="submit"
               onClick={() => setShowPassword((prev) => !prev)}
               className="absolute right-3 text-[var(--black)]"
               tabIndex={-1}

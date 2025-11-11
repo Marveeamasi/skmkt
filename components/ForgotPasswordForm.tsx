@@ -158,6 +158,7 @@ export default function ForgotPasswordForm() {
           subject: 'SkwerMkt Password Reset OTP',
           text: emailText,
           html: emailHtml,
+          priority: 'critical'
         }),
       });
 

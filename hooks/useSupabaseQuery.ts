@@ -53,7 +53,7 @@ export function useSupabaseQuery<T>(
       const channel = supabase
         .channel(`realtime:${table}`)
         .on(
-          'postgres_changes' as any, // TypeScript workaround for strict typing
+          'postgres_changes' as any, 
           { event, schema: 'public', table, filter },
           () => mutate()
         )

@@ -1,14 +1,14 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { LuEyeClosed } from "react-icons/lu";
 import { RxEyeOpen } from "react-icons/rx";
 import { useUser } from "@/context/UserContext";
 import { supabase } from "@/lib/supabase";
-import { useSupabaseQuery } from "@/hooks/useSupabaseQuery";
 import { convertPriceII } from "@/utils/currencyConverter";
 import { Toast, Wallet } from "@/types";
 import { logError } from "@/utils/logError";
 import TopUpBtn from "./TopUpBtn";
+import { useRealtimeWalletQuery } from "@/hooks/useRealTimeWalletQuery";
 
 interface BalanceDisplayProps {
   setToast: (toast: Toast | null) => void;
@@ -19,20 +19,20 @@ const BalanceDisplay = ({ setToast }: BalanceDisplayProps) => {
   const [showBalance, setShowBalance] = useState(false);
   const [displayBalance, setDisplayBalance] = useState<string>("****");
 
-  const { data: walletData, error: walletError } = useSupabaseQuery<Wallet | null>(
+const fetchWallet = useCallback(async (): Promise<Wallet | null> => {
+    if (!user?.id) return null;
+    const { data, error } = await supabase
+      .from("wallets")
+      .select("user_id, balance")
+      .eq("user_id", user.id)
+      .single();
+    if (error) throw error;
+    return data ?? null;
+  }, [user?.id]);
+
+  const { data: walletData, error: walletError } = useRealtimeWalletQuery<Wallet | null>(
     `wallet:${user?.id}`,
-    async () => {
-      if (!user?.id) {
-        return null; // Return null if no user ID
-      }
-      const { data, error } = await supabase
-        .from("wallets")
-        .select("user_id, balance")
-        .eq("user_id", user.id)
-        .single();
-      if (error) throw error;
-      return data ?? null; // Return data or null if no wallet exists
-    },
+    fetchWallet,
     {
       enabled: !!user?.id,
       subscription: {
@@ -40,7 +40,9 @@ const BalanceDisplay = ({ setToast }: BalanceDisplayProps) => {
         event: "UPDATE",
         filter: `user_id=eq.${user?.id}`,
       },
-      dedupingInterval: 10000,
+      // dedupingInterval is already set to 1000 inside the hook,
+      // you can omit it here or keep a small value if you want.
+      dedupingInterval: 1000,
     }
   );
 
@@ -54,10 +56,10 @@ const BalanceDisplay = ({ setToast }: BalanceDisplayProps) => {
   useEffect(() => {
     const updateDisplayBalance = async () => {
       if (walletData?.balance !== undefined) {
-        const formattedBalance = await convertPriceII(walletData.balance, user?.country);
-        setDisplayBalance(formattedBalance);
+        const formatted = await convertPriceII(walletData.balance, user?.country);
+        setDisplayBalance(formatted);
       } else {
-        setDisplayBalance("0.00"); // Default to 0 if no wallet dataW
+        setDisplayBalance("0.00");
       }
     };
     updateDisplayBalance();
